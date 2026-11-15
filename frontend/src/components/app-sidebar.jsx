@@ -103,7 +103,7 @@ const navByRole = {
             title: "Management",
             items: [
                 { name: "Organizations", url: "/organizations", icon: <Building2Icon /> },
-                { name: "All Users", url: "/users", icon: <UsersIcon /> },
+                { name: "All Users", url: "/all-users", icon: <UsersIcon /> },
             ],
         },
         {
