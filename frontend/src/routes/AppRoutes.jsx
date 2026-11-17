@@ -6,6 +6,7 @@ import Register from '@/pages/Register'
 import AllUsers from '@/pages/super_admin/AllUsers'
 import OrganizationDetails from '@/pages/super_admin/OrganizationDetails'
 import Organizations from '@/pages/super_admin/Organizations'
+import UserDetails from '@/pages/super_admin/UserDetails'
 import React from 'react'
 import { Route, Routes } from 'react-router-dom'
 
@@ -21,6 +22,7 @@ const AppRoutes = () => {
               <Route path='/organizations' element={<Organizations/>}/>
               <Route path="organizations/:id" element={<OrganizationDetails/>} />
               <Route path="/all-users" element={<AllUsers />} />
+              <Route path="/all-users/:id" element={<UserDetails />} />
             </Route>
         </Routes>
     </div>
