@@ -1,0 +1,736 @@
+import { useMemo, useState } from "react";
+import {
+  Search,
+  Plus,
+  Users,
+  UserCheck,
+  UserX,
+  Mail,
+  Building2,
+  MoreHorizontal,
+  Pencil,
+  Eye,
+  X,
+  CheckCircle2,
+  XCircle,
+  ChevronDown,
+  Trash2,
+  BriefcaseBusiness,
+} from "lucide-react";
+
+const initialMembers = [
+  {
+    id: "MEM-1001",
+    name: "Rahul Sharma",
+    email: "rahul@technova.com",
+    department: "Engineering",
+    role: "Member",
+    joined: "12 Jan 2026",
+    status: "Active",
+  },
+  {
+    id: "MEM-1002",
+    name: "Priya Singh",
+    email: "priya@technova.com",
+    department: "Design",
+    role: "Member",
+    joined: "18 Jan 2026",
+    status: "Active",
+  },
+  {
+    id: "MEM-1003",
+    name: "Aman Verma",
+    email: "aman@technova.com",
+    department: "Engineering",
+    role: "Member",
+    joined: "24 Jan 2026",
+    status: "Inactive",
+  },
+  {
+    id: "MEM-1004",
+    name: "Sneha Gupta",
+    email: "sneha@technova.com",
+    department: "Human Resources",
+    role: "Member",
+    joined: "02 Feb 2026",
+    status: "Active",
+  },
+  {
+    id: "MEM-1005",
+    name: "Karan Mehta",
+    email: "karan@technova.com",
+    department: "Finance",
+    role: "Member",
+    joined: "10 Feb 2026",
+    status: "Active",
+  },
+  {
+    id: "MEM-1006",
+    name: "Anjali Verma",
+    email: "anjali@technova.com",
+    department: "Marketing",
+    role: "Member",
+    joined: "15 Feb 2026",
+    status: "Active",
+  },
+  {
+    id: "MEM-1007",
+    name: "Rohit Kumar",
+    email: "rohit@technova.com",
+    department: "Operations",
+    role: "Member",
+    joined: "21 Feb 2026",
+    status: "Inactive",
+  },
+];
+
+const emptyForm = {
+  name: "",
+  email: "",
+  department: "Engineering",
+};
+
+export default function Members() {
+  const [members, setMembers] = useState(initialMembers);
+  const [search, setSearch] = useState("");
+  const [statusFilter, setStatusFilter] = useState("All");
+  const [departmentFilter, setDepartmentFilter] = useState("All");
+
+  const [showModal, setShowModal] = useState(false);
+  const [selectedMember, setSelectedMember] = useState(null);
+  const [editingMember, setEditingMember] = useState(null);
+  const [form, setForm] = useState(emptyForm);
+
+  const activeCount = members.filter(
+    (member) => member.status === "Active"
+  ).length;
+
+  const inactiveCount = members.length - activeCount;
+
+  const departments = [
+    ...new Set(members.map((member) => member.department)),
+  ];
+
+  const filteredMembers = useMemo(() => {
+    return members.filter((member) => {
+      const query = search.toLowerCase();
+
+      const matchesSearch =
+        member.name.toLowerCase().includes(query) ||
+        member.email.toLowerCase().includes(query) ||
+        member.id.toLowerCase().includes(query) ||
+        member.department.toLowerCase().includes(query);
+
+      const matchesStatus =
+        statusFilter === "All" || member.status === statusFilter;
+
+      const matchesDepartment =
+        departmentFilter === "All" ||
+        member.department === departmentFilter;
+
+      return matchesSearch && matchesStatus && matchesDepartment;
+    });
+  }, [members, search, statusFilter, departmentFilter]);
+
+  const openAddModal = () => {
+    setEditingMember(null);
+    setForm(emptyForm);
+    setShowModal(true);
+  };
+
+  const openEditModal = (member) => {
+    setEditingMember(member);
+
+    setForm({
+      name: member.name,
+      email: member.email,
+      department: member.department,
+    });
+
+    setShowModal(true);
+  };
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+
+    if (editingMember) {
+      setMembers((prev) =>
+        prev.map((member) =>
+          member.id === editingMember.id
+            ? { ...member, ...form }
+            : member
+        )
+      );
+    } else {
+      const newMember = {
+        ...form,
+        id: `MEM-${1001 + members.length}`,
+        role: "Member",
+        joined: new Date().toLocaleDateString("en-GB", {
+          day: "2-digit",
+          month: "short",
+          year: "numeric",
+        }),
+        status: "Active",
+      };
+
+      setMembers((prev) => [newMember, ...prev]);
+    }
+
+    setShowModal(false);
+    setEditingMember(null);
+    setForm(emptyForm);
+  };
+
+  const toggleStatus = (id) => {
+    setMembers((prev) =>
+      prev.map((member) =>
+        member.id === id
+          ? {
+              ...member,
+              status:
+                member.status === "Active" ? "Inactive" : "Active",
+            }
+          : member
+      )
+    );
+
+    setSelectedMember(null);
+  };
+
+  const deleteMember = (id) => {
+    setMembers((prev) => prev.filter((member) => member.id !== id));
+    setSelectedMember(null);
+  };
+
+  const statCards = [
+    {
+      label: "Total Members",
+      value: members.length,
+      icon: Users,
+      color: "blue",
+    },
+    {
+      label: "Active Members",
+      value: activeCount,
+      icon: UserCheck,
+      color: "green",
+    },
+    {
+      label: "Inactive Members",
+      value: inactiveCount,
+      icon: UserX,
+      color: "orange",
+    },
+  ];
+
+  const colorStyles = {
+    blue: "bg-blue-50 text-blue-600",
+    green: "bg-emerald-50 text-emerald-600",
+    orange: "bg-orange-50 text-orange-600",
+  };
+
+  const inputClass =
+    "w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-700 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100";
+
+  return (
+    <div className="min-h-screen bg-[#f8fafc] px-4 py-6 sm:px-6 lg:px-8">
+
+      {/* Header */}
+      <div className="mb-7 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+        <div>
+          <div className="mb-2 flex items-center gap-2 text-sm text-slate-500">
+            <span>Organization</span>
+            <span>/</span>
+            <span className="font-medium text-blue-600">Members</span>
+          </div>
+
+          <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+            Members
+          </h1>
+
+          <p className="mt-1 text-sm text-slate-500">
+            Manage your organization's team members and their access.
+          </p>
+        </div>
+
+        <button
+          onClick={openAddModal}
+          className="flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700"
+        >
+          <Plus size={18} />
+          Add Member
+        </button>
+      </div>
+
+      {/* Statistics */}
+      <div className="mb-7 grid grid-cols-1 gap-4 sm:grid-cols-3">
+        {statCards.map((card) => {
+          const Icon = card.icon;
+
+          return (
+            <div
+              key={card.label}
+              className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"
+            >
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-sm font-medium text-slate-500">
+                    {card.label}
+                  </p>
+                  <h2 className="mt-2 text-3xl font-bold text-slate-900">
+                    {card.value}
+                  </h2>
+                </div>
+
+                <div
+                  className={`flex h-12 w-12 items-center justify-center rounded-xl ${colorStyles[card.color]}`}
+                >
+                  <Icon size={22} />
+                </div>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      {/* Members Table */}
+      <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+
+        {/* Toolbar */}
+        <div className="flex flex-col gap-4 border-b border-slate-100 p-5 lg:flex-row lg:items-center lg:justify-between">
+          <div>
+            <h2 className="font-semibold text-slate-900">
+              All Members
+            </h2>
+            <p className="mt-1 text-sm text-slate-500">
+              Manage and monitor your organization members.
+            </p>
+          </div>
+
+          <div className="flex flex-col gap-3 sm:flex-row">
+            <div className="relative">
+              <Search
+                size={18}
+                className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+              />
+
+              <input
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="Search members..."
+                className={`${inputClass} pl-10 sm:w-64`}
+              />
+            </div>
+
+            <div className="relative">
+              <select
+                value={departmentFilter}
+                onChange={(e) => setDepartmentFilter(e.target.value)}
+                className={`${inputClass} appearance-none pr-9 sm:w-44`}
+              >
+                <option value="All">All Departments</option>
+
+                {departments.map((department) => (
+                  <option key={department} value={department}>
+                    {department}
+                  </option>
+                ))}
+              </select>
+
+              <ChevronDown
+                size={15}
+                className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-slate-400"
+              />
+            </div>
+
+            <div className="relative">
+              <select
+                value={statusFilter}
+                onChange={(e) => setStatusFilter(e.target.value)}
+                className={`${inputClass} appearance-none pr-9 sm:w-36`}
+              >
+                <option value="All">All Status</option>
+                <option value="Active">Active</option>
+                <option value="Inactive">Inactive</option>
+              </select>
+
+              <ChevronDown
+                size={15}
+                className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-slate-400"
+              />
+            </div>
+          </div>
+        </div>
+
+        {/* Table */}
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[850px] text-left">
+            <thead className="bg-slate-50">
+              <tr className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+                <th className="px-6 py-4">Member</th>
+                <th className="px-6 py-4">Department</th>
+                <th className="px-6 py-4">Role</th>
+                <th className="px-6 py-4">Joined</th>
+                <th className="px-6 py-4">Status</th>
+                <th className="px-6 py-4 text-right">Actions</th>
+              </tr>
+            </thead>
+
+            <tbody className="divide-y divide-slate-100">
+              {filteredMembers.map((member) => (
+                <tr
+                  key={member.id}
+                  className="transition hover:bg-slate-50/70"
+                >
+                  <td className="px-6 py-4">
+                    <div className="flex items-center gap-3">
+                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-50 font-bold text-blue-600">
+                        {member.name.charAt(0)}
+                      </div>
+
+                      <div>
+                        <p className="font-semibold text-slate-800">
+                          {member.name}
+                        </p>
+                        <p className="mt-0.5 text-xs text-slate-400">
+                          {member.email}
+                        </p>
+                      </div>
+                    </div>
+                  </td>
+
+                  <td className="px-6 py-4">
+                    <div className="flex items-center gap-2 text-sm text-slate-600">
+                      <BriefcaseBusiness
+                        size={15}
+                        className="text-slate-400"
+                      />
+                      {member.department}
+                    </div>
+                  </td>
+
+                  <td className="px-6 py-4">
+                    <span className="rounded-lg bg-blue-50 px-3 py-1.5 text-xs font-semibold text-blue-700">
+                      {member.role}
+                    </span>
+                  </td>
+
+                  <td className="px-6 py-4 text-sm text-slate-500">
+                    {member.joined}
+                  </td>
+
+                  <td className="px-6 py-4">
+                    <span
+                      className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold ${
+                        member.status === "Active"
+                          ? "bg-emerald-50 text-emerald-700"
+                          : "bg-slate-100 text-slate-500"
+                      }`}
+                    >
+                      <span
+                        className={`h-1.5 w-1.5 rounded-full ${
+                          member.status === "Active"
+                            ? "bg-emerald-500"
+                            : "bg-slate-400"
+                        }`}
+                      />
+                      {member.status}
+                    </span>
+                  </td>
+
+                  <td className="px-6 py-4">
+                    <div className="flex items-center justify-end gap-1">
+                      <button
+                        onClick={() => setSelectedMember(member)}
+                        title="View details"
+                        className="rounded-lg p-2 text-slate-400 transition hover:bg-blue-50 hover:text-blue-600"
+                      >
+                        <Eye size={17} />
+                      </button>
+
+                      <button
+                        onClick={() => openEditModal(member)}
+                        title="Edit member"
+                        className="rounded-lg p-2 text-slate-400 transition hover:bg-blue-50 hover:text-blue-600"
+                      >
+                        <Pencil size={16} />
+                      </button>
+
+                      <button
+                        onClick={() => toggleStatus(member.id)}
+                        title={
+                          member.status === "Active"
+                            ? "Deactivate member"
+                            : "Activate member"
+                        }
+                        className="rounded-lg p-2 text-slate-400 transition hover:bg-orange-50 hover:text-orange-600"
+                      >
+                        {member.status === "Active" ? (
+                          <XCircle size={17} />
+                        ) : (
+                          <CheckCircle2 size={17} />
+                        )}
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+
+              {filteredMembers.length === 0 && (
+                <tr>
+                  <td colSpan="6" className="px-6 py-16 text-center">
+                    <Users
+                      size={34}
+                      className="mx-auto mb-3 text-slate-300"
+                    />
+                    <p className="font-semibold text-slate-700">
+                      No members found
+                    </p>
+                    <p className="mt-1 text-sm text-slate-400">
+                      Try changing your search or filters.
+                    </p>
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+
+        {/* Footer */}
+        <div className="flex flex-col gap-2 border-t border-slate-100 px-6 py-4 text-sm text-slate-500 sm:flex-row sm:items-center sm:justify-between">
+          <p>
+            Showing{" "}
+            <span className="font-semibold text-slate-700">
+              {filteredMembers.length}
+            </span>{" "}
+            of{" "}
+            <span className="font-semibold text-slate-700">
+              {members.length}
+            </span>{" "}
+            members
+          </p>
+
+          <p className="text-xs text-slate-400">
+            Organization Members
+          </p>
+        </div>
+      </div>
+
+      {/* Add / Edit Modal */}
+      {showModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/40 p-4 backdrop-blur-sm">
+          <div className="w-full max-w-lg rounded-2xl bg-white shadow-2xl">
+
+            <div className="flex items-center justify-between border-b border-slate-100 px-6 py-5">
+              <div>
+                <h2 className="text-lg font-bold text-slate-900">
+                  {editingMember ? "Edit Member" : "Add New Member"}
+                </h2>
+                <p className="mt-1 text-sm text-slate-500">
+                  Enter the member information below.
+                </p>
+              </div>
+
+              <button
+                onClick={() => setShowModal(false)}
+                className="rounded-lg p-2 text-slate-400 hover:bg-slate-100"
+              >
+                <X size={19} />
+              </button>
+            </div>
+
+            <form onSubmit={handleSubmit} className="space-y-5 p-6">
+              <div>
+                <label className="mb-2 block text-sm font-medium text-slate-700">
+                  Full Name
+                </label>
+
+                <input
+                  required
+                  value={form.name}
+                  onChange={(e) =>
+                    setForm({ ...form, name: e.target.value })
+                  }
+                  placeholder="Enter full name"
+                  className={inputClass}
+                />
+              </div>
+
+              <div>
+                <label className="mb-2 block text-sm font-medium text-slate-700">
+                  Email Address
+                </label>
+
+                <input
+                  required
+                  type="email"
+                  value={form.email}
+                  onChange={(e) =>
+                    setForm({ ...form, email: e.target.value })
+                  }
+                  placeholder="name@company.com"
+                  className={inputClass}
+                />
+              </div>
+
+              <div>
+                <label className="mb-2 block text-sm font-medium text-slate-700">
+                  Department
+                </label>
+
+                <select
+                  value={form.department}
+                  onChange={(e) =>
+                    setForm({ ...form, department: e.target.value })
+                  }
+                  className={inputClass}
+                >
+                  <option>Engineering</option>
+                  <option>Design</option>
+                  <option>Human Resources</option>
+                  <option>Finance</option>
+                  <option>Marketing</option>
+                  <option>Operations</option>
+                </select>
+              </div>
+
+              <div className="flex justify-end gap-3 border-t border-slate-100 pt-5">
+                <button
+                  type="button"
+                  onClick={() => setShowModal(false)}
+                  className="rounded-xl border border-slate-200 px-5 py-2.5 text-sm font-semibold text-slate-600 hover:bg-slate-50"
+                >
+                  Cancel
+                </button>
+
+                <button
+                  type="submit"
+                  className="rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-700"
+                >
+                  {editingMember ? "Save Changes" : "Add Member"}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Member Details Modal */}
+      {selectedMember && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/40 p-4 backdrop-blur-sm">
+          <div className="w-full max-w-md rounded-2xl bg-white shadow-2xl">
+
+            <div className="flex items-center justify-between border-b border-slate-100 p-6">
+              <div>
+                <h2 className="text-lg font-bold text-slate-900">
+                  Member Details
+                </h2>
+                <p className="mt-1 text-sm text-slate-500">
+                  {selectedMember.id}
+                </p>
+              </div>
+
+              <button
+                onClick={() => setSelectedMember(null)}
+                className="rounded-lg p-2 text-slate-400 hover:bg-slate-100"
+              >
+                <X size={19} />
+              </button>
+            </div>
+
+            <div className="space-y-5 p-6">
+              <div className="flex items-center gap-3">
+                <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-blue-50 text-xl font-bold text-blue-600">
+                  {selectedMember.name.charAt(0)}
+                </div>
+
+                <div>
+                  <h3 className="font-bold text-slate-900">
+                    {selectedMember.name}
+                  </h3>
+                  <p className="text-sm text-slate-500">
+                    {selectedMember.role}
+                  </p>
+                </div>
+              </div>
+
+              <div className="space-y-4 rounded-xl bg-slate-50 p-4">
+                <div className="flex items-center justify-between gap-3 text-sm">
+                  <span className="flex items-center gap-2 text-slate-500">
+                    <Mail size={16} />
+                    Email
+                  </span>
+                  <span className="break-all text-right font-medium text-slate-800">
+                    {selectedMember.email}
+                  </span>
+                </div>
+
+                <div className="flex items-center justify-between text-sm">
+                  <span className="flex items-center gap-2 text-slate-500">
+                    <BriefcaseBusiness size={16} />
+                    Department
+                  </span>
+                  <span className="font-medium text-slate-800">
+                    {selectedMember.department}
+                  </span>
+                </div>
+
+                <div className="flex items-center justify-between text-sm">
+                  <span className="flex items-center gap-2 text-slate-500">
+                    <Building2 size={16} />
+                    Organization
+                  </span>
+                  <span className="font-medium text-slate-800">
+                    TechNova
+                  </span>
+                </div>
+
+                <div className="flex items-center justify-between text-sm">
+                  <span className="text-slate-500">Joined</span>
+                  <span className="font-medium text-slate-800">
+                    {selectedMember.joined}
+                  </span>
+                </div>
+
+                <div className="flex items-center justify-between text-sm">
+                  <span className="text-slate-500">Status</span>
+                  <span
+                    className={`font-semibold ${
+                      selectedMember.status === "Active"
+                        ? "text-emerald-600"
+                        : "text-slate-500"
+                    }`}
+                  >
+                    {selectedMember.status}
+                  </span>
+                </div>
+              </div>
+
+              <div className="flex gap-3">
+                <button
+                  onClick={() => {
+                    openEditModal(selectedMember);
+                    setSelectedMember(null);
+                  }}
+                  className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-blue-600 py-3 text-sm font-semibold text-white hover:bg-blue-700"
+                >
+                  <Pencil size={16} />
+                  Edit Member
+                </button>
+
+                <button
+                  onClick={() => deleteMember(selectedMember.id)}
+                  className="flex items-center justify-center gap-2 rounded-xl border border-red-100 px-4 py-3 text-sm font-semibold text-red-600 hover:bg-red-50"
+                >
+                  <Trash2 size={16} />
+                  Remove
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

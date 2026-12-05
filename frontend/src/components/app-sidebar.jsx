@@ -12,7 +12,7 @@ import {
     SidebarHeader,
     SidebarRail,
 } from "@/components/ui/sidebar"
-import { GalleryVerticalEndIcon, AudioLinesIcon, TerminalIcon, TerminalSquareIcon, BotIcon, BookOpenIcon, Settings2Icon, FrameIcon, PieChartIcon, MapIcon, Building2Icon, UsersIcon, Divide } from "lucide-react"
+import { GalleryVerticalEndIcon, AudioLinesIcon, TerminalIcon, TerminalSquareIcon, BotIcon, BookOpenIcon, Settings2Icon, FrameIcon, PieChartIcon, MapIcon, Building2Icon, UsersIcon, Divide, ScrollTextIcon } from "lucide-react"
 import { NavManage } from "./nav-manage"
 
 const data = {
@@ -112,13 +112,19 @@ const navByRole = {
                 { name: "Audit Logs", url: "/audit-logs", icon: <FrameIcon /> },
             ],
         },
+        {
+            title: "System",
+            items: [
+                { name: "Settings", url: "/settings", icon: <Settings2Icon /> },
+            ],
+        },
     ],
 
     org_admin: [
         {
             title: "Overview",
             items: [
-                { name: "Dashboard", url: "/dashboard", icon: <PieChartIcon /> },
+                { name: "Dashboard", url: "org-admin/dashboard", icon: <PieChartIcon /> },
             ],
         },
         {
@@ -134,6 +140,12 @@ const navByRole = {
             items: [
                 { name: "Access Requests", url: "/access-requests", icon: <FrameIcon /> },
                 { name: "Access Grants", url: "/access-grants", icon: <PieChartIcon /> },
+            ],
+        },
+        {
+            title: "Monitoring",
+            items: [
+            { name: "Audit Logs", url: "/org/audit-logs", icon: <ScrollTextIcon /> },
             ],
         },
     ],
@@ -174,7 +186,7 @@ const navByRole = {
 
 
 export function AppSidebar({ ...props }) {
-    const role = "super_admin"
+    const role = "org_admin"
     return (
         <Sidebar collapsible="icon" {...props}>
             <SidebarHeader>
