@@ -6,6 +6,7 @@ import PendingRequests from '@/pages/approver/PendingRequests'
 import DashBoard from '@/pages/DashBoard'
 import LandingPage from '@/pages/LandingPage'
 import Login from '@/pages/Login'
+import AvailableResources from '@/pages/member/AvailableResources'
 import MemberDashboard from '@/pages/member/MemberDashboard'
 import AccessGrants from '@/pages/org_admin/AccessGrants'
 import AccessRequests from '@/pages/org_admin/AccessRequests'
@@ -53,8 +54,10 @@ const AppRoutes = () => {
               <Route path="/approver/dashboard" element={<Dashboard />} />
               <Route path="/approver/requests" element={<PendingRequests />} />
               <Route path="/approver/history" element={<ApprovalHistory />}/>
-
+              
+              {/* member routes */}
               <Route path="/member/dashboard" element={<MemberDashboard />} />
+              <Route path="/member/resources" element={<AvailableResources />}/>
             </Route>
         </Routes>
     </div>

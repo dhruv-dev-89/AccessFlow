@@ -170,7 +170,7 @@ const navByRole = {
         {
             title: "Overview",
             items: [
-                { name: "Dashboard", url: "/dashboard", icon: <PieChartIcon /> },
+                { name: "Dashboard", url: "/member/dashboard", icon: <PieChartIcon /> },
             ],
         },
         {
