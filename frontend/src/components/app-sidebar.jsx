@@ -12,7 +12,7 @@ import {
     SidebarHeader,
     SidebarRail,
 } from "@/components/ui/sidebar"
-import { GalleryVerticalEndIcon, AudioLinesIcon, TerminalIcon, TerminalSquareIcon, BotIcon, BookOpenIcon, Settings2Icon, FrameIcon, PieChartIcon, MapIcon, Building2Icon, UsersIcon, Divide, ScrollTextIcon } from "lucide-react"
+import { GalleryVerticalEndIcon, AudioLinesIcon, TerminalIcon, TerminalSquareIcon, BotIcon, BookOpenIcon, Settings2Icon, FrameIcon, PieChartIcon, MapIcon, Building2Icon, UsersIcon, Divide, ScrollTextIcon, UserIcon } from "lucide-react"
 import { NavManage } from "./nav-manage"
 
 const data = {
@@ -154,16 +154,16 @@ const navByRole = {
         {
             title: "Overview",
             items: [
-                { name: "Dashboard", url: "/dashboard", icon: <PieChartIcon /> },
+                { name: "Dashboard", url: "/approver/dashboard", icon: <PieChartIcon /> },
             ],
         },
         {
             title: "Approvals",
             items: [
-                { name: "Pending Approvals", url: "/approvals/pending", icon: <FrameIcon /> },
-                { name: "Approval History", url: "/approvals/history", icon: <PieChartIcon /> },
+                { name: "Pending Requests", url: "/approver/requests", icon: <FrameIcon /> },
+                { name: "Approval History", url: "/approver/history", icon: <PieChartIcon /> },
             ],
-        },
+        }
     ],
 
     member: [
@@ -186,7 +186,7 @@ const navByRole = {
 
 
 export function AppSidebar({ ...props }) {
-    const role = "org_admin"
+    const role = "member"
     return (
         <Sidebar collapsible="icon" {...props}>
             <SidebarHeader>

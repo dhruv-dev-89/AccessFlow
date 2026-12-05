@@ -1,8 +1,12 @@
 
 import DashboardLayout from '@/layout/DashboardLayout'
+import ApprovalHistory from '@/pages/approver/ApprovalHistory'
+import Dashboard from '@/pages/approver/Dashboard'
+import PendingRequests from '@/pages/approver/PendingRequests'
 import DashBoard from '@/pages/DashBoard'
 import LandingPage from '@/pages/LandingPage'
 import Login from '@/pages/Login'
+import MemberDashboard from '@/pages/member/MemberDashboard'
 import AccessGrants from '@/pages/org_admin/AccessGrants'
 import AccessRequests from '@/pages/org_admin/AccessRequests'
 import Approvers from '@/pages/org_admin/Approvers'
@@ -44,6 +48,13 @@ const AppRoutes = () => {
               <Route path="/access-requests" element={<AccessRequests />}/>
               <Route path="/access-grants" element={<AccessGrants />}/>
               <Route path="/org/audit-logs" element={<AuditLogs />} />
+
+              {/* approver routes */}
+              <Route path="/approver/dashboard" element={<Dashboard />} />
+              <Route path="/approver/requests" element={<PendingRequests />} />
+              <Route path="/approver/history" element={<ApprovalHistory />}/>
+
+              <Route path="/member/dashboard" element={<MemberDashboard />} />
             </Route>
         </Routes>
     </div>
