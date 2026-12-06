@@ -8,6 +8,8 @@ import LandingPage from '@/pages/LandingPage'
 import Login from '@/pages/Login'
 import AvailableResources from '@/pages/member/AvailableResources'
 import MemberDashboard from '@/pages/member/MemberDashboard'
+import MyGrants from '@/pages/member/MyGrants'
+import MyRequests from '@/pages/member/MyRequests'
 import AccessGrants from '@/pages/org_admin/AccessGrants'
 import AccessRequests from '@/pages/org_admin/AccessRequests'
 import Approvers from '@/pages/org_admin/Approvers'
@@ -58,6 +60,8 @@ const AppRoutes = () => {
               {/* member routes */}
               <Route path="/member/dashboard" element={<MemberDashboard />} />
               <Route path="/member/resources" element={<AvailableResources />}/>
+              <Route path="/member/requests" element={<MyRequests />}/>
+              <Route path="/member/grants" element={<MyGrants />}/>
             </Route>
         </Routes>
     </div>

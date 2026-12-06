@@ -177,8 +177,8 @@ const navByRole = {
             title: "My Access",
             items: [
                 { name: "Available Resources", url: "/member/resources", icon: <Building2Icon /> },
-                { name: "My Requests", url: "/member/my-requests", icon: <FrameIcon /> },
-                { name: "My Grants", url: "/member/my-grants", icon: <PieChartIcon /> },
+                { name: "My Requests", url: "/member/requests", icon: <FrameIcon /> },
+                { name: "My Grants", url: "/member/grants", icon: <PieChartIcon /> },
             ],
         },
     ],
