@@ -11,6 +11,7 @@ import accessGrantRoutes from "./routes/accessGrant.routes.js"
 import auditLogsRoutes from "./routes/auditlogs.routes.js"
 import authRoutes from "./routes/auth.routes.js";
 import joinRequestRoutes from "./routes/joinRequest.routes.js"
+import integrationRoutes from "./routes/integrations.routes.js";
 
 app.use(express.json());
 
@@ -32,5 +33,7 @@ app.use("/api",accessGrantRoutes);
 app.use("/api",auditLogsRoutes);
 
 app.use("/api",joinRequestRoutes);
+
+app.use("/api", integrationRoutes);
 
 export default app
