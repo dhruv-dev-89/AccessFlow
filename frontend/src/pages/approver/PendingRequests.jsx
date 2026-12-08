@@ -36,7 +36,7 @@ export default function PendingRequests() {
         initials: item.requestedBy.name.split(" ").map((part) => part[0]).join("").slice(0, 2),
         department: "Organization member", resource: item.resource.name,
         access: item.resource.provider === "GITHUB" ? "Read (pull)" : "As requested", duration: "Set at grant",
-        priority: "—", date: new Date(item.requestedAt).toLocaleDateString(), reason: item.reason, status: "Pending",
+        priority: "N/A", date: new Date(item.requestedAt).toLocaleDateString(), reason: item.reason, status: "Pending",
       }));
       setRequests(live);
     } catch (error) { setApiError(error.message); }
