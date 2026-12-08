@@ -140,11 +140,6 @@ export default function Register() {
                 </div>
               </div>
 
-              <div>
-                <label htmlFor="register-organization" className="mb-1.5 block text-xs font-medium text-[#383956]">Organization name</label>
-                <input id="register-organization" name="organizationName" value={form.organizationName} onChange={updateField} required minLength={2} placeholder="Your organization" className="h-10 w-full rounded-xl border border-white bg-white/75 px-3 text-xs text-[#242647] shadow-sm outline-none transition focus:border-[#7770C8] focus:ring-4 focus:ring-indigo-100/70 sm:text-sm" />
-              </div>
-
               {/* Floating labels */}
               <div className="absolute left-0 top-8 rounded-xl border border-white/70 bg-white/50 px-3 py-2 shadow-lg backdrop-blur-xl">
                 <p className="text-[9px] text-slate-600">Access status</p>
@@ -287,6 +282,11 @@ export default function Register() {
                     className="h-10 w-full rounded-xl border border-white bg-white/75 pl-10 pr-3 text-xs text-[#242647] shadow-sm outline-none transition placeholder:text-slate-400 hover:border-indigo-200 focus:border-[#7770C8] focus:bg-white focus:ring-4 focus:ring-indigo-100/70 sm:text-sm"
                   />
                 </div>
+              </div>
+
+              <div>
+                <label htmlFor="register-organization" className="mb-1.5 block text-xs font-medium text-[#383956]">Organization name</label>
+                <input id="register-organization" name="organizationName" value={form.organizationName} onChange={updateField} required minLength={2} placeholder="Your organization" className="h-10 w-full rounded-xl border border-white bg-white/75 px-3 text-xs text-[#242647] shadow-sm outline-none transition focus:border-[#7770C8] focus:ring-4 focus:ring-indigo-100/70 sm:text-sm" />
               </div>
 
               {/* Password */}
