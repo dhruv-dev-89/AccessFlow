@@ -74,7 +74,7 @@ const Organizations = () => {
         (org) => org.status === "Active"
     ).length;
 
-    const inactiveCount = 0;
+    const unassignedCount = organizations.filter((org) => org.admin === "Unassigned").length;
 
     const navigate = useNavigate();
     return (
@@ -142,7 +142,7 @@ const Organizations = () => {
                 <div className="bg-white border border-gray-200 rounded-2xl p-6 shadow-sm">
                     <div className="flex items-center justify-between">
                         <p className="text-sm font-medium text-gray-500">
-                            Inactive Organizations
+                            Unassigned Organizations
                         </p>
 
                         <div className="p-3 bg-orange-50 text-orange-600 rounded-xl">
@@ -151,7 +151,7 @@ const Organizations = () => {
                     </div>
 
                     <h2 className="text-3xl font-bold text-gray-900 mt-5">
-                        {inactiveCount}
+                        {unassignedCount}
                     </h2>
                 </div>
 

@@ -161,6 +161,17 @@ const updateSystemUserRole = async (req, res) => {
     }
 };
 
+const setSystemUserStatus = async (req, res) => {
+    const id = Number(req.params.id);
+    if (!Number.isInteger(id) || id < 1 || typeof req.body.isActive !== "boolean") return res.status(400).json({ message: "Provide a valid user ID and status" });
+    if (id === req.user.id) return res.status(409).json({ message: "You cannot deactivate your own account" });
+    try {
+        const result = await prisma.user.updateMany({ where: { id }, data: { isActive: req.body.isActive } });
+        if (!result.count) return res.status(404).json({ message: "User not found" });
+        return res.json({ message: req.body.isActive ? "User activated" : "User deactivated" });
+    } catch (error) { return res.status(500).json({ message: "Failed to update user status" }); }
+};
+
 // it will give users on base of id
 const getUserById=async (req,res)=>{
     try {
@@ -319,4 +330,4 @@ const deleteUser=async (req,res)=>{
 }
 
 
-export {createUser,createOrganizationUser,updateOrganizationUser,setOrganizationUserStatus,getUsers,getAllSystemUsers,updateSystemUserRole,getMe,getUserById,updateUserDetails,deleteUser};
+export {createUser,createOrganizationUser,updateOrganizationUser,setOrganizationUserStatus,getUsers,getAllSystemUsers,updateSystemUserRole,setSystemUserStatus,getMe,getUserById,updateUserDetails,deleteUser};
