@@ -51,7 +51,7 @@ export default function Resources() {
   const loadResources = async () => {
     try {
       const { resources: items } = await apiRequest("/resources");
-      setResources(items.map((item) => ({ ...item, category: item.provider === "GITHUB" ? "Development" : "Application", accessLevel: "Managed", owner: "Organization", status: "Active" })));
+      setResources(items.map((item) => ({ ...item, id: String(item.id), description: item.description || "", category: item.provider === "GITHUB" ? "Development" : "Application", accessLevel: "Managed", owner: "Organization", status: "Active" })));
     } catch (error) { setApiError(error.message); }
   };
   useEffect(() => { loadResources(); }, []);
@@ -423,29 +423,13 @@ export default function Resources() {
                           <Eye size={17} />
                         </button>
 
-                        <button
+                        {resource.provider !== "GITHUB" && <button
                           onClick={() => openEditModal(resource)}
                           title="Edit resource"
                           className="rounded-lg p-2 text-slate-400 transition hover:bg-blue-50 hover:text-blue-600"
                         >
                           <Pencil size={16} />
-                        </button>
-
-                        <button
-                          onClick={() => {}}
-                          title={
-                            resource.status === "Active"
-                              ? "Deactivate"
-                              : "Activate"
-                          }
-                          className="rounded-lg p-2 text-slate-400 transition hover:bg-orange-50 hover:text-orange-600"
-                        >
-                          {resource.status === "Active" ? (
-                            <XCircle size={17} />
-                          ) : (
-                            <CheckCircle2 size={17} />
-                          )}
-                        </button>
+                        </button>}
                       </div>
                     </td>
                   </tr>
@@ -715,7 +699,7 @@ export default function Resources() {
               </div>
 
               <div className="flex gap-3">
-                <button
+                {selectedResource.provider !== "GITHUB" && <button
                   onClick={() => {
                     openEditModal(selectedResource);
                     setSelectedResource(null);
@@ -724,15 +708,15 @@ export default function Resources() {
                 >
                   <Pencil size={16} />
                   Edit Resource
-                </button>
+                </button>}
 
-                <button
+                {selectedResource.provider !== "GITHUB" && <button
                   onClick={() => deleteResource(selectedResource.id)}
                   className="flex items-center justify-center gap-2 rounded-xl border border-red-100 px-4 py-3 text-sm font-semibold text-red-600 hover:bg-red-50"
                 >
                   <Trash2 size={16} />
                   Delete
-                </button>
+                </button>}
               </div>
             </div>
           </div>
