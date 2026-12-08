@@ -100,6 +100,38 @@ const createOrganizationUser = async (req, res) => {
     }
 };
 
+const updateOrganizationUser = async (req, res) => {
+    const id = Number(req.params.id);
+    const { name, email, password } = req.body;
+    if (!Number.isInteger(id) || id < 1) return res.status(400).json({ message: "Invalid user ID" });
+    if (name !== undefined && (typeof name !== "string" || name.trim().length < 2)) return res.status(400).json({ message: "Name must be at least 2 characters" });
+    if (email !== undefined && !validator.isEmail(email)) return res.status(400).json({ message: "Invalid email address" });
+    if (password !== undefined && (typeof password !== "string" || password.length < 8)) return res.status(400).json({ message: "Password must be at least 8 characters" });
+    try {
+        const target = await prisma.user.findFirst({ where: { id, organizationId: req.user.organizationId, role: { in: ["MEMBER", "APPROVER"] } } });
+        if (!target) return res.status(404).json({ message: "Organization user not found" });
+        const user = await prisma.user.update({
+            where: { id },
+            data: { ...(name !== undefined ? { name: name.trim() } : {}), ...(email !== undefined ? { email: email.trim().toLowerCase() } : {}), ...(password ? { password: await bcrypt.hash(password, 12) } : {}) },
+            omit: { password: true },
+        });
+        return res.json({ user });
+    } catch (error) {
+        if (error.code === "P2002") return res.status(409).json({ message: "An account already exists with this email" });
+        return res.status(500).json({ message: "Failed to update organization user" });
+    }
+};
+
+const setOrganizationUserStatus = async (req, res) => {
+    const id = Number(req.params.id);
+    if (!Number.isInteger(id) || id < 1 || typeof req.body.isActive !== "boolean") return res.status(400).json({ message: "Provide a valid user ID and isActive value" });
+    try {
+        const result = await prisma.user.updateMany({ where: { id, organizationId: req.user.organizationId, role: { in: ["MEMBER", "APPROVER"] } }, data: { isActive: req.body.isActive } });
+        if (!result.count) return res.status(404).json({ message: "Organization user not found" });
+        return res.json({ message: req.body.isActive ? "User activated" : "User deactivated" });
+    } catch (error) { return res.status(500).json({ message: "Failed to update user status" }); }
+};
+
 const getAllSystemUsers = async (req, res) => {
     try {
         const users = await prisma.user.findMany({
@@ -287,4 +319,4 @@ const deleteUser=async (req,res)=>{
 }
 
 
-export {createUser,createOrganizationUser,getUsers,getAllSystemUsers,updateSystemUserRole,getMe,getUserById,updateUserDetails,deleteUser};
+export {createUser,createOrganizationUser,updateOrganizationUser,setOrganizationUserStatus,getUsers,getAllSystemUsers,updateSystemUserRole,getMe,getUserById,updateUserDetails,deleteUser};
