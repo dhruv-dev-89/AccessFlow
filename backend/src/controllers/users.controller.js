@@ -104,6 +104,7 @@ const createOrganizationUser = async (req, res) => {
 const updateOrganizationUser = async (req, res) => {
     const id = Number(req.params.id);
     const { name, email, password } = req.body;
+    if (!req.user.organizationId) return res.status(400).json({ message: "Administrator must belong to an organization" });
     if (!Number.isInteger(id) || id < 1) return res.status(400).json({ message: "Invalid user ID" });
     if (name !== undefined && (typeof name !== "string" || name.trim().length < 2)) return res.status(400).json({ message: "Name must be at least 2 characters" });
     if (email !== undefined && !validator.isEmail(email)) return res.status(400).json({ message: "Invalid email address" });
@@ -125,6 +126,7 @@ const updateOrganizationUser = async (req, res) => {
 
 const setOrganizationUserStatus = async (req, res) => {
     const id = Number(req.params.id);
+    if (!req.user.organizationId) return res.status(400).json({ message: "Administrator must belong to an organization" });
     if (!Number.isInteger(id) || id < 1 || typeof req.body.isActive !== "boolean") return res.status(400).json({ message: "Provide a valid user ID and isActive value" });
     try {
         const result = await prisma.user.updateMany({ where: { id, organizationId: req.user.organizationId, role: { in: ["MEMBER", "APPROVER"] } }, data: { isActive: req.body.isActive } });

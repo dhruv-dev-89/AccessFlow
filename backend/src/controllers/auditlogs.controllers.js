@@ -16,6 +16,7 @@ const createLogs=async (userId,action,accessRequestId,resourceId)=>{
 
 
 const getAllAuditLogs=async (req,res)=>{
+    if (!req.user.organizationId) return res.status(400).json({ message: "Administrator must belong to an organization" });
     try {
         const auditLogs=await prisma.auditLog.findMany({
             where: {
@@ -54,6 +55,7 @@ const getAllSystemAuditLogs = async (_req, res) => {
 
 const getAuditLogsById=async (req,res)=>{
     try {
+        if (!req.user.organizationId) return res.status(400).json({ message: "Administrator must belong to an organization" });
         const id=req.params.id;
 
         const auditLogs=await prisma.auditLog.findFirst({

@@ -19,6 +19,10 @@ const createOrganization= async (req,res)=>{
             });
         }
 
+        if (req.user.role !== "MEMBER") {
+            return res.status(403).json({ message: "Only an unassigned member account can create its first organization" });
+        }
+
         
 
         const result=await prisma.$transaction(async(tx)=>{
