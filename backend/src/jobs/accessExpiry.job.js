@@ -1,6 +1,7 @@
 import cron from "node-cron";
 import prisma from "../lib/prisma.js";
 import { createLogs } from "../controllers/auditlogs.controllers.js";
+import { removeRepositoryCollaborator } from "../services/github.service.js";
 
 
 const expireGrants=async ()=>{
@@ -12,15 +13,25 @@ const expireGrants=async ()=>{
                     lt: currentTime
                 },
                 revokedAt:null,
-                accessRequest: {
-                    status: {
-                        not: "EXPIRED"
-                    }
-                }
-            }
+                accessRequest: { status: { not: "EXPIRED" } }
+            },
+            include: { resource: true, user: true }
         })
 
         for (const grant of expiredGrants) {
+            if (grant.resource.provider === "GITHUB") {
+                const integration = await prisma.integration.findFirst({ where: { id: grant.resource.integrationId, organizationId: grant.user.organizationId, provider: "GITHUB" } });
+                if (!integration || !(grant.githubLoginAtGrant || grant.user.githubLogin)) {
+                    console.error("Cannot expire GitHub grant: integration or GitHub username missing", { grantId: grant.id });
+                    continue;
+                }
+                try {
+                    await removeRepositoryCollaborator({ integration, repository: grant.resource, username: grant.githubLoginAtGrant || grant.user.githubLogin });
+                } catch (error) {
+                    console.error("GitHub access expiration failed:", error.message, { grantId: grant.id });
+                    continue;
+                }
+            }
             await prisma.accessRequest.update({
                 where: {
                     id: grant.accessRequestId

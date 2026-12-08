@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from "react";
+import GitHubIdentityForm from "@/components/GitHubIdentityForm";
 import {
   Search,
   Database,
@@ -166,6 +167,7 @@ export default function AvailableResources() {
   return (
     <div className="min-h-screen bg-[#f8fafc] p-4 sm:p-6 lg:p-8">
       <div className="mx-auto max-w-[1500px] space-y-6">
+        <GitHubIdentityForm />
 
         {/* Header */}
         <div>

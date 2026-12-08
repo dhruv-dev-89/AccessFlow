@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import { apiRequest } from "@/lib/api";
 import {
   ShieldCheck,
   Mail,
@@ -11,6 +12,7 @@ import {
 } from "lucide-react";
 
 export default function Login() {
+  const navigate = useNavigate();
   const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(false);
 
@@ -30,7 +32,8 @@ export default function Login() {
     setError("");
   };
 
-  const handleSubmit = (e) => {
+  const [submitting, setSubmitting] = useState(false);
+  const handleSubmit = async (e) => {
     e.preventDefault();
     setError("");
 
@@ -44,7 +47,19 @@ export default function Login() {
       return;
     }
 
-    setError("Login API is not connected yet.");
+    setSubmitting(true);
+    try {
+      const result = await apiRequest("/login", { method: "POST", body: JSON.stringify(form) });
+      localStorage.setItem("accessflowToken", result.token);
+      const { user } = await apiRequest("/user/me");
+      const destination = user.role === "ADMIN" ? "/org-admin/dashboard" : user.role === "APPROVER" ? "/approver/dashboard" : "/member/dashboard";
+      navigate(destination, { replace: true });
+    } catch (requestError) {
+      localStorage.removeItem("accessflowToken");
+      setError(requestError.message || "Unable to sign in");
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -292,9 +307,10 @@ export default function Login() {
               {/* Submit */}
               <button
                 type="submit"
+                disabled={submitting}
                 className="group flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#7164D8] to-[#5143B8] text-sm font-semibold text-white shadow-[0_8px_20px_rgba(91,76,190,0.22)] transition duration-200 hover:-translate-y-0.5 hover:shadow-lg active:translate-y-0"
               >
-                Sign in
+                {submitting ? "Signing in…" : "Sign in"}
                 <ArrowRight
                   size={16}
                   className="transition-transform group-hover:translate-x-1"

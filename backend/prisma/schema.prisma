@@ -1,0 +1,205 @@
+generator client {
+    provider = "prisma-client-js"
+}
+
+datasource db { 
+    provider = "postgresql"
+}
+
+enum Role{
+    ADMIN
+    MEMBER
+    APPROVER
+}
+
+enum RequestStatus{
+    PENDING
+    APPROVED
+    REJECTED
+    EXPIRED
+    REVOKED
+}
+
+enum ApprovalDecision{
+    REJECTED
+    APPROVED
+}
+
+enum AuditAction {
+    ACCESS_REQUESTED
+    ACCESS_APPROVED
+    ACCESS_REJECTED
+    ACCESS_GRANTED
+    ACCESS_REVOKED
+    ACCESS_EXPIRED
+}
+
+enum JoinRequestStatus {
+    PENDING
+    APPROVED
+    REJECTED
+}
+
+model User {
+    id Int @id @default(autoincrement())
+    name String
+    email String @unique
+    password String
+    githubLogin String? @unique
+
+    role Role @default(MEMBER)
+
+    organizationId Int?
+    organization Organization? @relation(fields:[organizationId],references:[id])
+
+    isActive Boolean @default(true)
+
+    accessRequests AccessRequest[]
+    accessGrants AccessGrant[]
+    approvals Approval[]
+    auditLogs AuditLog[]
+    joinRequests JoinRequest[]
+    
+    createdAt DateTime @default(now())
+}
+
+model  Organization{
+    id Int @id @default(autoincrement())
+    name String
+    createdAt DateTime @default(now())
+    users User[]
+    joinRequests JoinRequest[]
+    resources Resource[]
+    integrations Integration[]
+}
+
+model JoinRequest{
+    id Int @id @default(autoincrement())
+    userId Int 
+    user User @relation(fields:[userId],references:[id])
+
+    organizationId Int
+    organization Organization @relation(fields:[organizationId],references:[id])
+
+    status JoinRequestStatus @default(PENDING)
+    createdAt DateTime @default(now())
+}
+
+model Resource {
+    id Int @id @default(autoincrement())
+    name String
+    description String?
+
+    provider String @default("MANUAL")
+    externalId String?
+    externalUrl String?
+    resourceType String?
+    metadata Json?
+
+    integrationId Int?
+    integration Integration? @relation(fields: [integrationId], references: [id])
+
+    organizationId Int
+    organization Organization @relation(fields: [organizationId], references: [id])
+
+    accessRequests AccessRequest[]
+    accessGrants AccessGrant[]
+    auditLogs AuditLog[]
+
+    createdAt DateTime @default(now())
+
+    @@index([organizationId, provider])
+    @@unique([integrationId, externalId])
+}
+
+model AccessRequest{
+    id Int @id @default(autoincrement())
+
+    reason String
+    status RequestStatus @default(PENDING)
+
+    requestedById Int
+    requestedBy User @relation(fields:[requestedById],references:[id])
+
+    resourceId Int
+    resource Resource @relation(fields:[resourceId],references:[id])
+    
+    approval Approval?
+    accessGrant AccessGrant?
+    auditLogs AuditLog[]
+
+    requestedAt DateTime @default(now())
+}
+
+model AccessGrant{
+    id Int @id @default(autoincrement())
+
+    userId Int
+    user User @relation(fields:[userId],references:[id])
+
+    resourceId Int
+    resource Resource @relation(fields:[resourceId],references:[id])
+
+    accessRequestId Int @unique
+    accessRequest AccessRequest @relation(fields:[accessRequestId],references:[id])
+
+    grantedAt DateTime @default(now())
+    expiresAt DateTime
+    revokedAt DateTime?
+    githubLoginAtGrant String?
+}
+
+model Approval{
+    id Int @id @default(autoincrement())
+
+    decision ApprovalDecision
+    comment String?
+
+    accessRequestId Int @unique
+    accessRequest AccessRequest @relation(fields:[accessRequestId],references:[id])
+
+    approvedById Int 
+    approvedBy User @relation(fields:[approvedById],references:[id])
+
+    approvalTime DateTime @default(now())
+}
+
+model AuditLog{
+    id Int @id @default(autoincrement())
+
+    action AuditAction
+
+    userId Int
+    user User @relation(fields:[userId],references:[id])
+
+    accessRequestId Int?
+    accessRequest AccessRequest? @relation(fields:[accessRequestId],references:[id])
+
+    resourceId Int?
+    resource Resource? @relation(fields: [resourceId],references: [id])
+
+    createdAt DateTime @default(now())
+}
+
+model Integration {
+    id Int @id @default(autoincrement())
+
+    provider String
+
+    externalAccountId String
+    accountLogin String
+    accountType String?
+
+    installationId String? @unique
+    status String @default("ACTIVE")
+
+    organizationId Int
+    organization Organization @relation(fields: [organizationId], references: [id])
+
+    resources Resource[]
+
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+
+    @@unique([organizationId, provider, externalAccountId])
+}

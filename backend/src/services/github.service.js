@@ -1,58 +1,87 @@
 import { createAppAuth } from "@octokit/auth-app";
-import fs from "fs";
-import path from "path";
-import "dotenv/config";
 import { Octokit } from "@octokit/rest";
+import fs from "node:fs";
+import path from "node:path";
+import prisma from "../lib/prisma.js";
 
-const privateKeyPath = path.resolve(
-    process.cwd(),
-    process.env.GITHUB_PRIVATE_KEY_PATH
-);
+let appAuth;
+const getAppAuth = () => {
+  if (!process.env.GITHUB_APP_ID || !process.env.GITHUB_PRIVATE_KEY_PATH) {
+    throw new Error("GitHub App credentials are not configured");
+  }
+  if (!appAuth) {
+    const keyPath = path.resolve(process.cwd(), process.env.GITHUB_PRIVATE_KEY_PATH);
+    appAuth = createAppAuth({ appId: process.env.GITHUB_APP_ID, privateKey: fs.readFileSync(keyPath, "utf8") });
+  }
+  return appAuth;
+};
 
-const privateKey = fs.readFileSync(privateKeyPath, "utf8");
+export const getAppOctokit = async () => {
+  const auth = await getAppAuth()({ type: "app" });
+  return new Octokit({ auth: auth.token });
+};
 
-const appAuth = createAppAuth({
-    appId: process.env.GITHUB_APP_ID,
-    privateKey,
-});
-
-// Generate installation access token
 export const getInstallationToken = async (installationId) => {
-    const auth = await appAuth({
-        type: "installation",
-        installationId: Number(installationId),
-    });
-    return auth.token;
+  const id = Number(installationId);
+  if (!Number.isSafeInteger(id) || id <= 0) throw new Error("Invalid GitHub installation ID");
+  const auth = await getAppAuth()({ type: "installation", installationId: id });
+  return auth.token;
+};
+
+export const getInstallation = async (installationId) => {
+  const octokit = await getAppOctokit();
+  const { data } = await octokit.apps.getInstallation({ installation_id: Number(installationId) });
+  return data;
 };
 
 export const getInstallationRepositories = async (installationId) => {
-    const token = await getInstallationToken(installationId);
+  const octokit = new Octokit({ auth: await getInstallationToken(installationId) });
+  return octokit.paginate(octokit.apps.listReposAccessibleToInstallation, { per_page: 100 });
+};
 
-    const octokit = new Octokit({
-        auth: token,
-    });
+export const syncInstallationRepositories = async (integration) => {
+  const repos = await getInstallationRepositories(integration.installationId);
+  const presentIds = repos.map((repo) => String(repo.id));
+  await Promise.all(repos.map((repo) => prismaResourceUpsert(integration, repo)));
+  const removed = await prisma.resource.findMany({
+    where: { integrationId: integration.id, provider: "GITHUB", ...(presentIds.length ? { externalId: { notIn: presentIds } } : {}) },
+    select: { id: true, metadata: true },
+  });
+  for (const resource of removed) await prisma.resource.update({ where: { id: resource.id }, data: { metadata: { ...(resource.metadata || {}), removed: true } } });
+  return { synchronized: repos.length, removed: removed.length };
+};
 
-    const repositories = await octokit.paginate(
-        octokit.apps.listReposAccessibleToInstallation,
-        {
-            per_page: 100,
-        }
-    );
+async function prismaResourceUpsert(integration, repo) {
+  return prisma.resource.upsert({
+    where: { integrationId_externalId: { integrationId: integration.id, externalId: String(repo.id) } },
+    create: {
+      name: repo.name, description: repo.description, provider: "GITHUB", externalId: String(repo.id),
+      externalUrl: repo.html_url, resourceType: "REPOSITORY", organizationId: integration.organizationId,
+      integrationId: integration.id,
+      metadata: { fullName: repo.full_name, private: repo.private, defaultBranch: repo.default_branch, archived: repo.archived, visibility: repo.visibility, removed: false },
+    },
+    update: {
+      name: repo.name, description: repo.description, externalUrl: repo.html_url,
+      metadata: { fullName: repo.full_name, private: repo.private, defaultBranch: repo.default_branch, archived: repo.archived, visibility: repo.visibility, removed: false },
+    },
+  });
+}
 
-    return repositories.map((repo) => ({
-        id: repo.id,
-        name: repo.name,
-        fullName: repo.full_name,
-        private: repo.private,
-        url: repo.html_url,
-        description: repo.description,
-    }));
+export const addRepositoryCollaborator = async ({ integration, repository, username }) => {
+  const octokit = new Octokit({ auth: await getInstallationToken(integration.installationId) });
+  const [owner, repo] = String(repository.metadata?.fullName || "").split("/");
+  if (!owner || !repo) throw new Error("Repository owner could not be verified");
+  await octokit.repos.addCollaborator({ owner, repo, username, permission: "pull" });
+};
+
+export const removeRepositoryCollaborator = async ({ integration, repository, username }) => {
+  const octokit = new Octokit({ auth: await getInstallationToken(integration.installationId) });
+  const [owner, repo] = String(repository.metadata?.fullName || "").split("/");
+  if (!owner || !repo) throw new Error("Repository owner could not be verified");
+  await octokit.repos.removeCollaborator({ owner, repo, username });
 };
 
 export const getGitHubInstallationUrl = (state) => {
-    const params = new URLSearchParams({
-        state,
-    });
-
-    return `https://github.com/apps/${process.env.GITHUB_APP_SLUG}/installations/new?${params.toString()}`;
+  if (!process.env.GITHUB_APP_SLUG) throw new Error("GITHUB_APP_SLUG is not configured");
+  return `https://github.com/apps/${process.env.GITHUB_APP_SLUG}/installations/new?state=${encodeURIComponent(state)}`;
 };

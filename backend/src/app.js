@@ -1,3 +1,4 @@
+import "dotenv/config";
 import express from "express";
 const app=express();
 import prisma from "./lib/prisma.js";
@@ -13,7 +14,22 @@ import authRoutes from "./routes/auth.routes.js";
 import joinRequestRoutes from "./routes/joinRequest.routes.js"
 import integrationRoutes from "./routes/integrations.routes.js";
 
-app.use(express.json());
+const allowedOrigins = new Set((process.env.FRONTEND_URL || "http://localhost:5173").split(",").map((origin) => origin.trim()));
+app.use((req, res, next) => {
+    const origin = req.get("origin");
+    if (origin && allowedOrigins.has(origin)) {
+        res.setHeader("Access-Control-Allow-Origin", origin);
+        res.setHeader("Vary", "Origin");
+        res.setHeader("Access-Control-Allow-Headers", "Authorization, Content-Type, X-GitHub-Event, X-GitHub-Delivery, X-Hub-Signature-256");
+        res.setHeader("Access-Control-Allow-Methods", "GET, POST, PATCH, DELETE, OPTIONS");
+    }
+    if (req.method === "OPTIONS") return res.sendStatus(204);
+    next();
+});
+
+app.use(express.json({ verify: (req, res, buffer) => {
+    if (req.originalUrl === "/api/integrations/github/webhook") req.rawBody = Buffer.from(buffer);
+} }));
 
 
 app.use("/api", authRoutes);

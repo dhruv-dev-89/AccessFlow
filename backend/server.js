@@ -4,6 +4,7 @@ import "./src/jobs/accessExpiry.job.js";
 import dotenv from "dotenv"
 dotenv.config();
 
-app.listen(process.env.PORT,()=>{
-    console.log("Server started");
+const port = Number(process.env.PORT) || 3000;
+app.listen(port,()=>{
+    console.log(`Server started on port ${port}`);
 })

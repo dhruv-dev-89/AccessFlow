@@ -1,5 +1,6 @@
 import prisma from "../lib/prisma.js";
 import { createLogs } from "./auditlogs.controllers.js";
+import { addRepositoryCollaborator, removeRepositoryCollaborator } from "../services/github.service.js";
 
 
 const accessGrant=async (req,res)=>{
@@ -27,7 +28,8 @@ const accessGrant=async (req,res)=>{
                 resource: {
                     organizationId: req.user.organizationId
                 }
-            }
+            },
+            include: { requestedBy: true, resource: true }
         });
 
         if (!request) {
@@ -48,14 +50,31 @@ const accessGrant=async (req,res)=>{
             });
         }
 
-        const accessGranted=await prisma.accessGrant.create({
-            data:{
-                userId: request.requestedById,
-                resourceId:  request.resourceId,
-                accessRequestId: Number(accessRequestId),
-                expiresAt: expiryDate
+        const githubResource = request.resource.provider === "GITHUB";
+        if (githubResource && !request.requestedBy?.githubLogin) {
+            return res.status(409).json({ message: "The requesting member must add their GitHub username before access can be granted" });
+        }
+
+        let integration;
+        if (githubResource) {
+            integration = await prisma.integration.findFirst({ where: { id: request.resource.integrationId, organizationId: req.user.organizationId, provider: "GITHUB" } });
+            if (!integration) return res.status(409).json({ message: "The repository is no longer attached to this organization" });
+            if (integration.status !== "ACTIVE") return res.status(409).json({ message: "GitHub integration is not active; access was not granted" });
+        }
+
+        const accessGranted = await prisma.accessGrant.create({
+            data: { userId: request.requestedById, resourceId: request.resourceId, accessRequestId: Number(accessRequestId), expiresAt: expiryDate, githubLoginAtGrant: githubResource ? request.requestedBy.githubLogin : null }
+        });
+
+        if (githubResource) {
+            try {
+                await addRepositoryCollaborator({ integration, repository: request.resource, username: request.requestedBy.githubLogin });
+            } catch (error) {
+                await prisma.accessGrant.delete({ where: { id: accessGranted.id } });
+                console.error("GitHub collaborator grant failed:", error.message);
+                return res.status(error.status === 404 ? 404 : 502).json({ message: "GitHub access could not be granted; the AccessFlow grant was not recorded" });
             }
-        })
+        }
 
         await createLogs(
             request.requestedById,
@@ -131,8 +150,10 @@ const revokeAccessGrant=async (req,res)=>{
                 id: Number(id),
                 user: {
                     organizationId: req.user.organizationId
-                }
-            }
+                },
+                resource: { organizationId: req.user.organizationId }
+            },
+            include: { resource: true, user: true }
         });
 
         if (!grant) {
@@ -147,6 +168,17 @@ const revokeAccessGrant=async (req,res)=>{
             });
         }
         
+        if (grant.resource.provider === "GITHUB") {
+            const integration = await prisma.integration.findFirst({ where: { id: grant.resource.integrationId, organizationId: req.user.organizationId, provider: "GITHUB" } });
+            if (!integration || !(grant.githubLoginAtGrant || grant.user.githubLogin)) return res.status(409).json({ message: "GitHub integration or member GitHub identity is unavailable; grant remains active" });
+            try {
+                await removeRepositoryCollaborator({ integration, repository: grant.resource, username: grant.githubLoginAtGrant || grant.user.githubLogin });
+            } catch (error) {
+                console.error("GitHub collaborator revoke failed:", error.message);
+                return res.status(error.status === 404 ? 404 : 502).json({ message: "GitHub access could not be removed; grant remains active" });
+            }
+        }
+
         const revokedGrant=await prisma.accessGrant.update({
             where:{
                 id:Number(id)
@@ -155,6 +187,8 @@ const revokeAccessGrant=async (req,res)=>{
                 revokedAt:new Date()
             }
         })
+
+        await prisma.accessRequest.update({ where: { id: revokedGrant.accessRequestId }, data: { status: "REVOKED" } });
 
         await createLogs(
             revokedGrant.userId,

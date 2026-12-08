@@ -18,6 +18,7 @@ import {
   Cloud,
   Monitor,
 } from "lucide-react";
+import GitHubIntegrationPanel from "@/components/GitHubIntegrationPanel";
 
 const initialResources = [
   {
@@ -261,6 +262,8 @@ export default function Resources() {
 
   return (
     <div className="min-h-screen bg-[#f8fafc] px-4 py-6 sm:px-6 lg:px-8">
+
+      <GitHubIntegrationPanel />
 
       {/* Header */}
       <div className="mb-7 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
