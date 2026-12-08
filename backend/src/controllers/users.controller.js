@@ -58,6 +58,7 @@ const createUser=async (req,res)=>{
 const getUsers=async (req,res)=>{
 
     const organizationId=req.user.organizationId;
+    if (!organizationId) return res.status(400).json({ message: "Administrator must belong to an organization" });
     try {
         const users=await prisma.user.findMany({
             where:{
@@ -321,11 +322,15 @@ const deleteUser=async (req,res)=>{
             });
         }
 
+        if (targetUserId === req.user.id) return res.status(409).json({ message: "You cannot deactivate your own account" });
+
         if (targetUser.organizationId !== req.user.organizationId) {
             return res.status(403).json({
                 message: "You cannot manage users from another organization"
             });
         }
+
+        if (!["MEMBER", "APPROVER"].includes(targetUser.role)) return res.status(403).json({ message: "Only organization members and approvers can be deactivated here" });
 
         const userIsActive=await prisma.user.update({
             where:{

@@ -1,4 +1,5 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
+import { apiRequest } from "@/lib/api";
 import {
   Search,
   CheckCircle2,
@@ -17,109 +18,19 @@ import {
   MessageSquare,
 } from "lucide-react";
 
-const initialHistory = [
-  {
-    id: "REQ-2026-1078",
-    name: "Rohit Sharma",
-    email: "rohit@company.com",
-    initials: "RS",
-    department: "Engineering",
-    resource: "Production Database",
-    access: "Read Only",
-    duration: "30 Days",
-    date: "Dec 04, 2026",
-    reviewedAt: "Dec 04, 2026 · 04:32 PM",
-    status: "Approved",
-    reason:
-      "Required access to review production database records for debugging an application issue.",
-    comments: "Access approved for the requested duration.",
-  },
-  {
-    id: "REQ-2026-1075",
-    name: "Ananya Kapoor",
-    email: "ananya@company.com",
-    initials: "AK",
-    department: "Analytics",
-    resource: "Analytics Dashboard",
-    access: "Read & Write",
-    duration: "90 Days",
-    date: "Dec 03, 2026",
-    reviewedAt: "Dec 03, 2026 · 02:15 PM",
-    status: "Rejected",
-    reason:
-      "Requested access to update analytics reports and business metrics.",
-    comments:
-      "Read and Write access was not justified. Please submit a Read Only request.",
-  },
-  {
-    id: "REQ-2026-1072",
-    name: "Vikram Singh",
-    email: "vikram@company.com",
-    initials: "VS",
-    department: "Finance",
-    resource: "Finance Portal",
-    access: "Read Only",
-    duration: "15 Days",
-    date: "Dec 02, 2026",
-    reviewedAt: "Dec 02, 2026 · 11:45 AM",
-    status: "Approved",
-    reason:
-      "Temporary access required to verify financial reports.",
-    comments: "Approved for 15 days.",
-  },
-  {
-    id: "REQ-2026-1069",
-    name: "Neha Gupta",
-    email: "neha@company.com",
-    initials: "NG",
-    department: "Human Resources",
-    resource: "HR Management Portal",
-    access: "Full Access",
-    duration: "30 Days",
-    date: "Dec 01, 2026",
-    reviewedAt: "Dec 01, 2026 · 10:20 AM",
-    status: "Rejected",
-    reason:
-      "Requested access to manage employee onboarding records.",
-    comments:
-      "Full access is not required for the assigned responsibilities.",
-  },
-  {
-    id: "REQ-2026-1065",
-    name: "Aman Verma",
-    email: "aman@company.com",
-    initials: "AV",
-    department: "Engineering",
-    resource: "Git Repository",
-    access: "Read & Write",
-    duration: "90 Days",
-    date: "Nov 29, 2026",
-    reviewedAt: "Nov 29, 2026 · 03:10 PM",
-    status: "Approved",
-    reason:
-      "Required access to contribute to the current development project.",
-    comments: "Approved based on project requirements.",
-  },
-  {
-    id: "REQ-2026-1061",
-    name: "Priya Sharma",
-    email: "priya@company.com",
-    initials: "PS",
-    department: "Operations",
-    resource: "Customer Database",
-    access: "Read Only",
-    duration: "7 Days",
-    date: "Nov 27, 2026",
-    reviewedAt: "Nov 27, 2026 · 12:30 PM",
-    status: "Approved",
-    reason:
-      "Temporary access needed for customer data verification.",
-    comments: "Approved for temporary verification work.",
-  },
-];
-
 export default function ApprovalHistory() {
-  const [history] = useState(initialHistory);
+  const [history, setHistory] = useState([]);
+  const [apiError, setApiError] = useState("");
+  useEffect(() => {
+    apiRequest("/getAllRequests").then(({ accessRequests }) => setHistory(accessRequests.filter((item) => ["APPROVED", "REJECTED"].includes(item.status)).map((item) => ({
+      id: `REQ-${item.id}`, name: item.requestedBy.name, email: item.requestedBy.email,
+      initials: item.requestedBy.name.split(" ").map((part) => part[0]).join("").slice(0, 2), department: "Organization member",
+      resource: item.resource.name, access: item.resource.provider === "GITHUB" ? "Read (pull)" : "Approved access",
+      duration: "Set at grant", date: new Date(item.requestedAt).toLocaleDateString(),
+      reviewedAt: item.approval?.approvalTime ? new Date(item.approval.approvalTime).toLocaleString() : "�",
+      status: item.status === "APPROVED" ? "Approved" : "Rejected", reason: item.reason, comments: item.approval?.comment || "No comment",
+    })))).catch((error) => setApiError(error.message));
+  }, []);
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("All Status");
   const [selectedRequest, setSelectedRequest] = useState(null);
@@ -150,6 +61,7 @@ export default function ApprovalHistory() {
 
   return (
     <div className="min-h-screen bg-[#f8fafc] p-4 sm:p-6 lg:p-8">
+      {apiError && <p role="alert" className="mb-4 rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">{apiError}</p>}
       <div className="mx-auto max-w-[1500px] space-y-6">
 
         {/* Header */}

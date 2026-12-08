@@ -3,6 +3,7 @@ import prisma from "../lib/prisma.js";
 const createResources=async (req,res)=>{
 
     try{
+        if (!req.user.organizationId) return res.status(400).json({ message: "Administrator must belong to an organization" });
         const resourceName=req.body.name;
         const resourceDescription=req.body.description;
         
@@ -58,18 +59,13 @@ const getResourceById=async (req,res)=>{
 }
 
 const getResource=async (req,res)=>{
+    if (!req.user.organizationId) return res.status(400).json({ message: "User must belong to an organization" });
     try {
         const resources=await prisma.resource.findMany({
             where:{
                 organizationId:req.user.organizationId
             }
         });
-
-        if(resources.length===0){
-            return res.status(404).json({
-                message:"Resources are not found for the organization"
-            })
-        }
 
         res.status(200).json({resources});
     } catch (error) {
@@ -97,6 +93,7 @@ const getAvailableResources = async (req, res) => {
 
 const updateResource=async (req,res)=>{
     try {
+        if (!req.user.organizationId) return res.status(400).json({ message: "Administrator must belong to an organization" });
         const resourceId=req.params.id;
         const updatedName=req.body.name;
         const updatedDescription=req.body.description;
@@ -151,6 +148,7 @@ const updateResource=async (req,res)=>{
 const deleteResource=async (req,res)=>{
 
     try {
+        if (!req.user.organizationId) return res.status(400).json({ message: "Administrator must belong to an organization" });
         const id=req.params.id;
 
         const resource = await prisma.resource.findFirst({
