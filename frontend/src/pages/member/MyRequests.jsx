@@ -18,81 +18,6 @@ import {
   ShieldCheck,
 } from "lucide-react";
 
-const initialRequests = [
-  {
-    id: "REQ-2026-1092",
-    resource: "Production Database",
-    category: "Database",
-    access: "Read Only",
-    date: "Dec 05, 2026",
-    status: "Pending",
-    duration: "30 Days",
-    approver: "Rahul Sharma",
-    reason: "Required for debugging and monitoring production issues.",
-    comments: "Awaiting approver review.",
-  },
-  {
-    id: "REQ-2026-1078",
-    resource: "Analytics Dashboard",
-    category: "Analytics",
-    access: "Read & Write",
-    date: "Dec 04, 2026",
-    status: "Approved",
-    duration: "60 Days",
-    approver: "Ankit Verma",
-    reason: "Need access to analyze business performance reports.",
-    comments: "Access approved successfully.",
-  },
-  {
-    id: "REQ-2026-1065",
-    resource: "HR Management Portal",
-    category: "HR",
-    access: "Full Access",
-    date: "Dec 02, 2026",
-    status: "Rejected",
-    duration: "30 Days",
-    approver: "Priya Singh",
-    reason: "Required for employee onboarding activities.",
-    comments: "Access is restricted to HR department members.",
-  },
-  {
-    id: "REQ-2026-1051",
-    resource: "Git Repository",
-    category: "Development",
-    access: "Read & Write",
-    date: "Nov 28, 2026",
-    status: "Approved",
-    duration: "90 Days",
-    approver: "Rahul Sharma",
-    reason: "Required for contributing to the development project.",
-    comments: "Request approved.",
-  },
-  {
-    id: "REQ-2026-1042",
-    resource: "Finance Portal",
-    category: "Finance",
-    access: "Read Only",
-    date: "Nov 25, 2026",
-    status: "Pending",
-    duration: "15 Days",
-    approver: "Ankit Verma",
-    reason: "Need to review project expense reports.",
-    comments: "Waiting for approval.",
-  },
-  {
-    id: "REQ-2026-1035",
-    resource: "Customer Database",
-    category: "Database",
-    access: "Read Only",
-    date: "Nov 20, 2026",
-    status: "Approved",
-    duration: "30 Days",
-    approver: "Priya Singh",
-    reason: "Required for customer support operations.",
-    comments: "Access granted.",
-  },
-];
-
 const statusConfig = {
   Pending: {
     icon: Clock,
@@ -121,7 +46,7 @@ const statusConfig = {
 };
 
 export default function MyRequests() {
-  const [requests, setRequests] = useState(initialRequests);
+  const [requests, setRequests] = useState([]);
   const [apiError, setApiError] = useState("");
   const loadRequests = async () => {
     try {
@@ -133,7 +58,7 @@ export default function MyRequests() {
         duration: "Set at grant", approver: item.approval?.approvedBy?.name || "Pending review", reason: item.reason,
         comments: item.approval?.comment || (item.status === "PENDING" ? "Awaiting review." : ""),
       }));
-      setRequests([...live, ...initialRequests]);
+      setRequests(live);
     } catch (error) { setApiError(error.message); }
   };
   useEffect(() => { loadRequests(); }, []);

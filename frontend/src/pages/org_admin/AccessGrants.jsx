@@ -19,100 +19,6 @@ import {
   ExternalLink,
 } from "lucide-react";
 
-const initialGrants = [
-  {
-    id: "GR-2026-1001",
-    user: "Rahul Sharma",
-    email: "rahul@technova.com",
-    department: "Engineering",
-    resource: "GitHub Enterprise",
-    accessLevel: "Developer",
-    grantedOn: "01 Dec 2026",
-    expiresOn: "01 Mar 2027",
-    status: "Active",
-    grantedBy: "Amit Sharma",
-    requestId: "REQ-2026-1052",
-  },
-  {
-    id: "GR-2026-1002",
-    user: "Priya Singh",
-    email: "priya@technova.com",
-    department: "Human Resources",
-    resource: "HR Management Portal",
-    accessLevel: "Editor",
-    grantedOn: "15 Nov 2026",
-    expiresOn: "15 Feb 2027",
-    status: "Active",
-    grantedBy: "Sneha Gupta",
-    requestId: "REQ-2026-1051",
-  },
-  {
-    id: "GR-2026-1003",
-    user: "Aman Verma",
-    email: "aman@technova.com",
-    department: "Finance",
-    resource: "Financial Dashboard",
-    accessLevel: "Viewer",
-    grantedOn: "01 Sep 2026",
-    expiresOn: "01 Dec 2026",
-    status: "Expired",
-    grantedBy: "Rahul Verma",
-    requestId: "REQ-2026-1040",
-  },
-  {
-    id: "GR-2026-1004",
-    user: "Karan Mehta",
-    email: "karan@technova.com",
-    department: "Engineering",
-    resource: "AWS Console",
-    accessLevel: "Admin",
-    grantedOn: "20 Oct 2026",
-    expiresOn: "20 Jan 2027",
-    status: "Revoked",
-    grantedBy: "Amit Sharma",
-    requestId: "REQ-2026-1035",
-  },
-  {
-    id: "GR-2026-1005",
-    user: "Anjali Verma",
-    email: "anjali@technova.com",
-    department: "Finance",
-    resource: "Google Workspace",
-    accessLevel: "Editor",
-    grantedOn: "25 Nov 2026",
-    expiresOn: "25 Feb 2027",
-    status: "Active",
-    grantedBy: "Rahul Verma",
-    requestId: "REQ-2026-1047",
-  },
-  {
-    id: "GR-2026-1006",
-    user: "Vikas Kumar",
-    email: "vikas@technova.com",
-    department: "Marketing",
-    resource: "Analytics Dashboard",
-    accessLevel: "Viewer",
-    grantedOn: "10 Aug 2026",
-    expiresOn: "10 Nov 2026",
-    status: "Expired",
-    grantedBy: "Sneha Gupta",
-    requestId: "REQ-2026-1022",
-  },
-  {
-    id: "GR-2026-1007",
-    user: "Sneha Gupta",
-    email: "sneha@technova.com",
-    department: "Operations",
-    resource: "Jira Workspace",
-    accessLevel: "Developer",
-    grantedOn: "02 Dec 2026",
-    expiresOn: "02 Mar 2027",
-    status: "Active",
-    grantedBy: "Amit Sharma",
-    requestId: "REQ-2026-1048",
-  },
-];
-
 const departments = [
   "Engineering",
   "Human Resources",
@@ -122,7 +28,7 @@ const departments = [
 ];
 
 export default function AccessGrants() {
-  const [grants, setGrants] = useState(initialGrants);
+  const [grants, setGrants] = useState([]);
   const [approvedRequests, setApprovedRequests] = useState([]);
   const [apiError, setApiError] = useState("");
 
@@ -136,7 +42,7 @@ export default function AccessGrants() {
         status: item.revokedAt ? "Revoked" : new Date(item.expiresAt) <= new Date() ? "Expired" : "Active",
         grantedBy: "AccessFlow admin", requestId: `REQ-${item.accessRequestId}`,
       }));
-      setGrants([...live, ...initialGrants]);
+      setGrants(live);
       setApprovedRequests(accessRequests.filter((item) => item.status === "APPROVED" && !item.accessGrant).map((item) => ({ id: item.id, user: item.requestedBy.name, resource: item.resource.name, provider: item.resource.provider })));
     } catch (error) { setApiError(error.message); }
   };

@@ -15,119 +15,6 @@ import {
 } from "lucide-react";
 
 // Dummy audit log data
-const initialLogs = [
-  {
-    id: 1,
-    user: "Rahul Sharma",
-    email: "rahul@techcorp.com",
-    organization: "TechCorp",
-    action: "Organization Created",
-    category: "Organization",
-    description: "Created a new organization named TechCorp.",
-    date: "2026-11-23T10:30:00",
-    ip: "192.168.1.10",
-  },
-  {
-    id: 2,
-    user: "Priya Singh",
-    email: "priya@cloudsync.com",
-    organization: "CloudSync",
-    action: "Request Approved",
-    category: "Access",
-    description: "Approved an access request for AWS Developer access.",
-    date: "2026-11-22T15:45:00",
-    ip: "192.168.1.15",
-  },
-  {
-    id: 3,
-    user: "Aman Verma",
-    email: "aman@innovatex.com",
-    organization: "InnovateX",
-    action: "User Suspended",
-    category: "User",
-    description: "User account was suspended by the organization admin.",
-    date: "2026-11-21T12:20:00",
-    ip: "192.168.1.18",
-  },
-  {
-    id: 4,
-    user: "Neha Sharma",
-    email: "neha@pixelworks.com",
-    organization: "PixelWorks",
-    action: "Resource Added",
-    category: "Resource",
-    description: "Added GitHub Repository as a new resource.",
-    date: "2026-11-20T09:15:00",
-    ip: "192.168.1.22",
-  },
-  {
-    id: 5,
-    user: "Vikas Yadav",
-    email: "vikas@codecraft.com",
-    organization: "CodeCraft",
-    action: "Request Rejected",
-    category: "Access",
-    description: "Rejected a request for production database access.",
-    date: "2026-11-18T17:10:00",
-    ip: "192.168.1.25",
-  },
-  {
-    id: 6,
-    user: "Super Admin",
-    email: "admin@accessflow.com",
-    organization: "Platform",
-    action: "Organization Suspended",
-    category: "Organization",
-    description: "Suspended an organization due to a policy violation.",
-    date: "2026-11-17T11:00:00",
-    ip: "10.0.0.1",
-  },
-  {
-    id: 7,
-    user: "Arjun Kumar",
-    email: "arjun@devsphere.com",
-    organization: "DevSphere",
-    action: "User Created",
-    category: "User",
-    description: "A new member account was created.",
-    date: "2026-11-15T14:30:00",
-    ip: "192.168.1.30",
-  },
-  {
-    id: 8,
-    user: "Priya Singh",
-    email: "priya@cloudsync.com",
-    organization: "CloudSync",
-    action: "Role Updated",
-    category: "User",
-    description: "Changed a member's role to Approver.",
-    date: "2026-11-12T16:25:00",
-    ip: "192.168.1.15",
-  },
-  {
-    id: 9,
-    user: "Rahul Sharma",
-    email: "rahul@techcorp.com",
-    organization: "TechCorp",
-    action: "Request Submitted",
-    category: "Access",
-    description: "Submitted a request for Jira access.",
-    date: "2026-11-08T10:00:00",
-    ip: "192.168.1.10",
-  },
-  {
-    id: 10,
-    user: "Super Admin",
-    email: "admin@accessflow.com",
-    organization: "Platform",
-    action: "Organization Activated",
-    category: "Organization",
-    description: "Activated an organization on the AccessFlow platform.",
-    date: "2026-11-02T13:40:00",
-    ip: "10.0.0.1",
-  },
-];
-
 const formatDate = (date) =>
   new Date(date).toLocaleString("en-IN", {
     day: "2-digit",
@@ -166,7 +53,7 @@ const StatCard = ({ title, value, icon: Icon, iconStyle }) => (
 );
 
 const AuditLogs = () => {
-  const [logs] = useState(initialLogs);
+  const [logs] = useState([]);
   const [search, setSearch] = useState("");
   const [organizationFilter, setOrganizationFilter] = useState("All");
   const [actionFilter, setActionFilter] = useState("All");

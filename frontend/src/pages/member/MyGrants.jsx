@@ -20,93 +20,6 @@ import {
   RefreshCw,
 } from "lucide-react";
 
-const initialGrants = [
-  {
-    id: "GR-2026-1001",
-    resource: "Production Database",
-    category: "Database",
-    access: "Read Only",
-    grantedOn: "Nov 15, 2026",
-    expiresOn: "Dec 15, 2026",
-    status: "Active",
-    grantedBy: "Rahul Sharma",
-    department: "Engineering",
-    reason: "Required for production monitoring and debugging.",
-  },
-  {
-    id: "GR-2026-1002",
-    resource: "Git Repository",
-    category: "Development",
-    access: "Read & Write",
-    grantedOn: "Nov 20, 2026",
-    expiresOn: "Feb 20, 2027",
-    status: "Active",
-    grantedBy: "Ankit Verma",
-    department: "Engineering",
-    reason: "Required for contributing to the development project.",
-  },
-  {
-    id: "GR-2026-1003",
-    resource: "Analytics Dashboard",
-    category: "Analytics",
-    access: "Read Only",
-    grantedOn: "Oct 10, 2026",
-    expiresOn: "Dec 10, 2026",
-    status: "Active",
-    grantedBy: "Priya Singh",
-    department: "Analytics",
-    reason: "Required for reviewing business performance reports.",
-  },
-  {
-    id: "GR-2026-1004",
-    resource: "HR Management Portal",
-    category: "HR",
-    access: "Full Access",
-    grantedOn: "Aug 10, 2026",
-    expiresOn: "Nov 10, 2026",
-    status: "Expired",
-    grantedBy: "Priya Singh",
-    department: "Human Resources",
-    reason: "Required for employee onboarding activities.",
-  },
-  {
-    id: "GR-2026-1005",
-    resource: "Finance Portal",
-    category: "Finance",
-    access: "Read Only",
-    grantedOn: "Sep 05, 2026",
-    expiresOn: "Dec 01, 2026",
-    status: "Expired",
-    grantedBy: "Rahul Sharma",
-    department: "Finance",
-    reason: "Required for reviewing project expense reports.",
-  },
-  {
-    id: "GR-2026-1006",
-    resource: "Customer Database",
-    category: "Database",
-    access: "Read Only",
-    grantedOn: "Oct 01, 2026",
-    expiresOn: "Dec 01, 2026",
-    status: "Revoked",
-    grantedBy: "Ankit Verma",
-    department: "Operations",
-    reason: "Required for customer support operations.",
-  },
-  {
-    id: "GR-2026-1007",
-    resource: "Project Management",
-    category: "Productivity",
-    access: "Full Access",
-    grantedOn: "Nov 25, 2026",
-    expiresOn: "Jan 25, 2027",
-    status: "Active",
-    grantedBy: "Rahul Sharma",
-    department: "Engineering",
-    reason: "Required for managing project tasks.",
-  },
-];
-
 const statusConfig = {
   Active: {
     icon: CheckCircle2,
@@ -123,7 +36,7 @@ const statusConfig = {
 };
 
 export default function MyGrants() {
-  const [grants, setGrants] = useState(initialGrants);
+  const [grants, setGrants] = useState([]);
   const [apiError, setApiError] = useState("");
   useEffect(() => {
     apiRequest("/my/access-grants").then(({ accessGrants }) => {
@@ -134,7 +47,7 @@ export default function MyGrants() {
         status: item.revokedAt ? "Revoked" : item.accessRequest.status === "EXPIRED" || new Date(item.expiresAt) <= new Date() ? "Expired" : "Active",
         grantedBy: "AccessFlow", department: "Organization", reason: item.accessRequest.reason,
       }));
-      setGrants([...live, ...initialGrants]);
+      setGrants(live);
     }).catch((error) => setApiError(error.message));
   }, []);
   const [search, setSearch] = useState("");

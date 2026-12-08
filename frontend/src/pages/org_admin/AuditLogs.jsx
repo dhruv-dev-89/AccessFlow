@@ -26,135 +26,6 @@ import {
   Globe,
 } from "lucide-react";
 
-const initialLogs = [
-  {
-    id: "LOG-2026-1089",
-    user: "Aarav Sharma",
-    email: "aarav@company.com",
-    initials: "AS",
-    action: "Access Request Approved",
-    module: "Access Requests",
-    description: "Approved access request for Production Database.",
-    date: "Dec 05, 2026",
-    time: "10:42 AM",
-    ip: "192.168.1.104",
-    status: "Success",
-    type: "approval",
-  },
-  {
-    id: "LOG-2026-1088",
-    user: "Priya Verma",
-    email: "priya@company.com",
-    initials: "PV",
-    action: "Member Added",
-    module: "Members",
-    description: "Added Rahul Mehta to the organization.",
-    date: "Dec 05, 2026",
-    time: "10:15 AM",
-    ip: "192.168.1.108",
-    status: "Success",
-    type: "member",
-  },
-  {
-    id: "LOG-2026-1087",
-    user: "Rahul Mehta",
-    email: "rahul@company.com",
-    initials: "RM",
-    action: "Access Grant Revoked",
-    module: "Access Grants",
-    description: "Revoked access to Customer Database.",
-    date: "Dec 05, 2026",
-    time: "09:38 AM",
-    ip: "192.168.1.112",
-    status: "Success",
-    type: "security",
-  },
-  {
-    id: "LOG-2026-1086",
-    user: "Aarav Sharma",
-    email: "aarav@company.com",
-    initials: "AS",
-    action: "Resource Created",
-    module: "Resources",
-    description: "Created a new resource named Analytics Dashboard.",
-    date: "Dec 04, 2026",
-    time: "04:20 PM",
-    ip: "192.168.1.104",
-    status: "Success",
-    type: "resource",
-  },
-  {
-    id: "LOG-2026-1085",
-    user: "Neha Gupta",
-    email: "neha@company.com",
-    initials: "NG",
-    action: "Access Request Rejected",
-    module: "Access Requests",
-    description: "Rejected request for HR Management Portal.",
-    date: "Dec 04, 2026",
-    time: "03:45 PM",
-    ip: "192.168.1.115",
-    status: "Success",
-    type: "approval",
-  },
-  {
-    id: "LOG-2026-1084",
-    user: "Vikram Singh",
-    email: "vikram@company.com",
-    initials: "VS",
-    action: "Approver Assigned",
-    module: "Approvers",
-    description: "Assigned Neha Gupta as an approver.",
-    date: "Dec 04, 2026",
-    time: "02:10 PM",
-    ip: "192.168.1.120",
-    status: "Success",
-    type: "member",
-  },
-  {
-    id: "LOG-2026-1083",
-    user: "Priya Verma",
-    email: "priya@company.com",
-    initials: "PV",
-    action: "Login Attempt Failed",
-    module: "Authentication",
-    description: "Failed login attempt due to invalid credentials.",
-    date: "Dec 04, 2026",
-    time: "11:32 AM",
-    ip: "103.21.45.67",
-    status: "Failed",
-    type: "security",
-  },
-  {
-    id: "LOG-2026-1082",
-    user: "Aarav Sharma",
-    email: "aarav@company.com",
-    initials: "AS",
-    action: "Organization Settings Updated",
-    module: "Settings",
-    description: "Updated organization notification preferences.",
-    date: "Dec 03, 2026",
-    time: "05:18 PM",
-    ip: "192.168.1.104",
-    status: "Success",
-    type: "settings",
-  },
-  {
-    id: "LOG-2026-1081",
-    user: "Rahul Mehta",
-    email: "rahul@company.com",
-    initials: "RM",
-    action: "Member Removed",
-    module: "Members",
-    description: "Removed a member from the organization.",
-    date: "Dec 03, 2026",
-    time: "01:25 PM",
-    ip: "192.168.1.112",
-    status: "Success",
-    type: "member",
-  },
-];
-
 const getTypeIcon = (type) => {
   switch (type) {
     case "member":
@@ -181,7 +52,7 @@ const typeStyles = {
 };
 
 export default function AuditLogs() {
-  const [logs, setLogs] = useState(initialLogs);
+  const [logs, setLogs] = useState([]);
   const [apiError, setApiError] = useState("");
   useEffect(() => {
     apiRequest("/audit-logs").then(({ auditLogs }) => {
@@ -193,7 +64,7 @@ export default function AuditLogs() {
         description: `${item.action.replaceAll("_", " ")}${item.resource?.name ? ` for ${item.resource.name}` : ""}`,
         date: new Date(item.createdAt).toLocaleDateString(), time: new Date(item.createdAt).toLocaleTimeString(), ip: "—", status: "Success", type: "security",
       }));
-      setLogs([...live, ...initialLogs]);
+      setLogs(live);
     }).catch((error) => setApiError(error.message));
   }, []);
   const [search, setSearch] = useState("");
