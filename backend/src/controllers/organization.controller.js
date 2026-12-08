@@ -77,7 +77,7 @@ const getSystemOrganizationById = async (req, res) => {
             where: { id },
             include: {
                 users: { select: { id: true, name: true, email: true, role: true, isActive: true, createdAt: true }, orderBy: { createdAt: "asc" } },
-                resources: { select: { id: true, name: true, provider: true, createdAt: true }, include: { _count: { select: { accessRequests: true, accessGrants: true } } } },
+                resources: { select: { id: true, name: true, provider: true, createdAt: true, _count: { select: { accessRequests: true, accessGrants: true } } } },
             },
         });
         if (!organization) return res.status(404).json({ message: "Organization not found" });
