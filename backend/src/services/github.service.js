@@ -42,17 +42,20 @@ export const getInstallationRepositories = async (installationId) => {
 export const syncInstallationRepositories = async (integration) => {
   const repos = await getInstallationRepositories(integration.installationId);
   const presentIds = repos.map((repo) => String(repo.id));
-  await Promise.all(repos.map((repo) => prismaResourceUpsert(integration, repo)));
-  const removed = await prisma.resource.findMany({
-    where: { integrationId: integration.id, provider: "GITHUB", ...(presentIds.length ? { externalId: { notIn: presentIds } } : {}) },
-    select: { id: true, metadata: true },
-  });
-  for (const resource of removed) await prisma.resource.update({ where: { id: resource.id }, data: { metadata: { ...(resource.metadata || {}), removed: true } } });
+  const removed = await prisma.$transaction(async (tx) => {
+    await Promise.all(repos.map((repo) => prismaResourceUpsert(tx, integration, repo)));
+    const missing = await tx.resource.findMany({
+      where: { integrationId: integration.id, provider: "GITHUB", ...(presentIds.length ? { externalId: { notIn: presentIds } } : {}) },
+      select: { id: true, metadata: true },
+    });
+    await Promise.all(missing.map((resource) => tx.resource.update({ where: { id: resource.id }, data: { metadata: { ...(resource.metadata || {}), removed: true } } })));
+    return missing;
+  }, { maxWait: 10000, timeout: 30000 });
   return { synchronized: repos.length, removed: removed.length };
 };
 
-async function prismaResourceUpsert(integration, repo) {
-  return prisma.resource.upsert({
+async function prismaResourceUpsert(tx, integration, repo) {
+  return tx.resource.upsert({
     where: { integrationId_externalId: { integrationId: integration.id, externalId: String(repo.id) } },
     create: {
       name: repo.name, description: repo.description, provider: "GITHUB", externalId: String(repo.id),

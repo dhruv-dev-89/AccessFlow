@@ -31,13 +31,18 @@ const accessRequest = async (req, res) => {
             where: {
                 id: parsedResourceId,
                 organizationId: req.user.organizationId
-            }
+            },
+            include: { integration: true }
         });
 
         if (!resource) {
             return res.status(404).json({
                 message: "Resource not found"
             });
+        }
+
+        if (resource.provider === "GITHUB" && (resource.integration?.status !== "ACTIVE" || resource.metadata?.removed || resource.metadata?.disconnected)) {
+            return res.status(409).json({ message: "This GitHub repository is currently unavailable for new access requests" });
         }
 
         const existingRequest = await prisma.accessRequest.findFirst({

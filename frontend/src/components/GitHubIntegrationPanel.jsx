@@ -46,11 +46,12 @@ export default function GitHubIntegrationPanel() {
       <div className="flex items-start gap-3">
         <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-slate-100 text-slate-800"><Code2 size={22}/></span>
         <div><h2 className="font-semibold text-slate-900">GitHub integration</h2>
-          <p className="mt-1 text-sm text-slate-500">{loading ? "Checking connection…" : integration ? <>Connected to <strong>{integration.accountLogin}</strong> ({integration.accountType}) · {integration.repositories.length} repositories</> : "Connect a GitHub account or organization to sync repositories."}</p>
+          <p className="mt-1 text-sm text-slate-500">{loading ? "Checking connection…" : integration ? <><span className={integration.status === "ACTIVE" ? "text-emerald-700" : "text-amber-700"}>{integration.status}</span> · <strong>{integration.accountLogin}</strong> ({integration.accountType}) · {integration.repositories.length} repositories</> : "Connect a GitHub account or organization to sync repositories."}</p>
         </div>
       </div>
       <div className="flex flex-wrap gap-2">
         {integration ? <>
+          {integration.status !== "ACTIVE" && <button disabled={busy} onClick={connect} className="rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-slate-700 disabled:opacity-50">Reconnect GitHub</button>}
           <button disabled={busy} onClick={sync} className="inline-flex items-center gap-2 rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50"><RefreshCw size={16}/>Sync repositories</button>
           <button disabled={busy} onClick={disconnect} className="inline-flex items-center gap-2 rounded-xl border border-red-200 px-4 py-2.5 text-sm font-semibold text-red-600 hover:bg-red-50 disabled:opacity-50"><Unplug size={16}/>Disconnect</button>
         </> : <button disabled={busy || loading} onClick={connect} className="inline-flex items-center gap-2 rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-slate-700 disabled:opacity-50">{busy ? <LoaderCircle className="animate-spin" size={16}/> : <Code2 size={16}/>}Connect GitHub</button>}
@@ -61,7 +62,7 @@ export default function GitHubIntegrationPanel() {
     {integration?.repositories?.length > 0 && <div className="mt-5 divide-y divide-slate-100 rounded-xl border border-slate-100">
       {integration.repositories.map(repo => <div key={repo.id} className="flex flex-col gap-1 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
         <div><a href={repo.externalUrl} target="_blank" rel="noreferrer" className="font-medium text-blue-700 hover:underline">{repo.metadata?.fullName || repo.name}</a><p className="text-sm text-slate-500">{repo.description || "No description"}</p></div>
-        <span className="text-xs text-slate-500">{repo.metadata?.private ? "Private" : "Public"} · {repo.resourceType}</span>
+        <span className="text-xs text-slate-500">{repo.metadata?.removed ? "No longer installed" : repo.metadata?.disconnected ? "Disconnected" : repo.metadata?.private ? "Private" : "Public"} · {repo.resourceType}</span>
       </div>)}
     </div>}
   </section>;

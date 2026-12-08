@@ -1,5 +1,6 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import GitHubIdentityForm from "@/components/GitHubIdentityForm";
+import { apiRequest } from "@/lib/api";
 import {
   Search,
   Database,
@@ -122,9 +123,21 @@ export default function AvailableResources() {
   const [reason, setReason] = useState("");
   const [submittedRequests, setSubmittedRequests] = useState([]);
   const [showSuccess, setShowSuccess] = useState(false);
+  const [githubResources, setGithubResources] = useState([]);
+  const [requestError, setRequestError] = useState("");
+
+  useEffect(() => {
+    apiRequest("/available-resources").then(({ resources: items }) => {
+      setGithubResources(items.filter((item) => item.provider === "GITHUB").map((item) => ({
+        ...item, category: "Development", department: item.metadata?.fullName?.split("/")[0] || "GitHub",
+        access: ["Read Only"], owner: item.metadata?.fullName?.split("/")[0] || "GitHub",
+        icon: Code2, color: "orange", availability: "Available",
+      })));
+    }).catch(() => setGithubResources([]));
+  }, []);
 
   const filteredResources = useMemo(() => {
-    return resources.filter((resource) => {
+    return [...resources, ...githubResources].filter((resource) => {
       const matchesSearch =
         resource.name.toLowerCase().includes(search.toLowerCase()) ||
         resource.description.toLowerCase().includes(search.toLowerCase()) ||
@@ -136,10 +149,20 @@ export default function AvailableResources() {
 
       return matchesSearch && matchesCategory;
     });
-  }, [search, category]);
+  }, [search, category, githubResources]);
 
-  const handleRequest = () => {
-    if (!accessLevel || !reason.trim()) return;
+  const handleRequest = async () => {
+    if ((selectedResource.provider !== "GITHUB" && !accessLevel) || !reason.trim()) return;
+
+    setRequestError("");
+    if (selectedResource.provider === "GITHUB") {
+      try {
+        await apiRequest("/access-requests", { method: "POST", body: JSON.stringify({ resourceId: selectedResource.id, reason: reason.trim() }) });
+      } catch (error) {
+        setRequestError(error.message);
+        return;
+      }
+    }
 
     const newRequest = {
       id: `REQ-${Date.now()}`,
@@ -392,7 +415,7 @@ export default function AvailableResources() {
               <span className="font-semibold text-slate-700">
                 {filteredResources.length}
               </span>{" "}
-              of {resources.length} resources
+              of {resources.length + githubResources.length} resources
             </p>
           </div>
         </div>
@@ -448,7 +471,7 @@ export default function AvailableResources() {
               </div>
 
               {/* Access Level */}
-              <div>
+              {selectedResource.provider === "GITHUB" ? <div className="rounded-xl bg-blue-50 px-4 py-3 text-sm text-blue-800">Requested GitHub permission: <strong>Read access (pull)</strong></div> : <div>
                 <label className="mb-2 block text-sm font-semibold text-slate-700">
                   Requested Access Level
                 </label>
@@ -466,10 +489,10 @@ export default function AvailableResources() {
                     </option>
                   ))}
                 </select>
-              </div>
+              </div>}
 
               {/* Duration */}
-              <div>
+              {selectedResource.provider !== "GITHUB" && <div>
                 <label className="mb-2 block text-sm font-semibold text-slate-700">
                   Access Duration
                 </label>
@@ -485,7 +508,7 @@ export default function AvailableResources() {
                   <option>60 Days</option>
                   <option>90 Days</option>
                 </select>
-              </div>
+              </div>}
 
               {/* Reason */}
               <div>
@@ -514,6 +537,7 @@ export default function AvailableResources() {
                   Access will only be granted after approval.
                 </p>
               </div>
+              {requestError && <p role="alert" className="text-sm text-red-600">{requestError}</p>}
             </div>
 
             <div className="flex flex-col-reverse gap-3 border-t border-slate-100 bg-slate-50 px-6 py-4 sm:flex-row sm:justify-end">
@@ -525,7 +549,7 @@ export default function AvailableResources() {
               </button>
 
               <button
-                disabled={!accessLevel || !reason.trim()}
+                disabled={(selectedResource.provider !== "GITHUB" && !accessLevel) || !reason.trim()}
                 onClick={handleRequest}
                 className="inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
               >

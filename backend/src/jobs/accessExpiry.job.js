@@ -22,9 +22,9 @@ const expireGrants=async ()=>{
             if (grant.resource.provider === "GITHUB") {
                 const integration = await prisma.integration.findFirst({ where: { id: grant.resource.integrationId, organizationId: grant.user.organizationId, provider: "GITHUB" } });
                 if (!integration || !(grant.githubLoginAtGrant || grant.user.githubLogin)) {
-                    console.error("Cannot expire GitHub grant: integration or GitHub username missing", { grantId: grant.id });
                     continue;
                 }
+                if (integration.status !== "ACTIVE") continue;
                 try {
                     await removeRepositoryCollaborator({ integration, repository: grant.resource, username: grant.githubLoginAtGrant || grant.user.githubLogin });
                 } catch (error) {

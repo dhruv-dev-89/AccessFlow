@@ -80,6 +80,21 @@ const getResource=async (req,res)=>{
     }
 }
 
+const getAvailableResources = async (req, res) => {
+    if (!req.user.organizationId) return res.status(400).json({ message: "User must belong to an organization" });
+    try {
+        const resources = await prisma.resource.findMany({
+            where: { organizationId: req.user.organizationId },
+            include: { integration: { select: { status: true } } },
+            orderBy: { name: "asc" }
+        });
+        const available = resources.filter((resource) => resource.provider !== "GITHUB" || (resource.integration?.status === "ACTIVE" && !resource.metadata?.removed && !resource.metadata?.disconnected));
+        return res.status(200).json({ resources: available });
+    } catch (error) {
+        return res.status(500).json({ message: "Failed to fetch available resources" });
+    }
+}
+
 const updateResource=async (req,res)=>{
     try {
         const resourceId=req.params.id;
@@ -172,4 +187,4 @@ const deleteResource=async (req,res)=>{
     }
 }
 
-export {createResources,getResourceById,getResource,updateResource,deleteResource}
+export {createResources,getResourceById,getResource,getAvailableResources,updateResource,deleteResource}

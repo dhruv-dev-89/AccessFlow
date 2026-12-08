@@ -1,5 +1,5 @@
 import express from "express"
-import { createResources, deleteResource, getResource, getResourceById, updateResource} from "../controllers/resources.controllers.js";
+import { createResources, deleteResource, getAvailableResources, getResource, getResourceById, updateResource} from "../controllers/resources.controllers.js";
 import { authMiddleware, authorize } from "../middlewares/authMiddleware.js";
 
 const router=express.Router();
@@ -7,6 +7,8 @@ const router=express.Router();
 router.post("/resource",authMiddleware,authorize("ADMIN"),createResources);
 
 router.get("/resource/:id",authMiddleware,getResourceById);
+
+router.get("/available-resources",authMiddleware,getAvailableResources);
 
 router.get("/resources",authMiddleware,authorize("ADMIN"),getResource);
 
