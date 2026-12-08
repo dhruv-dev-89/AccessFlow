@@ -70,7 +70,7 @@ export default function AvailableResources() {
     return resources.filter((resource) => {
       const matchesSearch =
         resource.name.toLowerCase().includes(search.toLowerCase()) ||
-        resource.description.toLowerCase().includes(search.toLowerCase()) ||
+        (resource.description || "").toLowerCase().includes(search.toLowerCase()) ||
         resource.department.toLowerCase().includes(search.toLowerCase());
 
       const matchesCategory =

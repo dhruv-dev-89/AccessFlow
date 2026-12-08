@@ -36,7 +36,7 @@ export default function PendingRequests() {
         initials: item.requestedBy.name.split(" ").map((part) => part[0]).join("").slice(0, 2),
         department: "Organization member", resource: item.resource.name,
         access: item.resource.provider === "GITHUB" ? "Read (pull)" : "As requested", duration: "Set at grant",
-        priority: "Medium", date: new Date(item.requestedAt).toLocaleDateString(), reason: item.reason, status: "Pending",
+        priority: "—", date: new Date(item.requestedAt).toLocaleDateString(), reason: item.reason, status: "Pending",
       }));
       setRequests(live);
     } catch (error) { setApiError(error.message); }
@@ -282,7 +282,7 @@ export default function PendingRequests() {
                     {/* Priority */}
                     <td className="px-5 py-4">
                       <span
-                        className={`rounded-full px-2.5 py-1.5 text-xs font-semibold ${priorityStyles[request.priority]}`}
+                        className={`rounded-full px-2.5 py-1.5 text-xs font-semibold ${priorityStyles[request.priority] || "bg-slate-100 text-slate-500"}`}
                       >
                         {request.priority}
                       </span>
