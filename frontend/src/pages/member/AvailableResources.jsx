@@ -115,6 +115,7 @@ const colorStyles = {
 };
 
 export default function AvailableResources() {
+  const [resources, setResources] = useState([]);
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("All Categories");
   const [selectedResource, setSelectedResource] = useState(null);
@@ -128,16 +129,21 @@ export default function AvailableResources() {
 
   useEffect(() => {
     apiRequest("/available-resources").then(({ resources: items }) => {
-      setGithubResources(items.filter((item) => item.provider === "GITHUB").map((item) => ({
-        ...item, category: "Development", department: item.metadata?.fullName?.split("/")[0] || "GitHub",
-        access: ["Read Only"], owner: item.metadata?.fullName?.split("/")[0] || "GitHub",
-        icon: Code2, color: "orange", availability: "Available",
+      setResources(items.map((item) => ({
+        ...item,
+        category: item.provider === "GITHUB" ? "Development" : "Application",
+        department: item.provider === "GITHUB" ? "GitHub" : "Organization",
+        access: item.provider === "GITHUB" ? ["Read Only"] : ["Request access"],
+        owner: item.provider === "GITHUB" ? item.metadata?.fullName?.split("/")[0] || "GitHub" : "Organization",
+        icon: item.provider === "GITHUB" ? Code2 : Database,
+        color: item.provider === "GITHUB" ? "orange" : "blue",
+        availability: "Available",
       })));
-    }).catch(() => setGithubResources([]));
+    }).catch((error) => setRequestError(error.message));
   }, []);
 
   const filteredResources = useMemo(() => {
-    return [...resources, ...githubResources].filter((resource) => {
+    return resources.filter((resource) => {
       const matchesSearch =
         resource.name.toLowerCase().includes(search.toLowerCase()) ||
         resource.description.toLowerCase().includes(search.toLowerCase()) ||
@@ -149,19 +155,17 @@ export default function AvailableResources() {
 
       return matchesSearch && matchesCategory;
     });
-  }, [search, category, githubResources]);
+  }, [search, category, resources]);
 
   const handleRequest = async () => {
     if ((selectedResource.provider !== "GITHUB" && !accessLevel) || !reason.trim()) return;
 
     setRequestError("");
-    if (selectedResource.provider === "GITHUB") {
-      try {
-        await apiRequest("/access-requests", { method: "POST", body: JSON.stringify({ resourceId: selectedResource.id, reason: reason.trim() }) });
-      } catch (error) {
-        setRequestError(error.message);
-        return;
-      }
+    try {
+      await apiRequest("/access-requests", { method: "POST", body: JSON.stringify({ resourceId: selectedResource.id, reason: reason.trim() }) });
+    } catch (error) {
+      setRequestError(error.message);
+      return;
     }
 
     const newRequest = {
