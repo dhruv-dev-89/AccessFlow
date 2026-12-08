@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { apiRequest } from "@/lib/api";
+import { ROLE_HOME, useAuth } from "@/lib/AuthContext";
 import {
   ShieldCheck,
   Mail,
@@ -13,6 +14,7 @@ import {
 
 export default function Login() {
   const navigate = useNavigate();
+  const { refreshUser } = useAuth();
   const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(false);
 
@@ -51,8 +53,8 @@ export default function Login() {
     try {
       const result = await apiRequest("/login", { method: "POST", body: JSON.stringify(form) });
       localStorage.setItem("accessflowToken", result.token);
-      const { user } = await apiRequest("/user/me");
-      const destination = user.role === "ADMIN" ? "/org-admin/dashboard" : user.role === "APPROVER" ? "/approver/dashboard" : "/member/dashboard";
+      const user = await refreshUser();
+      const destination = user?.role === "ADMIN" && !user.organizationId ? "/onboarding" : ROLE_HOME[user?.role] || "/login";
       navigate(destination, { replace: true });
     } catch (requestError) {
       localStorage.removeItem("accessflowToken");
