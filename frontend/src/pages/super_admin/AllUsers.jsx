@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
     Users,
@@ -13,76 +13,19 @@ import {
     ChevronRight,
     ArrowUpDown,
 } from "lucide-react";
-
-const usersData = [
-    {
-        id: 1,
-        name: "Rahul Sharma",
-        email: "rahul@techcorp.com",
-        organization: "TechCorp",
-        role: "Org Admin",
-        status: "Active",
-        joinedAt: "2026-11-01",
-    },
-    {
-        id: 2,
-        name: "Aman Verma",
-        email: "aman@innovatex.com",
-        organization: "InnovateX",
-        role: "Member",
-        status: "Active",
-        joinedAt: "2026-10-30",
-    },
-    {
-        id: 3,
-        name: "Priya Singh",
-        email: "priya@cloudsync.com",
-        organization: "CloudSync",
-        role: "Approver",
-        status: "Active",
-        joinedAt: "2026-10-29",
-    },
-    {
-        id: 4,
-        name: "Arjun Kumar",
-        email: "arjun@devsphere.com",
-        organization: "DevSphere",
-        role: "Member",
-        status: "Suspended",
-        joinedAt: "2026-10-27",
-    },
-    {
-        id: 5,
-        name: "Neha Sharma",
-        email: "neha@pixelworks.com",
-        organization: "PixelWorks",
-        role: "Org Admin",
-        status: "Active",
-        joinedAt: "2026-10-25",
-    },
-    {
-        id: 6,
-        name: "Vikas Yadav",
-        email: "vikas@codecraft.com",
-        organization: "CodeCraft",
-        role: "Approver",
-        status: "Suspended",
-        joinedAt: "2026-10-22",
-    },
-    {
-        id: 7,
-        name: "Rohit Gupta",
-        email: "rohit@nextgen.com",
-        organization: "NextGen Solutions",
-        role: "Member",
-        status: "Active",
-        joinedAt: "2026-10-20",
-    },
-];
+import { apiRequest } from "@/lib/api";
 
 const AllUsers = () => {
     const navigate = useNavigate();
-    const [users, setUsers] = useState(usersData);
+    const [users, setUsers] = useState([]);
+    const [apiError, setApiError] = useState("");
+    const loadUsers = async () => {
+        try {
+            const { users: rows } = await apiRequest("/admin/users");
+            setUsers(rows.map((user) => ({ ...user, organization: user.organization?.name || "Platform", role: ({ SUPER_ADMIN: "Super Admin", ADMIN: "Org Admin", APPROVER: "Approver", MEMBER: "Member" })[user.role], status: user.isActive ? "Active" : "Suspended", joinedAt: user.createdAt })));
+        } catch (error) { setApiError(error.message); }
+    };
+    useEffect(() => { loadUsers(); }, []);
     const [search, setSearch] = useState("");
     const [roleFilter, setRoleFilter] = useState("All");
     const [statusFilter, setStatusFilter] = useState("All");
@@ -133,19 +76,12 @@ const AllUsers = () => {
         (user) => user.status === "Suspended"
     ).length;
 
-    const toggleStatus = (id) => {
-        setUsers((prev) =>
-            prev.map((user) =>
-                user.id === id
-                    ? {
-                        ...user,
-                        status:
-                            user.status === "Active" ? "Suspended" : "Active",
-                    }
-                    : user
-            )
-        );
-
+    const toggleStatus = async (id) => {
+        const user = users.find((item) => item.id === id);
+        if (!user) return;
+        setApiError("");
+        try { await apiRequest(`/admin/users/${id}/status`, { method: "PATCH", body: JSON.stringify({ isActive: user.status !== "Active" }) }); await loadUsers(); }
+        catch (error) { setApiError(error.message); }
         setOpenMenu(null);
     };
 
@@ -161,6 +97,7 @@ const AllUsers = () => {
             className="min-h-screen bg-gray-50 p-5 md:p-8"
             onClick={() => openMenu !== null && setOpenMenu(null)}
         >
+            {apiError && <p role="alert" className="mb-4 rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">{apiError}</p>}
             {/* Header */}
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
                 <div>
