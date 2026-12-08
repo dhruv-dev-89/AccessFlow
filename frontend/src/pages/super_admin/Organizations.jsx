@@ -193,7 +193,6 @@ const Organizations = () => {
                         >
                             <option value="All">All Status</option>
                             <option value="Active">Active</option>
-                            <option value="Inactive">Inactive</option>
                         </select>
 
                         <button
@@ -315,25 +314,6 @@ const Organizations = () => {
                                                     View Details
                                                 </button>
 
-                                                <button
-                                                    onClick={() => {
-                                                        alert(`Edit ${org.name}`);
-                                                        setOpenMenu(null);
-                                                    }}
-                                                    className="flex items-center gap-3 w-full px-4 py-2 text-sm hover:bg-gray-50"
-                                                >
-                                                    <Pencil size={16} />
-                                                    Edit Organization
-                                                </button>
-
-                                                <button
-                                                    onClick={() => toggleStatus(org.id)}
-                                                    className="flex items-center gap-3 w-full px-4 py-2 text-sm text-red-600 hover:bg-red-50"
-                                                >
-                                                    <Ban size={16} />
-                                                    {org.status === "Active" ? "Suspend" : "Activate"}
-                                                </button>
-
                                             </div>
                                         )}
 
@@ -404,6 +384,7 @@ const Organizations = () => {
             <AddOrganizationModal
                 isOpen={isModalOpen}
                 onClose={() => setIsModalOpen(false)}
+                onCreate={createOrganization}
             />
 
         </div>
