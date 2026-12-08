@@ -1,4 +1,5 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { apiRequest } from "@/lib/api";
 import {
   Search,
   Clock,
@@ -128,6 +129,23 @@ const departments = [
 
 export default function AccessRequests() {
   const [requests, setRequests] = useState(initialRequests);
+  const [apiError, setApiError] = useState("");
+
+  const loadRequests = async () => {
+    try {
+      const { accessRequests } = await apiRequest("/getAllRequests");
+      const live = accessRequests.map((item) => ({
+        id: `API-${item.id}`, apiRequestId: item.id, requester: item.requestedBy.name, email: item.requestedBy.email,
+        department: "Organization member", resource: item.resource.name,
+        category: item.resource.provider === "GITHUB" ? "GitHub repository" : "Resource",
+        requestedOn: new Date(item.requestedAt).toLocaleDateString(),
+        status: item.status.charAt(0) + item.status.slice(1).toLowerCase(), priority: "Medium",
+        reason: item.reason, approver: item.approval?.approvedById ? `User ${item.approval.approvedById}` : "—",
+      }));
+      setRequests([...live, ...initialRequests]);
+    } catch (error) { setApiError(error.message); }
+  };
+  useEffect(() => { loadRequests(); }, []);
 
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("All");
@@ -186,8 +204,15 @@ export default function AccessRequests() {
   };
 
   // Approve / Reject
-  const handleAction = () => {
+  const handleAction = async () => {
     if (!actionRequest || !actionType) return;
+
+    if (actionRequest.apiRequestId) {
+      try {
+        await apiRequest(`/${actionType === "Approved" ? "approval" : "rejected"}/${actionRequest.apiRequestId}`, { method: "POST", body: JSON.stringify({}) });
+        await loadRequests();
+      } catch (error) { setApiError(error.message); return; }
+    }
 
     setRequests((prev) =>
       prev.map((request) =>
@@ -285,6 +310,7 @@ export default function AccessRequests() {
           </span>
         </div>
       </div>
+      {apiError && <p role="alert" className="mb-4 rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-800">Live request data: {apiError}</p>}
 
       {/* Statistics */}
       <div className="mb-7 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
