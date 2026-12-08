@@ -61,7 +61,8 @@ const getUsers=async (req,res)=>{
     try {
         const users=await prisma.user.findMany({
             where:{
-                organizationId:organizationId
+                organizationId:organizationId,
+                ...(req.query.role && ["ADMIN", "APPROVER", "MEMBER"].includes(req.query.role) ? { role: req.query.role } : {})
             },
             omit:{
                 password:true
@@ -74,9 +75,8 @@ const getUsers=async (req,res)=>{
         })
 
     } catch (error) {
-        res.json({
+        res.status(500).json({
             message:"failed to fetch users",
-            error:error.message
         });
     }
 }
