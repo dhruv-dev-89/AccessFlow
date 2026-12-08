@@ -18,107 +18,6 @@ import {
   ChevronDown,
 } from "lucide-react";
 
-const initialRequests = [
-  {
-    id: "REQ-2026-1052",
-    requester: "Rahul Sharma",
-    email: "rahul@technova.com",
-    department: "Engineering",
-    resource: "GitHub Enterprise",
-    category: "Development Tool",
-    requestedOn: "05 Dec 2026",
-    status: "Pending",
-    priority: "High",
-    reason:
-      "I need access to the GitHub Enterprise organization to contribute to the new product development project.",
-    approver: "Amit Sharma",
-  },
-  {
-    id: "REQ-2026-1051",
-    requester: "Priya Singh",
-    email: "priya@technova.com",
-    department: "Human Resources",
-    resource: "HR Management Portal",
-    category: "Internal Application",
-    requestedOn: "04 Dec 2026",
-    status: "Approved",
-    priority: "Medium",
-    reason:
-      "Access is required to manage employee records and recruitment activities.",
-    approver: "Sneha Gupta",
-  },
-  {
-    id: "REQ-2026-1050",
-    requester: "Aman Verma",
-    email: "aman@technova.com",
-    department: "Finance",
-    resource: "Financial Dashboard",
-    category: "Dashboard",
-    requestedOn: "03 Dec 2026",
-    status: "Pending",
-    priority: "Medium",
-    reason:
-      "I need access to financial reports for the monthly analysis.",
-    approver: "Rahul Verma",
-  },
-  {
-    id: "REQ-2026-1049",
-    requester: "Sneha Gupta",
-    email: "sneha@technova.com",
-    department: "Operations",
-    resource: "AWS Console",
-    category: "Cloud Platform",
-    requestedOn: "02 Dec 2026",
-    status: "Rejected",
-    priority: "Low",
-    reason:
-      "Access requested for monitoring the cloud infrastructure.",
-    approver: "Amit Sharma",
-  },
-  {
-    id: "REQ-2026-1048",
-    requester: "Karan Mehta",
-    email: "karan@technova.com",
-    department: "Engineering",
-    resource: "Jira Workspace",
-    category: "Project Management",
-    requestedOn: "01 Dec 2026",
-    status: "Pending",
-    priority: "High",
-    reason:
-      "Required for tracking development tasks and collaborating with the engineering team.",
-    approver: "Amit Sharma",
-  },
-  {
-    id: "REQ-2026-1047",
-    requester: "Anjali Verma",
-    email: "anjali@technova.com",
-    department: "Finance",
-    resource: "Google Workspace",
-    category: "Productivity Tool",
-    requestedOn: "30 Nov 2026",
-    status: "Approved",
-    priority: "Medium",
-    reason:
-      "Access is needed for internal communication and document collaboration.",
-    approver: "Rahul Verma",
-  },
-  {
-    id: "REQ-2026-1046",
-    requester: "Vikas Kumar",
-    email: "vikas@technova.com",
-    department: "Marketing",
-    resource: "Analytics Dashboard",
-    category: "Dashboard",
-    requestedOn: "29 Nov 2026",
-    status: "Pending",
-    priority: "Low",
-    reason:
-      "I need access to campaign performance analytics.",
-    approver: "Sneha Gupta",
-  },
-];
-
 const departments = [
   "Engineering",
   "Human Resources",
@@ -128,7 +27,7 @@ const departments = [
 ];
 
 export default function AccessRequests() {
-  const [requests, setRequests] = useState(initialRequests);
+  const [requests, setRequests] = useState([]);
   const [apiError, setApiError] = useState("");
 
   const loadRequests = async () => {
@@ -142,7 +41,7 @@ export default function AccessRequests() {
         status: item.status.charAt(0) + item.status.slice(1).toLowerCase(), priority: "Medium",
         reason: item.reason, approver: item.approval?.approvedById ? `User ${item.approval.approvedById}` : "—",
       }));
-      setRequests([...live, ...initialRequests]);
+      setRequests(live);
     } catch (error) { setApiError(error.message); }
   };
   useEffect(() => { loadRequests(); }, []);
