@@ -110,6 +110,14 @@ const statusConfig = {
     icon: Ban,
     style: "bg-slate-100 text-slate-600",
   },
+  Revoked: {
+    icon: Ban,
+    style: "bg-slate-100 text-slate-600",
+  },
+  Expired: {
+    icon: Clock,
+    style: "bg-amber-50 text-amber-700",
+  },
 };
 
 export default function MyRequests() {

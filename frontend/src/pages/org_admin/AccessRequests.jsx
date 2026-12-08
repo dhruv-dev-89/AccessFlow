@@ -271,6 +271,8 @@ export default function AccessRequests() {
     Pending: "bg-orange-50 text-orange-700",
     Approved: "bg-emerald-50 text-emerald-700",
     Rejected: "bg-red-50 text-red-700",
+    Revoked: "bg-slate-100 text-slate-600",
+    Expired: "bg-amber-50 text-amber-700",
   };
 
   const priorityStyles = {
