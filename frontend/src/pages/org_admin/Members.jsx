@@ -1,4 +1,5 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { apiRequest } from "@/lib/api";
 import {
   Search,
   Plus,
@@ -18,80 +19,23 @@ import {
   BriefcaseBusiness,
 } from "lucide-react";
 
-const initialMembers = [
-  {
-    id: "MEM-1001",
-    name: "Rahul Sharma",
-    email: "rahul@technova.com",
-    department: "Engineering",
-    role: "Member",
-    joined: "12 Jan 2026",
-    status: "Active",
-  },
-  {
-    id: "MEM-1002",
-    name: "Priya Singh",
-    email: "priya@technova.com",
-    department: "Design",
-    role: "Member",
-    joined: "18 Jan 2026",
-    status: "Active",
-  },
-  {
-    id: "MEM-1003",
-    name: "Aman Verma",
-    email: "aman@technova.com",
-    department: "Engineering",
-    role: "Member",
-    joined: "24 Jan 2026",
-    status: "Inactive",
-  },
-  {
-    id: "MEM-1004",
-    name: "Sneha Gupta",
-    email: "sneha@technova.com",
-    department: "Human Resources",
-    role: "Member",
-    joined: "02 Feb 2026",
-    status: "Active",
-  },
-  {
-    id: "MEM-1005",
-    name: "Karan Mehta",
-    email: "karan@technova.com",
-    department: "Finance",
-    role: "Member",
-    joined: "10 Feb 2026",
-    status: "Active",
-  },
-  {
-    id: "MEM-1006",
-    name: "Anjali Verma",
-    email: "anjali@technova.com",
-    department: "Marketing",
-    role: "Member",
-    joined: "15 Feb 2026",
-    status: "Active",
-  },
-  {
-    id: "MEM-1007",
-    name: "Rohit Kumar",
-    email: "rohit@technova.com",
-    department: "Operations",
-    role: "Member",
-    joined: "21 Feb 2026",
-    status: "Inactive",
-  },
-];
-
 const emptyForm = {
   name: "",
   email: "",
   department: "Engineering",
+  password: "",
 };
 
 export default function Members() {
-  const [members, setMembers] = useState(initialMembers);
+  const [members, setMembers] = useState([]);
+  const [apiError, setApiError] = useState("");
+  const loadMembers = async () => {
+    try {
+      const { users } = await apiRequest("/organization/users?role=MEMBER");
+      setMembers(users.map((user) => ({ apiId: user.id, id: String(user.id), name: user.name, email: user.email, department: "—", role: "Member", joined: new Date(user.createdAt).toLocaleDateString(), status: user.isActive ? "Active" : "Inactive" })));
+    } catch (error) { setApiError(error.message); }
+  };
+  useEffect(() => { loadMembers(); }, []);
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("All");
   const [departmentFilter, setDepartmentFilter] = useState("All");
@@ -145,13 +89,21 @@ export default function Members() {
       name: member.name,
       email: member.email,
       department: member.department,
+      password: "",
     });
 
     setShowModal(true);
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
+
+    setApiError("");
+    try {
+      if (editingMember) await apiRequest(`/organization/users/${editingMember.apiId}`, { method: "PATCH", body: JSON.stringify({ name: form.name, email: form.email, ...(form.password ? { password: form.password } : {}) }) });
+      else await apiRequest("/organization/users", { method: "POST", body: JSON.stringify({ name: form.name, email: form.email, password: form.password, role: "MEMBER" }) });
+      await loadMembers();
+    } catch (error) { setApiError(error.message); return; }
 
     if (editingMember) {
       setMembers((prev) =>
@@ -162,19 +114,7 @@ export default function Members() {
         )
       );
     } else {
-      const newMember = {
-        ...form,
-        id: `MEM-${1001 + members.length}`,
-        role: "Member",
-        joined: new Date().toLocaleDateString("en-GB", {
-          day: "2-digit",
-          month: "short",
-          year: "numeric",
-        }),
-        status: "Active",
-      };
-
-      setMembers((prev) => [newMember, ...prev]);
+      // Fresh data is loaded from the organization API after creation.
     }
 
     setShowModal(false);
@@ -182,7 +122,11 @@ export default function Members() {
     setForm(emptyForm);
   };
 
-  const toggleStatus = (id) => {
+  const toggleStatus = async (id) => {
+    const member = members.find((item) => item.id === id);
+    if (!member) return;
+    try { await apiRequest(`/organization/users/${member.apiId}/status`, { method: "PATCH", body: JSON.stringify({ isActive: member.status !== "Active" }) }); await loadMembers(); }
+    catch (error) { setApiError(error.message); return; }
     setMembers((prev) =>
       prev.map((member) =>
         member.id === id
@@ -198,8 +142,11 @@ export default function Members() {
     setSelectedMember(null);
   };
 
-  const deleteMember = (id) => {
-    setMembers((prev) => prev.filter((member) => member.id !== id));
+  const deleteMember = async (id) => {
+    const member = members.find((item) => item.id === id);
+    if (!member || !window.confirm(`Deactivate ${member.name}'s account?`)) return;
+    try { await apiRequest(`/user/${member.apiId}`, { method: "DELETE" }); await loadMembers(); }
+    catch (error) { setApiError(error.message); return; }
     setSelectedMember(null);
   };
 
