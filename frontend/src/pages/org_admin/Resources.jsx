@@ -1,4 +1,5 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { apiRequest } from "@/lib/api";
 import {
   Search,
   Plus,
@@ -19,63 +20,6 @@ import {
   Monitor,
 } from "lucide-react";
 import GitHubIntegrationPanel from "@/components/GitHubIntegrationPanel";
-
-const initialResources = [
-  {
-    id: "RES-1001",
-    name: "Production Database",
-    description: "Main production database for organizational applications.",
-    category: "Database",
-    accessLevel: "Critical",
-    owner: "Engineering",
-    status: "Active",
-  },
-  {
-    id: "RES-1002",
-    name: "AWS Console",
-    description: "Cloud infrastructure and deployment management.",
-    category: "Cloud",
-    accessLevel: "Sensitive",
-    owner: "DevOps",
-    status: "Active",
-  },
-  {
-    id: "RES-1003",
-    name: "GitHub Repository",
-    description: "Source code repositories and development workflows.",
-    category: "Development",
-    accessLevel: "Standard",
-    owner: "Engineering",
-    status: "Active",
-  },
-  {
-    id: "RES-1004",
-    name: "HR Management Portal",
-    description: "Employee records and human resource operations.",
-    category: "Application",
-    accessLevel: "Sensitive",
-    owner: "Human Resources",
-    status: "Inactive",
-  },
-  {
-    id: "RES-1005",
-    name: "Payment Dashboard",
-    description: "Financial transactions and payment monitoring.",
-    category: "Application",
-    accessLevel: "Critical",
-    owner: "Finance",
-    status: "Active",
-  },
-  {
-    id: "RES-1006",
-    name: "Analytics Dashboard",
-    description: "Business intelligence and reporting platform.",
-    category: "Application",
-    accessLevel: "Standard",
-    owner: "Marketing",
-    status: "Active",
-  },
-];
 
 const emptyForm = {
   name: "",
@@ -102,7 +46,15 @@ const departments = [
 ];
 
 export default function Resources() {
-  const [resources, setResources] = useState(initialResources);
+  const [resources, setResources] = useState([]);
+  const [apiError, setApiError] = useState("");
+  const loadResources = async () => {
+    try {
+      const { resources: items } = await apiRequest("/resources");
+      setResources(items.map((item) => ({ ...item, category: item.provider === "GITHUB" ? "Development" : "Application", accessLevel: "Managed", owner: "Organization", status: "Active" })));
+    } catch (error) { setApiError(error.message); }
+  };
+  useEffect(() => { loadResources(); }, []);
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("All");
   const [categoryFilter, setCategoryFilter] = useState("All");
@@ -164,56 +116,26 @@ export default function Resources() {
     setShowModal(true);
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-
-    if (editingResource) {
-      setResources((prev) =>
-        prev.map((resource) =>
-          resource.id === editingResource.id
-            ? { ...resource, ...form }
-            : resource
-        )
-      );
-    } else {
-      const newResource = {
-        ...form,
-        id: `RES-${Date.now()}`,
-        status: "Active",
-      };
-
-      setResources((prev) => [newResource, ...prev]);
-    }
-
-    setShowModal(false);
-    setEditingResource(null);
-    setForm(emptyForm);
+    setApiError("");
+    try {
+      const body = JSON.stringify({ name: form.name, description: form.description });
+      await apiRequest(editingResource ? `/update-resource/${editingResource.id}` : "/resource", { method: editingResource ? "PATCH" : "POST", body });
+      await loadResources();
+      setShowModal(false);
+      setEditingResource(null);
+      setForm(emptyForm);
+    } catch (error) { setApiError(error.message); }
   };
 
-  const toggleStatus = (id) => {
-    setResources((prev) =>
-      prev.map((resource) =>
-        resource.id === id
-          ? {
-              ...resource,
-              status:
-                resource.status === "Active"
-                  ? "Inactive"
-                  : "Active",
-            }
-          : resource
-      )
-    );
-
-    setSelectedResource(null);
-  };
-
-  const deleteResource = (id) => {
-    setResources((prev) =>
-      prev.filter((resource) => resource.id !== id)
-    );
-
-    setSelectedResource(null);
+  const deleteResource = async (id) => {
+    setApiError("");
+    try {
+      await apiRequest(`/delete-resource/${id}`, { method: "DELETE" });
+      await loadResources();
+      setSelectedResource(null);
+    } catch (error) { setApiError(error.message); }
   };
 
   const statCards = [
@@ -293,6 +215,8 @@ export default function Resources() {
           Add Resource
         </button>
       </div>
+
+      {apiError && <p role="alert" className="mb-4 rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">{apiError}</p>}
 
       {/* Statistics */}
       <div className="mb-7 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
@@ -389,7 +313,6 @@ export default function Resources() {
               >
                 <option value="All">All Status</option>
                 <option value="Active">Active</option>
-                <option value="Inactive">Inactive</option>
               </select>
 
               <ChevronDown
@@ -509,7 +432,7 @@ export default function Resources() {
                         </button>
 
                         <button
-                          onClick={() => toggleStatus(resource.id)}
+                          onClick={() => {}}
                           title={
                             resource.status === "Active"
                               ? "Deactivate"

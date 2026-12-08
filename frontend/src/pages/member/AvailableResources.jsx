@@ -21,81 +21,6 @@ import {
   Globe,
 } from "lucide-react";
 
-const resources = [
-  {
-    id: 1,
-    name: "Production Database",
-    description: "Access production database for application monitoring and debugging.",
-    category: "Database",
-    department: "Engineering",
-    access: ["Read Only", "Read & Write"],
-    owner: "Engineering Team",
-    icon: Database,
-    color: "blue",
-    availability: "Available",
-  },
-  {
-    id: 2,
-    name: "Analytics Dashboard",
-    description: "View business analytics, performance metrics and organizational reports.",
-    category: "Analytics",
-    department: "Analytics",
-    access: ["Read Only"],
-    owner: "Analytics Team",
-    icon: BarChart3,
-    color: "purple",
-    availability: "Available",
-  },
-  {
-    id: 3,
-    name: "Git Repository",
-    description: "Access source code repositories and collaborate on development projects.",
-    category: "Development",
-    department: "Engineering",
-    access: ["Read Only", "Read & Write"],
-    owner: "DevOps Team",
-    icon: Code2,
-    color: "orange",
-    availability: "Available",
-  },
-  {
-    id: 4,
-    name: "HR Management Portal",
-    description: "Manage employee information, onboarding and HR-related operations.",
-    category: "HR",
-    department: "Human Resources",
-    access: ["Read Only", "Full Access"],
-    owner: "HR Team",
-    icon: Users,
-    color: "pink",
-    availability: "Available",
-  },
-  {
-    id: 5,
-    name: "Finance Portal",
-    description: "Access financial records, expense reports and accounting information.",
-    category: "Finance",
-    department: "Finance",
-    access: ["Read Only", "Read & Write"],
-    owner: "Finance Team",
-    icon: FileText,
-    color: "emerald",
-    availability: "Available",
-  },
-  {
-    id: 6,
-    name: "Customer Database",
-    description: "View customer records and information for operational purposes.",
-    category: "Database",
-    department: "Operations",
-    access: ["Read Only"],
-    owner: "Operations Team",
-    icon: Globe,
-    color: "cyan",
-    availability: "Available",
-  },
-];
-
 const categories = [
   "All Categories",
   "Database",
@@ -124,7 +49,6 @@ export default function AvailableResources() {
   const [reason, setReason] = useState("");
   const [submittedRequests, setSubmittedRequests] = useState([]);
   const [showSuccess, setShowSuccess] = useState(false);
-  const [githubResources, setGithubResources] = useState([]);
   const [requestError, setRequestError] = useState("");
 
   useEffect(() => {
@@ -419,7 +343,7 @@ export default function AvailableResources() {
               <span className="font-semibold text-slate-700">
                 {filteredResources.length}
               </span>{" "}
-              of {resources.length + githubResources.length} resources
+              of {resources.length} resources
             </p>
           </div>
         </div>
@@ -576,7 +500,7 @@ export default function AvailableResources() {
             </h3>
 
             <p className="mt-1 text-xs leading-relaxed text-slate-500">
-              Your access request has been added to your local request list.
+              Your access request was submitted for approval.
             </p>
           </div>
 
