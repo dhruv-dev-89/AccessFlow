@@ -35,7 +35,7 @@ function HomeRedirect() {
   const { user, loading } = useAuth();
   if (loading) return null;
   if (!user) return <Navigate to="/login" replace />;
-  if (user.role === "ADMIN" && !user.organizationId) return <Navigate to="/onboarding" replace />;
+  if (user.role !== "SUPER_ADMIN" && !user.organizationId) return <Navigate to="/onboarding" replace />;
   return <Navigate to={ROLE_HOME[user.role] || "/login"} replace />;
 }
 
