@@ -1,4 +1,5 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { apiRequest } from "@/lib/api";
 import {
   Search,
   Plus,
@@ -18,69 +19,6 @@ import {
   ClipboardCheck,
 } from "lucide-react";
 
-const initialApprovers = [
-  {
-    id: "APR-1001",
-    name: "Amit Sharma",
-    email: "amit@technova.com",
-    department: "Engineering",
-    pending: 8,
-    handled: 42,
-    joined: "12 Jan 2026",
-    status: "Active",
-  },
-  {
-    id: "APR-1002",
-    name: "Priya Singh",
-    email: "priya@technova.com",
-    department: "Human Resources",
-    pending: 5,
-    handled: 36,
-    joined: "18 Jan 2026",
-    status: "Active",
-  },
-  {
-    id: "APR-1003",
-    name: "Rahul Verma",
-    email: "rahul@technova.com",
-    department: "Finance",
-    pending: 0,
-    handled: 28,
-    joined: "24 Jan 2026",
-    status: "Inactive",
-  },
-  {
-    id: "APR-1004",
-    name: "Sneha Gupta",
-    email: "sneha@technova.com",
-    department: "Operations",
-    pending: 3,
-    handled: 51,
-    joined: "02 Feb 2026",
-    status: "Active",
-  },
-  {
-    id: "APR-1005",
-    name: "Karan Mehta",
-    email: "karan@technova.com",
-    department: "Engineering",
-    pending: 6,
-    handled: 19,
-    joined: "10 Feb 2026",
-    status: "Active",
-  },
-  {
-    id: "APR-1006",
-    name: "Anjali Verma",
-    email: "anjali@technova.com",
-    department: "Finance",
-    pending: 0,
-    handled: 14,
-    joined: "15 Feb 2026",
-    status: "Inactive",
-  },
-];
-
 const departments = [
   "Engineering",
   "Human Resources",
@@ -94,10 +32,19 @@ const emptyForm = {
   name: "",
   email: "",
   department: "Engineering",
+  password: "",
 };
 
 export default function Approvers() {
-  const [approvers, setApprovers] = useState(initialApprovers);
+  const [approvers, setApprovers] = useState([]);
+  const [apiError, setApiError] = useState("");
+  const loadApprovers = async () => {
+    try {
+      const [{ users }, { accessRequests }, { user: currentUser }] = await Promise.all([apiRequest("/organization/users?role=APPROVER"), apiRequest("/getAllRequests"), apiRequest("/user/me")]);
+      setApprovers(users.map((user) => ({ apiId: user.id, id: String(user.id), name: user.name, email: user.email, department: "—", pending: accessRequests.filter((request) => request.approverId === user.id && request.status === "PENDING").length, handled: accessRequests.filter((request) => request.approval?.approvedById === user.id).length, joined: new Date(user.createdAt).toLocaleDateString(), status: user.isActive ? "Active" : "Inactive", currentUserId: currentUser.id })));
+    } catch (error) { setApiError(error.message); }
+  };
+  useEffect(() => { loadApprovers(); }, []);
 
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("All");
@@ -167,14 +114,22 @@ export default function Approvers() {
       name: approver.name,
       email: approver.email,
       department: approver.department,
+      password: "",
     });
 
     setShowModal(true);
   };
 
   // Submit Form
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
+
+    setApiError("");
+    try {
+      if (editingApprover) await apiRequest(`/organization/users/${editingApprover.apiId}`, { method: "PATCH", body: JSON.stringify({ name: form.name, email: form.email, ...(form.password ? { password: form.password } : {}) }) });
+      else await apiRequest("/organization/users", { method: "POST", body: JSON.stringify({ name: form.name, email: form.email, password: form.password, role: "APPROVER" }) });
+      await loadApprovers();
+    } catch (error) { setApiError(error.message); return; }
 
     if (editingApprover) {
       setApprovers((prev) =>
@@ -185,20 +140,7 @@ export default function Approvers() {
         )
       );
     } else {
-      const newApprover = {
-        ...form,
-        id: `APR-${Date.now()}`,
-        pending: 0,
-        handled: 0,
-        joined: new Date().toLocaleDateString("en-GB", {
-          day: "2-digit",
-          month: "short",
-          year: "numeric",
-        }),
-        status: "Active",
-      };
-
-      setApprovers((prev) => [newApprover, ...prev]);
+      // The API response has been reloaded above.
     }
 
     setShowModal(false);
@@ -207,7 +149,11 @@ export default function Approvers() {
   };
 
   // Activate / Deactivate
-  const toggleStatus = (id) => {
+  const toggleStatus = async (id) => {
+    const approver = approvers.find((item) => item.id === id);
+    if (!approver) return;
+    try { await apiRequest(`/organization/users/${approver.apiId}/status`, { method: "PATCH", body: JSON.stringify({ isActive: approver.status !== "Active" }) }); await loadApprovers(); }
+    catch (error) { setApiError(error.message); return; }
     setApprovers((prev) =>
       prev.map((approver) =>
         approver.id === id
