@@ -1,83 +1,12 @@
+import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
+import { apiRequest } from "@/lib/api";
+import { Building2, Users, ScrollText } from "lucide-react";
 
-import OrganizationGrowthChart from '@/components/OrganizationGrowthChart'
-import RecentActivity from '@/components/RecentActivity'
-import RecentOrganizationTable from '@/components/RecentOrganizationTable'
-import StatCard from '@/components/StatCard'
-import { Ban, Building2, Database, ShieldCheck, UserPlus } from 'lucide-react'
-import React from 'react'
-
-
-const DashBoard = () => {
-
-  const activities = [
-  {
-    id: 1,
-    title: "New Organization Created",
-    description: "Rahul Sharma created TechCorp organization.",
-    time: "10 minutes ago",
-    icon: Building2,
-    color: "bg-blue-100 text-blue-600",
-  },
-  {
-    id: 2,
-    title: "New User Invited",
-    description: "Aman Verma invited a new user to InnovateX.",
-    time: "30 minutes ago",
-    icon: UserPlus,
-    color: "bg-green-100 text-green-600",
-  },
-  {
-    id: 3,
-    title: "New Resource Added",
-    description: "Priya Singh added CloudSync resource.",
-    time: "1 hour ago",
-    icon: Database,
-    color: "bg-purple-100 text-purple-600",
-  },
-  {
-    id: 4,
-    title: "Organization Suspended",
-    description: "Arjun Kumar suspended DevSphere organization.",
-    time: "3 hours ago",
-    icon: Ban,
-    color: "bg-red-100 text-red-600",
-  },
-  ];
-
-  return (
-    <div className='p-5'>
-        <div>
-          <h1 className='text-5xl font-bold text-black text-center'>Welcome back, Super Admin 👋</h1>
-        </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5 mt-10">
-          <StatCard title="Total Organizations" value={20} />
-          <StatCard title="Total Users" value={100} />
-          <StatCard title="Active Organizations" value={10} />
-          <StatCard title="Total Access Requests" value={200} />
-        </div>
-        <div className='mt-8'>
-          <h2 className="text-2xl font-bold text-black mb-5">
-            Recent Organizations
-          </h2>
-          <div className='flex flex-col gap-5'>
-            <RecentOrganizationTable/>
-            <OrganizationGrowthChart/>
-          </div>
-        </div>
-        <div className='flex flex-col  mt-20'>
-          <h2 className="text-2xl  font-bold text-black mb-5">Access Request Overview</h2>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
-            <StatCard title="Pending Requests" value={20} />
-            <StatCard title="Approved Requests" value={100} />
-            <StatCard title="Rejected Requests" value={10} />
-          </div>
-        </div>
-        <div className='mt-5'>
-          <RecentActivity activities={activities}/>
-        </div>
-        
-    </div>
-  )
+export default function DashBoard() {
+  const [data,setData]=useState({organizations:[],users:[],logs:[]});
+  const [error,setError]=useState("");
+  useEffect(()=>{Promise.all([apiRequest("/admin/organizations"),apiRequest("/admin/users"),apiRequest("/admin/audit-logs")]).then(([o,u,l])=>setData({organizations:o.organizations,users:u.users,logs:l.auditLogs})).catch((err)=>setError(err.message));},[]);
+  const cards=[[Building2,"Organizations",data.organizations.length],[Users,"Users",data.users.length],[ScrollText,"Audit events",data.logs.length]];
+  return <main className="min-h-screen bg-slate-50 p-6 lg:p-8"><header><p className="text-sm text-slate-500">System administration</p><h1 className="mt-1 text-3xl font-bold">Platform overview</h1><p className="mt-2 text-slate-500">Live platform organizations, accounts, and audit activity.</p></header>{error&&<p role="alert" className="mt-5 rounded-xl bg-red-50 p-4 text-red-700">{error}</p>}<section className="my-6 grid gap-4 sm:grid-cols-3">{cards.map(([Icon,title,value])=><article key={title} className="rounded-2xl border bg-white p-5"><Icon className="text-blue-600"/><p className="mt-3 text-sm text-slate-500">{title}</p><strong className="text-3xl">{value}</strong></article>)}</section><section className="grid gap-4 sm:grid-cols-2"><Link className="rounded-2xl border bg-white p-5 font-semibold hover:border-blue-300" to="/organizations">Manage organizations</Link><Link className="rounded-2xl border bg-white p-5 font-semibold hover:border-blue-300" to="/all-users">Manage users and roles</Link></section></main>;
 }
-
-export default DashBoard
