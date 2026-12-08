@@ -183,6 +183,8 @@ export default function Members() {
   return (
     <div className="min-h-screen bg-[#f8fafc] px-4 py-6 sm:px-6 lg:px-8">
 
+      {apiError && <p role="alert" className="mb-4 rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">{apiError}</p>}
+
       {/* Header */}
       <div className="mb-7 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
@@ -601,6 +603,12 @@ export default function Members() {
                   </p>
                 </div>
               </div>
+
+              {!editingMember && <div>
+                <label className="mb-2 block text-sm font-medium text-slate-700">Temporary password</label>
+                <input required minLength={8} type="password" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} placeholder="At least 8 characters" className={inputClass} />
+                <p className="mt-1 text-xs text-slate-500">Share this securely with the member; they can sign in and change it with an admin.</p>
+              </div>}
 
               <div className="space-y-4 rounded-xl bg-slate-50 p-4">
                 <div className="flex items-center justify-between gap-3 text-sm">
