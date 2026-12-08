@@ -69,6 +69,22 @@ const getAllOrganizations = async (req, res) => {
     } catch (error) { return res.status(500).json({ message: "Failed to fetch organizations" }); }
 };
 
+const getSystemOrganizationById = async (req, res) => {
+    const id = Number(req.params.id);
+    if (!Number.isInteger(id) || id < 1) return res.status(400).json({ message: "Invalid organization ID" });
+    try {
+        const organization = await prisma.organization.findUnique({
+            where: { id },
+            include: {
+                users: { select: { id: true, name: true, email: true, role: true, isActive: true, createdAt: true }, orderBy: { createdAt: "asc" } },
+                resources: { select: { id: true, name: true, provider: true, createdAt: true }, include: { _count: { select: { accessRequests: true, accessGrants: true } } } },
+            },
+        });
+        if (!organization) return res.status(404).json({ message: "Organization not found" });
+        return res.json({ organization });
+    } catch (error) { return res.status(500).json({ message: "Failed to fetch organization" }); }
+};
+
 const createSystemOrganization = async (req, res) => {
     const name = typeof req.body.name === "string" ? req.body.name.trim() : "";
     if (name.length < 2) return res.status(400).json({ message: "Organization name must be at least 2 characters" });
@@ -90,4 +106,4 @@ const createSystemOrganization = async (req, res) => {
 
 
 
-export {createOrganization,getAllOrganizations,createSystemOrganization}
+export {createOrganization,getAllOrganizations,getSystemOrganizationById,createSystemOrganization}

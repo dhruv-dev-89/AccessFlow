@@ -1,4 +1,5 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
+import { apiRequest } from "@/lib/api";
 import {
   Search,
   Filter,
@@ -14,7 +15,6 @@ import {
   CalendarDays,
 } from "lucide-react";
 
-// Dummy audit log data
 const formatDate = (date) =>
   new Date(date).toLocaleString("en-IN", {
     day: "2-digit",
@@ -53,7 +53,15 @@ const StatCard = ({ title, value, icon: Icon, iconStyle }) => (
 );
 
 const AuditLogs = () => {
-  const [logs] = useState([]);
+  const [logs, setLogs] = useState([]);
+  const [apiError, setApiError] = useState("");
+  useEffect(() => {
+    apiRequest("/admin/audit-logs").then(({ auditLogs }) => setLogs(auditLogs.map((item) => {
+      const action = item.action.replaceAll("_", " ").toLowerCase().replace(/^./, (letter) => letter.toUpperCase());
+      const category = action.toUpperCase().includes("ACCESS") ? "Access" : action.toUpperCase().includes("USER") ? "User" : "Organization";
+      return { id: item.id, user: item.user.name, email: item.user.email, organization: item.user.organization?.name || "System", action, category, date: item.createdAt };
+    }))).catch((error) => setApiError(error.message));
+  }, []);
   const [search, setSearch] = useState("");
   const [organizationFilter, setOrganizationFilter] = useState("All");
   const [actionFilter, setActionFilter] = useState("All");
@@ -127,6 +135,7 @@ const AuditLogs = () => {
 
   return (
     <div className="min-h-screen space-y-7 bg-gray-50 p-5 md:p-7">
+      {apiError && <p role="alert" className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">{apiError}</p>}
       {/* Header */}
       <div>
         <h1 className="text-2xl font-bold text-gray-900 md:text-3xl">
