@@ -1,6 +1,5 @@
 import prisma from "../lib/prisma.js";
 import bcrypt from "bcrypt";
-import { useParams } from "react-router-dom";
 import validator from "validator";
 
 
@@ -81,6 +80,54 @@ const getUsers=async (req,res)=>{
         });
     }
 }
+
+const createOrganizationUser = async (req, res) => {
+    const { name, email, password, role } = req.body;
+    if (!req.user.organizationId) return res.status(400).json({ message: "Administrator must belong to an organization" });
+    if (!name || name.trim().length < 2 || !validator.isEmail(email || "") || !password || password.length < 8 || !["MEMBER", "APPROVER"].includes(role)) {
+        return res.status(400).json({ message: "Provide a valid name, email, password (at least 8 characters), and MEMBER or APPROVER role" });
+    }
+    try {
+        const user = await prisma.user.create({
+            data: { name: name.trim(), email: email.trim().toLowerCase(), password: await bcrypt.hash(password, 12), role, organizationId: req.user.organizationId },
+            omit: { password: true },
+        });
+        return res.status(201).json({ user });
+    } catch (error) {
+        if (error.code === "P2002") return res.status(409).json({ message: "An account already exists with this email" });
+        console.error("Organization user creation failed:", error.message);
+        return res.status(500).json({ message: "Failed to create organization user" });
+    }
+};
+
+const getAllSystemUsers = async (req, res) => {
+    try {
+        const users = await prisma.user.findMany({
+            select: { id: true, name: true, email: true, role: true, isActive: true, organizationId: true, createdAt: true, organization: { select: { name: true } } },
+            orderBy: { createdAt: "desc" },
+        });
+        return res.json({ users });
+    } catch (error) { return res.status(500).json({ message: "Failed to fetch users" }); }
+};
+
+const updateSystemUserRole = async (req, res) => {
+    const userId = Number(req.params.id);
+    const { role, organizationId } = req.body;
+    if (!Number.isInteger(userId) || userId < 1 || !["SUPER_ADMIN", "ADMIN", "APPROVER", "MEMBER"].includes(role)) return res.status(400).json({ message: "Invalid user or role" });
+    if (userId === req.user.id) return res.status(409).json({ message: "You cannot change your own system role" });
+    try {
+        let tenantId = null;
+        if (role !== "SUPER_ADMIN") {
+            tenantId = Number(organizationId);
+            if (!Number.isInteger(tenantId) || !(await prisma.organization.findUnique({ where: { id: tenantId }, select: { id: true } }))) return res.status(400).json({ message: "Select an existing organization for this role" });
+        }
+        const user = await prisma.user.update({ where: { id: userId }, data: { role, organizationId: tenantId }, omit: { password: true } });
+        return res.json({ user });
+    } catch (error) {
+        if (error.code === "P2025") return res.status(404).json({ message: "User not found" });
+        return res.status(500).json({ message: "Failed to update user role" });
+    }
+};
 
 // it will give users on base of id
 const getUserById=async (req,res)=>{
@@ -240,4 +287,4 @@ const deleteUser=async (req,res)=>{
 }
 
 
-export {createUser,getUsers,getMe,getUserById,updateUserDetails,deleteUser};
+export {createUser,createOrganizationUser,getUsers,getAllSystemUsers,updateSystemUserRole,getMe,getUserById,updateUserDetails,deleteUser};

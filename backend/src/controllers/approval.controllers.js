@@ -13,6 +13,7 @@ const approveRequest=async (req,res)=>{
             where: {
                 id: Number(accessRequestId),
                 status: "PENDING",
+                ...(req.user.role === "APPROVER" ? { approverId: approverId } : {}),
                 resource:{
                     organizationId: req.user.organizationId
                 }
@@ -75,6 +76,7 @@ const rejectRequest=async (req,res)=>{
             where: {
                 id: Number(accessRequestId),
                 status: "PENDING",
+                ...(req.user.role === "APPROVER" ? { approverId: rejectorId } : {}),
                 resource:{
                     organizationId: req.user.organizationId
                 }

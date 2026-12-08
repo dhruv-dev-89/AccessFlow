@@ -58,6 +58,7 @@ model User {
     accessRequests AccessRequest[]
     accessGrants AccessGrant[]
     approvals Approval[]
+    assignedAccessRequests AccessRequest[] @relation("AssignedApprover")
     auditLogs AuditLog[]
     joinRequests JoinRequest[]
     
@@ -121,6 +122,9 @@ model AccessRequest{
 
     requestedById Int
     requestedBy User @relation(fields:[requestedById],references:[id])
+
+    approverId Int?
+    approver User? @relation("AssignedApprover", fields: [approverId], references: [id], onDelete: SetNull)
 
     resourceId Int
     resource Resource @relation(fields:[resourceId],references:[id])

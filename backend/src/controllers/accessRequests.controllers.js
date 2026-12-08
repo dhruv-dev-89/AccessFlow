@@ -59,11 +59,18 @@ const accessRequest = async (req, res) => {
             });
         }
         
+        const assignedApprover = await prisma.user.findFirst({
+            where: { organizationId: req.user.organizationId, role: "APPROVER", isActive: true },
+            orderBy: { createdAt: "asc" },
+            select: { id: true },
+        });
+
         const accessRequestMade = await prisma.accessRequest.create({
             data: {
                 reason: reason.trim(),
                 requestedById: Number(userId),
-                resourceId: parsedResourceId
+                resourceId: parsedResourceId,
+                approverId: assignedApprover?.id ?? null,
             }
         });
 
@@ -93,9 +100,10 @@ const getAllAccessRequests=async (req,res)=>{
             where:{
                 requestedBy:{
                     organizationId:req.user.organizationId
-                }
+                },
+                ...(req.user.role === "APPROVER" ? { approverId: req.user.id } : {})
             },
-            include: { requestedBy: { select: { id: true, name: true, email: true } }, resource: { select: { id: true, name: true, provider: true, resourceType: true, externalUrl: true, metadata: true } }, approval: true, accessGrant: true }
+            include: { requestedBy: { select: { id: true, name: true, email: true } }, approver: { select: { id: true, name: true } }, resource: { select: { id: true, name: true, provider: true, resourceType: true, externalUrl: true, metadata: true } }, approval: true, accessGrant: true }
         });
 
         res.status(200).json({accessRequests});
