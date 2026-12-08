@@ -14,6 +14,7 @@ import {
 } from "@/components/ui/sidebar"
 import { GalleryVerticalEndIcon, AudioLinesIcon, TerminalIcon, TerminalSquareIcon, BotIcon, BookOpenIcon, Settings2Icon, FrameIcon, PieChartIcon, MapIcon, Building2Icon, UsersIcon, Divide, ScrollTextIcon, UserIcon } from "lucide-react"
 import { NavManage } from "./nav-manage"
+import { useAuth } from "@/lib/AuthContext"
 
 const data = {
     user: {
@@ -124,7 +125,7 @@ const navByRole = {
         {
             title: "Overview",
             items: [
-                { name: "Dashboard", url: "org-admin/dashboard", icon: <PieChartIcon /> },
+                { name: "Dashboard", url: "/org-admin/dashboard", icon: <PieChartIcon /> },
             ],
         },
         {
@@ -186,7 +187,8 @@ const navByRole = {
 
 
 export function AppSidebar({ ...props }) {
-    const role = "member"
+    const { user } = useAuth()
+    const role = ({ SUPER_ADMIN: "super_admin", ADMIN: "org_admin", APPROVER: "approver", MEMBER: "member" })[user?.role]
     return (
         <Sidebar collapsible="icon" {...props}>
             <SidebarHeader>
@@ -205,7 +207,7 @@ export function AppSidebar({ ...props }) {
                 </h2>            
             </SidebarHeader>
             <SidebarContent>
-                {navByRole[role].map((group) => (
+                {(navByRole[role] || []).map((group) => (
                     <NavManage
                         key={group.title}
                         title={group.title}
@@ -214,7 +216,7 @@ export function AppSidebar({ ...props }) {
                 ))}
             </SidebarContent>
             <SidebarFooter>
-                <NavUser user={data.user} />
+                <NavUser user={{ name: user?.name || "Account", email: user?.email || "", avatar: "" }} />
             </SidebarFooter>
             <SidebarRail />
         </Sidebar>
