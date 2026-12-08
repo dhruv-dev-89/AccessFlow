@@ -142,6 +142,25 @@ const getAllSystemUsers = async (req, res) => {
     } catch (error) { return res.status(500).json({ message: "Failed to fetch users" }); }
 };
 
+const getSystemUserById = async (req, res) => {
+    const id = Number(req.params.id);
+    if (!Number.isInteger(id) || id < 1) return res.status(400).json({ message: "Invalid user ID" });
+    try {
+        const user = await prisma.user.findUnique({
+            where: { id },
+            select: {
+                id: true, name: true, email: true, role: true, isActive: true, createdAt: true,
+                organization: { select: { id: true, name: true } },
+                _count: { select: { accessRequests: true, accessGrants: true, auditLogs: true } },
+                accessGrants: { select: { grantedAt: true, expiresAt: true, revokedAt: true, resource: { select: { name: true, provider: true } } }, orderBy: { grantedAt: "desc" }, take: 10 },
+                accessRequests: { select: { status: true, requestedAt: true, resource: { select: { name: true } } }, orderBy: { requestedAt: "desc" }, take: 10 },
+            },
+        });
+        if (!user) return res.status(404).json({ message: "User not found" });
+        return res.json({ user });
+    } catch (error) { return res.status(500).json({ message: "Failed to fetch user" }); }
+};
+
 const updateSystemUserRole = async (req, res) => {
     const userId = Number(req.params.id);
     const { role, organizationId } = req.body;
@@ -330,4 +349,4 @@ const deleteUser=async (req,res)=>{
 }
 
 
-export {createUser,createOrganizationUser,updateOrganizationUser,setOrganizationUserStatus,getUsers,getAllSystemUsers,updateSystemUserRole,setSystemUserStatus,getMe,getUserById,updateUserDetails,deleteUser};
+export {createUser,createOrganizationUser,updateOrganizationUser,setOrganizationUserStatus,getUsers,getAllSystemUsers,getSystemUserById,updateSystemUserRole,setSystemUserStatus,getMe,getUserById,updateUserDetails,deleteUser};
