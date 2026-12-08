@@ -1,4 +1,5 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
+import { apiRequest } from "@/lib/api";
 import {
   Search,
   ShieldCheck,
@@ -122,7 +123,20 @@ const statusConfig = {
 };
 
 export default function MyGrants() {
-  const [grants] = useState(initialGrants);
+  const [grants, setGrants] = useState(initialGrants);
+  const [apiError, setApiError] = useState("");
+  useEffect(() => {
+    apiRequest("/my/access-grants").then(({ accessGrants }) => {
+      const live = accessGrants.map((item) => ({
+        id: `API-${item.id}`, resource: item.resource.name, category: item.resource.provider === "GITHUB" ? "GitHub repository" : "Resource",
+        access: item.resource.provider === "GITHUB" ? "Read (pull)" : "Granted", grantedOn: new Date(item.grantedAt).toLocaleDateString(),
+        expiresOn: new Date(item.expiresAt).toLocaleDateString(),
+        status: item.revokedAt ? "Revoked" : item.accessRequest.status === "EXPIRED" || new Date(item.expiresAt) <= new Date() ? "Expired" : "Active",
+        grantedBy: "AccessFlow", department: "Organization", reason: item.accessRequest.reason,
+      }));
+      setGrants([...live, ...initialGrants]);
+    }).catch((error) => setApiError(error.message));
+  }, []);
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("All");
   const [selectedGrant, setSelectedGrant] = useState(null);
@@ -188,6 +202,7 @@ export default function MyGrants() {
   return (
     <div className="min-h-screen bg-[#f8fafc] p-4 sm:p-6 lg:p-8">
       <div className="mx-auto max-w-[1500px] space-y-6">
+        {apiError && <p role="alert" className="rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-800">Live grants: {apiError}</p>}
 
         {/* Header */}
         <div>

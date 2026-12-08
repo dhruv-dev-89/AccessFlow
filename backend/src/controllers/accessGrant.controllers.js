@@ -141,6 +141,17 @@ const getAllAccessGrant=async (req,res)=>{
     }
 }
 
+const getMyAccessGrants = async (req, res) => {
+    try {
+        const accessGrants = await prisma.accessGrant.findMany({
+            where: { userId: req.user.id },
+            include: { resource: { select: { name: true, provider: true, externalUrl: true } }, accessRequest: { select: { reason: true, status: true } } },
+            orderBy: { grantedAt: "desc" }
+        });
+        return res.json({ accessGrants });
+    } catch (error) { return res.status(500).json({ message: "Failed to fetch your access grants" }); }
+}
+
 
 const revokeAccessGrant=async (req,res)=>{
     try {
@@ -215,4 +226,4 @@ const revokeAccessGrant=async (req,res)=>{
 }
 
 
-export {accessGrant,getAccessGrantById,getAllAccessGrant,revokeAccessGrant};
+export {accessGrant,getAccessGrantById,getAllAccessGrant,getMyAccessGrants,revokeAccessGrant};

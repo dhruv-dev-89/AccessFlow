@@ -1,4 +1,5 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
+import { apiRequest } from "@/lib/api";
 import {
   Search,
   FileText,
@@ -113,6 +114,21 @@ const statusConfig = {
 
 export default function MyRequests() {
   const [requests, setRequests] = useState(initialRequests);
+  const [apiError, setApiError] = useState("");
+  const loadRequests = async () => {
+    try {
+      const { requestsMadeByUser } = await apiRequest("/getAllRequestsMadeByUser");
+      const live = requestsMadeByUser.map((item) => ({
+        id: `API-${item.id}`, apiRequestId: item.id, resource: item.resource.name,
+        category: item.resource.provider === "GITHUB" ? "GitHub repository" : "Resource", access: item.resource.provider === "GITHUB" ? "Read (pull)" : "Requested",
+        date: new Date(item.requestedAt).toLocaleDateString(), status: item.status.charAt(0) + item.status.slice(1).toLowerCase(),
+        duration: "Set at grant", approver: item.approval?.approvedBy?.name || "Pending review", reason: item.reason,
+        comments: item.approval?.comment || (item.status === "PENDING" ? "Awaiting review." : ""),
+      }));
+      setRequests([...live, ...initialRequests]);
+    } catch (error) { setApiError(error.message); }
+  };
+  useEffect(() => { loadRequests(); }, []);
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("All");
   const [selectedRequest, setSelectedRequest] = useState(null);
@@ -163,7 +179,11 @@ export default function MyRequests() {
     });
   }, [requests, search, statusFilter]);
 
-  const handleCancel = () => {
+  const handleCancel = async () => {
+    if (cancelRequest.apiRequestId) {
+      try { await apiRequest(`/access-request/${cancelRequest.apiRequestId}`, { method: "DELETE" }); await loadRequests(); }
+      catch (error) { setApiError(error.message); return; }
+    }
     setRequests((previous) =>
       previous.map((request) =>
         request.id === cancelRequest.id
@@ -178,6 +198,7 @@ export default function MyRequests() {
   return (
     <div className="min-h-screen bg-[#f8fafc] p-4 sm:p-6 lg:p-8">
       <div className="mx-auto max-w-[1500px] space-y-6">
+        {apiError && <p role="alert" className="rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-800">Live requests: {apiError}</p>}
 
         {/* Header */}
         <div>
