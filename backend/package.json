@@ -6,6 +6,7 @@
   "main": "index.js",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
+    "seed:test-users": "node prisma/seed-test-users.js",
     "postinstall": "prisma skills sync || exit 0"
   },
   "keywords": [],

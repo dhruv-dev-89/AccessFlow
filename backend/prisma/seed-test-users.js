@@ -13,7 +13,8 @@ const required = [
 if (process.env.NODE_ENV === "production" || process.env.ACCESSFLOW_ALLOW_TEST_SEED !== "1") {
   throw new Error("Refusing to seed. Use only a local test database and set ACCESSFLOW_ALLOW_TEST_SEED=1.");
 }
-const database = new URL(process.env.DATABASE_URL || "");
+if (!process.env.DATABASE_URL) throw new Error("DATABASE_URL must point to your local test database.");
+const database = new URL(process.env.DATABASE_URL);
 if (!["localhost", "127.0.0.1", "::1"].includes(database.hostname)) throw new Error("Refusing to seed a non-local database.");
 const missing = required.filter((key) => !process.env[key]);
 if (missing.length) throw new Error(`Missing test seed settings: ${missing.join(", ")}`);
@@ -22,7 +23,8 @@ for (const key of required.filter((name) => name.endsWith("_PASSWORD"))) {
 }
 
 try {
-  const organization = await prisma.organization.create({ data: { name: process.env.SEED_ORGANIZATION_NAME } });
+  const organization = await prisma.organization.findFirst({ where: { name: process.env.SEED_ORGANIZATION_NAME } })
+    || await prisma.organization.create({ data: { name: process.env.SEED_ORGANIZATION_NAME } });
   const accounts = [
     { prefix: "SEED_SUPER_ADMIN", role: "SUPER_ADMIN", organizationId: null },
     { prefix: "SEED_ADMIN", role: "ADMIN", organizationId: organization.id },
