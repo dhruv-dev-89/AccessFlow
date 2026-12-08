@@ -1,4 +1,5 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { apiRequest } from "@/lib/api";
 import {
   Search,
   ShieldCheck,
@@ -122,6 +123,24 @@ const departments = [
 
 export default function AccessGrants() {
   const [grants, setGrants] = useState(initialGrants);
+  const [approvedRequests, setApprovedRequests] = useState([]);
+  const [apiError, setApiError] = useState("");
+
+  const loadGrantData = async () => {
+    try {
+      const [{ accessgrant }, { accessRequests }] = await Promise.all([apiRequest("/access-grants"), apiRequest("/getAllRequests")]);
+      const live = accessgrant.map((item) => ({
+        id: `API-${item.id}`, apiGrantId: item.id, user: item.user.name, email: item.user.email,
+        department: "Organization member", resource: item.resource.name, accessLevel: item.resource.provider === "GITHUB" ? "Read (pull)" : "Granted",
+        grantedOn: new Date(item.grantedAt).toLocaleDateString(), expiresOn: new Date(item.expiresAt).toLocaleDateString(),
+        status: item.revokedAt ? "Revoked" : new Date(item.expiresAt) <= new Date() ? "Expired" : "Active",
+        grantedBy: "AccessFlow admin", requestId: `REQ-${item.accessRequestId}`,
+      }));
+      setGrants([...live, ...initialGrants]);
+      setApprovedRequests(accessRequests.filter((item) => item.status === "APPROVED" && !item.accessGrant).map((item) => ({ id: item.id, user: item.requestedBy.name, resource: item.resource.name, provider: item.resource.provider })));
+    } catch (error) { setApiError(error.message); }
+  };
+  useEffect(() => { loadGrantData(); }, []);
 
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("All");
@@ -173,8 +192,13 @@ export default function AccessGrants() {
   }, [grants, search, statusFilter, departmentFilter]);
 
   // Revoke Grant
-  const handleRevoke = () => {
+  const handleRevoke = async () => {
     if (!revokeGrant) return;
+
+    if (revokeGrant.apiGrantId) {
+      try { await apiRequest(`/access-grants/${revokeGrant.apiGrantId}/revoke`, { method: "PATCH" }); await loadGrantData(); }
+      catch (error) { setApiError(error.message); return; }
+    }
 
     setGrants((prev) =>
       prev.map((grant) =>
@@ -186,6 +210,15 @@ export default function AccessGrants() {
 
     setSelectedGrant(null);
     setRevokeGrant(null);
+  };
+
+  const createGrant = async (request) => {
+    const expiresAt = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString();
+    setApiError("");
+    try {
+      await apiRequest("/access-grants", { method: "POST", body: JSON.stringify({ accessRequestId: request.id, expiresAt }) });
+      await loadGrantData();
+    } catch (error) { setApiError(error.message); }
   };
 
   const inputClass =

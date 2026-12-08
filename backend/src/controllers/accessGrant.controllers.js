@@ -128,7 +128,8 @@ const getAllAccessGrant=async (req,res)=>{
                 user: {
                     organizationId: req.user.organizationId
                 }
-            }
+            },
+            include: { user: { select: { name: true, email: true } }, resource: { select: { name: true, provider: true } }, accessRequest: true }
         });
 
         res.status(200).json({accessgrant});
