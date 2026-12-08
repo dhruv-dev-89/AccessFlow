@@ -40,8 +40,8 @@ export default function Approvers() {
   const [apiError, setApiError] = useState("");
   const loadApprovers = async () => {
     try {
-      const [{ users }, { accessRequests }, { user: currentUser }] = await Promise.all([apiRequest("/organization/users?role=APPROVER"), apiRequest("/getAllRequests"), apiRequest("/user/me")]);
-      setApprovers(users.map((user) => ({ apiId: user.id, id: String(user.id), name: user.name, email: user.email, department: "—", pending: accessRequests.filter((request) => request.approverId === user.id && request.status === "PENDING").length, handled: accessRequests.filter((request) => request.approval?.approvedById === user.id).length, joined: new Date(user.createdAt).toLocaleDateString(), status: user.isActive ? "Active" : "Inactive", currentUserId: currentUser.id })));
+      const [{ users }, { accessRequests }] = await Promise.all([apiRequest("/organization/users?role=APPROVER"), apiRequest("/getAllRequests")]);
+      setApprovers(users.map((user) => ({ apiId: user.id, id: String(user.id), name: user.name, email: user.email, department: "—", pending: accessRequests.filter((request) => request.approverId === user.id && request.status === "PENDING").length, handled: accessRequests.filter((request) => request.approval?.approvedById === user.id).length, joined: new Date(user.createdAt).toLocaleDateString(), status: user.isActive ? "Active" : "Inactive" })));
     } catch (error) { setApiError(error.message); }
   };
   useEffect(() => { loadApprovers(); }, []);
@@ -210,6 +210,7 @@ export default function Approvers() {
 
   return (
     <div className="min-h-screen bg-[#f8fafc] px-4 py-6 sm:px-6 lg:px-8">
+      {apiError && <p role="alert" className="mb-4 rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">{apiError}</p>}
 
       {/* Header */}
       <div className="mb-7 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
@@ -671,6 +672,12 @@ export default function Approvers() {
                   </p>
                 </div>
               </div>
+
+              {!editingApprover && <div>
+                <label className="mb-2 block text-sm font-medium text-slate-700">Temporary password</label>
+                <input required minLength={8} type="password" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} className={inputClass} />
+                <p className="mt-1 text-xs text-slate-500">Share it securely with the approver; they can change it with an admin.</p>
+              </div>}
 
               <div className="space-y-4 rounded-xl bg-slate-50 p-4">
 
