@@ -18,11 +18,13 @@ import { apiRequest } from "@/lib/api";
 const AllUsers = () => {
     const navigate = useNavigate();
     const [users, setUsers] = useState([]);
+    const [organizations, setOrganizations] = useState([]);
     const [apiError, setApiError] = useState("");
     const loadUsers = async () => {
         try {
-            const { users: rows } = await apiRequest("/admin/users");
-            setUsers(rows.map((user) => ({ ...user, organization: user.organization?.name || "Platform", role: ({ SUPER_ADMIN: "Super Admin", ADMIN: "Org Admin", APPROVER: "Approver", MEMBER: "Member" })[user.role], status: user.isActive ? "Active" : "Suspended", joinedAt: user.createdAt })));
+            const [{ users: rows }, { organizations: orgRows }] = await Promise.all([apiRequest("/admin/users"), apiRequest("/admin/organizations")]);
+            setOrganizations(orgRows);
+            setUsers(rows.map((user) => ({ ...user, systemRole: user.role, organization: user.organization?.name || "Platform", role: ({ SUPER_ADMIN: "Super Admin", ADMIN: "Org Admin", APPROVER: "Approver", MEMBER: "Member" })[user.role], status: user.isActive ? "Active" : "Suspended", joinedAt: user.createdAt })));
         } catch (error) { setApiError(error.message); }
     };
     useEffect(() => { loadUsers(); }, []);
@@ -32,6 +34,8 @@ const AllUsers = () => {
     const [sortOrder, setSortOrder] = useState("newest");
     const [currentPage, setCurrentPage] = useState(1);
     const [openMenu, setOpenMenu] = useState(null);
+    const [editingRole, setEditingRole] = useState(null);
+    const [roleForm, setRoleForm] = useState({ role: "MEMBER", organizationId: "" });
 
     const itemsPerPage = 5;
 
@@ -83,6 +87,17 @@ const AllUsers = () => {
         try { await apiRequest(`/admin/users/${id}/status`, { method: "PATCH", body: JSON.stringify({ isActive: user.status !== "Active" }) }); await loadUsers(); }
         catch (error) { setApiError(error.message); }
         setOpenMenu(null);
+    };
+
+    const saveRole = async (event) => {
+        event.preventDefault();
+        if (!editingRole) return;
+        setApiError("");
+        try {
+            await apiRequest(`/admin/users/${editingRole.id}/role`, { method: "PATCH", body: JSON.stringify({ role: roleForm.role, organizationId: roleForm.role === "SUPER_ADMIN" ? null : Number(roleForm.organizationId) }) });
+            setEditingRole(null);
+            await loadUsers();
+        } catch (error) { setApiError(error.message); }
     };
 
     const formatDate = (date) =>
@@ -308,6 +323,13 @@ const AllUsers = () => {
                                                 </button>
 
                                                 <button
+                                                    onClick={() => { setEditingRole(user); setRoleForm({ role: user.systemRole, organizationId: String(user.organizationId || "") }); setOpenMenu(null); }}
+                                                    className="flex w-full items-center gap-3 px-4 py-2 text-sm hover:bg-gray-50"
+                                                >
+                                                    Change Role
+                                                </button>
+
+                                                <button
                                                     onClick={() => toggleStatus(user.id)}
                                                     className="flex items-center gap-3 w-full px-4 py-2 text-sm text-red-600 hover:bg-red-50"
                                                 >
@@ -378,6 +400,14 @@ const AllUsers = () => {
                     </div>
                 </div>
             </div>
+            {editingRole && <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/40 p-4" onClick={() => setEditingRole(null)}>
+                <form onSubmit={saveRole} onClick={(event) => event.stopPropagation()} className="w-full max-w-md space-y-4 rounded-2xl bg-white p-6 shadow-xl">
+                    <div><h2 className="text-lg font-bold">Change user role</h2><p className="mt-1 text-sm text-gray-500">{editingRole.name} · {editingRole.email}</p></div>
+                    <label className="block text-sm font-medium">Role<select className="mt-1 w-full rounded-lg border p-3" value={roleForm.role} onChange={(event) => setRoleForm((current) => ({ ...current, role: event.target.value }))}><option value="SUPER_ADMIN">Super Admin</option><option value="ADMIN">Organization Admin</option><option value="APPROVER">Approver</option><option value="MEMBER">Member</option></select></label>
+                    {roleForm.role !== "SUPER_ADMIN" && <label className="block text-sm font-medium">Organization<select required className="mt-1 w-full rounded-lg border p-3" value={roleForm.organizationId} onChange={(event) => setRoleForm((current) => ({ ...current, organizationId: event.target.value }))}><option value="">Select organization</option>{organizations.map((organization) => <option key={organization.id} value={organization.id}>{organization.name}</option>)}</select></label>}
+                    <div className="flex justify-end gap-3"><button type="button" onClick={() => setEditingRole(null)} className="rounded-lg border px-4 py-2">Cancel</button><button className="rounded-lg bg-blue-600 px-4 py-2 font-semibold text-white">Save role</button></div>
+                </form>
+            </div>}
         </div>
     );
 };
