@@ -119,7 +119,7 @@ const priorityStyles = {
 };
 
 export default function PendingRequests() {
-  const [requests, setRequests] = useState(initialRequests);
+  const [requests, setRequests] = useState([]);
   const [apiError, setApiError] = useState("");
   const loadRequests = async () => {
     try {
@@ -131,7 +131,7 @@ export default function PendingRequests() {
         access: item.resource.provider === "GITHUB" ? "Read (pull)" : "As requested", duration: "Set at grant",
         priority: "Medium", date: new Date(item.requestedAt).toLocaleDateString(), reason: item.reason, status: "Pending",
       }));
-      setRequests([...live, ...initialRequests]);
+      setRequests(live);
     } catch (error) { setApiError(error.message); }
   };
   useEffect(() => { loadRequests(); }, []);
