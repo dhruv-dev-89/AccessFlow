@@ -27,7 +27,7 @@ export default function ApprovalHistory() {
       initials: item.requestedBy.name.split(" ").map((part) => part[0]).join("").slice(0, 2), department: "Organization member",
       resource: item.resource.name, access: item.resource.provider === "GITHUB" ? "Read (pull)" : "Approved access",
       duration: "Set at grant", date: new Date(item.requestedAt).toLocaleDateString(),
-      reviewedAt: item.approval?.approvalTime ? new Date(item.approval.approvalTime).toLocaleString() : "—",
+      reviewedAt: item.approval?.approvalTime ? new Date(item.approval.approvalTime).toLocaleString() : "-",
       status: item.status === "APPROVED" ? "Approved" : "Rejected", reason: item.reason, comments: item.approval?.comment || "No comment",
     })))).catch((error) => setApiError(error.message));
   }, []);

@@ -12,7 +12,7 @@ export default function OrganizationDetails() {
   return <main className="min-h-screen bg-gray-50 p-5 md:p-8">
     <button onClick={() => navigate("/organizations")} className="mb-6 flex items-center gap-2 text-gray-500 hover:text-blue-600"><ArrowLeft size={18}/>Organizations</button>
     {error && <p role="alert" className="rounded-xl bg-red-50 p-4 text-red-700">{error}</p>}
-    {!organization && !error && <p className="text-gray-500">Loading organization…</p>}
+    {!organization && !error && <p className="text-gray-500">Loading organization...</p>}
     {organization && <>
       <header className="rounded-2xl border bg-white p-6"><p className="text-sm text-gray-500">Organization details</p><h1 className="mt-1 text-3xl font-bold text-gray-900">{organization.name}</h1><p className="mt-2 text-sm text-gray-500">Created {new Date(organization.createdAt).toLocaleDateString()}</p></header>
       <section className="my-6 grid gap-4 sm:grid-cols-3">{[[Users,"People",organization.users.length],[Database,"Resources",organization.resources.length],[FileClock,"Requests",organization.resources.reduce((sum,r)=>sum+r._count.accessRequests,0)]].map(([Icon,label,value])=><div key={label} className="rounded-2xl border bg-white p-5"><Icon className="text-blue-600"/><p className="mt-3 text-sm text-gray-500">{label}</p><strong className="text-2xl">{value}</strong></div>)}</section>
