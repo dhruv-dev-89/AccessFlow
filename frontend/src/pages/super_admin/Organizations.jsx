@@ -1,77 +1,20 @@
 
-import React, { useMemo, useState } from "react";
-import { Building2,Users,CheckCircle2,Search,Plus,MoreHorizontal,Eye,Pencil,Ban,ChevronLeft,ChevronRight,ArrowUpDown,} from "lucide-react";
+import React, { useEffect, useMemo, useState } from "react";
+import { Building2,Users,CheckCircle2,Search,Plus,MoreHorizontal,Eye,ChevronLeft,ChevronRight,ArrowUpDown,} from "lucide-react";
 import AddOrganizationModal from "@/components/AddOrgnizationModel";
-import { Navigate, useNavigate } from "react-router-dom";
-
-const organizationsData = [
-    {
-        id: 1,
-        name: "TechCorp",
-        admin: "Rahul Sharma",
-        email: "rahul@techcorp.com",
-        members: 25,
-        status: "Active",
-        createdAt: "2026-11-01",
-    },
-    {
-        id: 2,
-        name: "InnovateX",
-        admin: "Aman Verma",
-        email: "aman@innovatex.com",
-        members: 18,
-        status: "Active",
-        createdAt: "2026-10-30",
-    },
-    {
-        id: 3,
-        name: "CloudSync",
-        admin: "Priya Singh",
-        email: "priya@cloudsync.com",
-        members: 12,
-        status: "Inactive",
-        createdAt: "2026-10-29",
-    },
-    {
-        id: 4,
-        name: "DevSphere",
-        admin: "Arjun Kumar",
-        email: "arjun@devsphere.com",
-        members: 32,
-        status: "Active",
-        createdAt: "2026-10-27",
-    },
-    {
-        id: 5,
-        name: "NextGen Solutions",
-        admin: "Rohit Gupta",
-        email: "rohit@nextgen.com",
-        members: 40,
-        status: "Active",
-        createdAt: "2026-10-25",
-    },
-    {
-        id: 6,
-        name: "PixelWorks",
-        admin: "Neha Sharma",
-        email: "neha@pixelworks.com",
-        members: 15,
-        status: "Inactive",
-        createdAt: "2026-10-22",
-    },
-    {
-        id: 7,
-        name: "CodeCraft",
-        admin: "Vikas Yadav",
-        email: "vikas@codecraft.com",
-        members: 28,
-        status: "Active",
-        createdAt: "2026-10-20",
-    },
-];
+import { useNavigate } from "react-router-dom";
+import { apiRequest } from "@/lib/api";
 
 const Organizations = () => {
-    const [organizations, setOrganizations] = useState(organizationsData);
+    const [organizations, setOrganizations] = useState([]);
+    const [apiError, setApiError] = useState("");
+    const loadOrganizations = async () => {
+        try {
+            const { organizations: rows } = await apiRequest("/admin/organizations");
+            setOrganizations(rows.map((org) => ({ id: org.id, name: org.name, admin: org.users[0]?.name || "Unassigned", email: org.users[0]?.email || "—", members: org._count.users, status: "Active", createdAt: org.createdAt })));
+        } catch (error) { setApiError(error.message); }
+    };
+    useEffect(() => { loadOrganizations(); }, []);
     const [search, setSearch] = useState("");
     const [statusFilter, setStatusFilter] = useState("All");
     const [sortOrder, setSortOrder] = useState("newest");
@@ -113,19 +56,10 @@ const Organizations = () => {
         startIndex + itemsPerPage
     );
 
-    const toggleStatus = (id) => {
-        setOrganizations((prev) =>
-            prev.map((org) =>
-                org.id === id
-                    ? {
-                        ...org,
-                        status: org.status === "Active" ? "Inactive" : "Active",
-                    }
-                    : org
-            )
-        );
-
-        setOpenMenu(null);
+    const createOrganization = async (details) => {
+        setApiError("");
+        try { await apiRequest("/admin/organizations", { method: "POST", body: JSON.stringify(details) }); await loadOrganizations(); }
+        catch (error) { setApiError(error.message); throw error; }
     };
 
     const formatDate = (date) => {
@@ -140,13 +74,12 @@ const Organizations = () => {
         (org) => org.status === "Active"
     ).length;
 
-    const inactiveCount = organizations.filter(
-        (org) => org.status === "Inactive"
-    ).length;
+    const inactiveCount = 0;
 
     const navigate = useNavigate();
     return (
         <div className="min-h-screen bg-gray-50 p-5 md:p-8">
+            {apiError && <p role="alert" className="mb-4 rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">{apiError}</p>}
 
             {/* Page Header */}
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
