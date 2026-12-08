@@ -1,11 +1,13 @@
 import express from "express";
-import {createUser, deleteUser, getMe, getUserById, getUsers, updateUserDetails} from "../controllers/users.controller.js" 
+import {createOrganizationUser, createUser, deleteUser, getMe, getUserById, getUsers, updateUserDetails} from "../controllers/users.controller.js" 
 import { authMiddleware, authorize } from "../middlewares/authMiddleware.js";
 const router=express.Router();
 
 router.post("/createuser",createUser);
 
 router.post("/users",authMiddleware,authorize("ADMIN"),getUsers);
+router.get("/organization/users",authMiddleware,authorize("ADMIN"),getUsers);
+router.post("/organization/users",authMiddleware,authorize("ADMIN"),createOrganizationUser);
 
 router.get("/user/me",authMiddleware,getMe);
 

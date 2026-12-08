@@ -56,6 +56,25 @@ const createOrganization= async (req,res)=>{
     }
 }
 
+const getAllOrganizations = async (req, res) => {
+    try {
+        const organizations = await prisma.organization.findMany({
+            include: { _count: { select: { users: true, resources: true, integrations: true } } },
+            orderBy: { createdAt: "desc" },
+        });
+        return res.json({ organizations });
+    } catch (error) { return res.status(500).json({ message: "Failed to fetch organizations" }); }
+};
+
+const createSystemOrganization = async (req, res) => {
+    const name = typeof req.body.name === "string" ? req.body.name.trim() : "";
+    if (name.length < 2) return res.status(400).json({ message: "Organization name must be at least 2 characters" });
+    try {
+        const organization = await prisma.organization.create({ data: { name } });
+        return res.status(201).json({ organization });
+    } catch (error) { return res.status(500).json({ message: "Failed to create organization" }); }
+};
 
 
-export {createOrganization}
+
+export {createOrganization,getAllOrganizations,createSystemOrganization}
