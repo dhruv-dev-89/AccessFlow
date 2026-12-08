@@ -1,4 +1,5 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
+import { apiRequest } from "@/lib/api";
 import {
   Search,
   Clock,
@@ -119,6 +120,21 @@ const priorityStyles = {
 
 export default function PendingRequests() {
   const [requests, setRequests] = useState(initialRequests);
+  const [apiError, setApiError] = useState("");
+  const loadRequests = async () => {
+    try {
+      const { accessRequests } = await apiRequest("/getAllRequests");
+      const live = accessRequests.filter((item) => item.status === "PENDING").map((item) => ({
+        id: `API-${item.id}`, apiRequestId: item.id, name: item.requestedBy.name, email: item.requestedBy.email,
+        initials: item.requestedBy.name.split(" ").map((part) => part[0]).join("").slice(0, 2),
+        department: "Organization member", resource: item.resource.name,
+        access: item.resource.provider === "GITHUB" ? "Read (pull)" : "As requested", duration: "Set at grant",
+        priority: "Medium", date: new Date(item.requestedAt).toLocaleDateString(), reason: item.reason, status: "Pending",
+      }));
+      setRequests([...live, ...initialRequests]);
+    } catch (error) { setApiError(error.message); }
+  };
+  useEffect(() => { loadRequests(); }, []);
   const [search, setSearch] = useState("");
   const [priorityFilter, setPriorityFilter] = useState("All Priorities");
   const [selectedRequest, setSelectedRequest] = useState(null);
@@ -154,8 +170,16 @@ export default function PendingRequests() {
     });
   }, [requests, search, priorityFilter]);
 
-  const handleAction = () => {
+  const handleAction = async () => {
     if (!confirmation) return;
+
+    const liveRequest = requests.find((request) => request.id === confirmation.id);
+    if (liveRequest?.apiRequestId) {
+      try {
+        await apiRequest(`/${confirmation.action === "Approved" ? "approval" : "rejected"}/${liveRequest.apiRequestId}`, { method: "POST", body: JSON.stringify({ comment: rejectionReason }) });
+        await loadRequests();
+      } catch (error) { setApiError(error.message); return; }
+    }
 
     setRequests((previous) =>
       previous.map((request) =>
@@ -180,6 +204,7 @@ export default function PendingRequests() {
   return (
     <div className="min-h-screen bg-[#f8fafc] p-4 sm:p-6 lg:p-8">
       <div className="mx-auto max-w-[1500px] space-y-6">
+        {apiError && <p role="alert" className="rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-800">Live requests: {apiError}</p>}
 
         {/* Header */}
         <div>

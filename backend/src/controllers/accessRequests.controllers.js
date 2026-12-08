@@ -142,7 +142,9 @@ const getAllRequestsMadeByUser=async (req,res)=>{
         const requestsMadeByUser=await prisma.accessRequest.findMany({
             where:{
                 requestedById:Number(userId)
-            }
+            },
+            include: { resource: { select: { name: true, provider: true } }, approval: { include: { approvedBy: { select: { name: true } } } } },
+            orderBy: { requestedAt: "desc" }
         });
 
         res.status(200).json({requestsMadeByUser});
