@@ -17,6 +17,11 @@ export function AuthProvider({ children }) {
   }, []);
   const logout = useCallback(() => { localStorage.removeItem("accessflowToken"); setUser(null); }, []);
   useEffect(() => { refreshUser(); }, [refreshUser]);
+  useEffect(() => {
+    const invalidate = () => logout();
+    window.addEventListener("accessflow:unauthorized", invalidate);
+    return () => window.removeEventListener("accessflow:unauthorized", invalidate);
+  }, [logout]);
   return <AuthContext.Provider value={{ user, loading, refreshUser, logout }}>{children}</AuthContext.Provider>;
 }
 

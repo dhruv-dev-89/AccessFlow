@@ -11,6 +11,7 @@ export async function apiRequest(path, options = {}) {
     },
   });
   const data = await response.json().catch(() => ({}));
+  if (response.status === 401 && token) window.dispatchEvent(new Event("accessflow:unauthorized"));
   if (!response.ok) throw new Error(data.message || `Request failed (${response.status})`);
   return data;
 }
