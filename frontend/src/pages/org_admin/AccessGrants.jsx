@@ -213,7 +213,11 @@ export default function AccessGrants() {
   };
 
   const createGrant = async (request) => {
-    if (!window.confirm(`Grant ${request.user} GitHub read access to ${request.resource} for 30 days? GitHub will send an invitation if required.`)) return;
+    const githubGrant = request.provider === "GITHUB";
+    const prompt = githubGrant
+      ? `Grant ${request.user} GitHub read access to ${request.resource} for 30 days? GitHub will send an invitation if required.`
+      : `Create a 30-day AccessFlow grant for ${request.user} to ${request.resource}?`;
+    if (!window.confirm(prompt)) return;
     const expiresAt = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString();
     setApiError("");
     try {
@@ -299,11 +303,11 @@ export default function AccessGrants() {
       {apiError && <p role="alert" className="mb-4 rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-800">Live grant data: {apiError}</p>}
       {approvedRequests.length > 0 && <section className="mb-7 rounded-2xl border border-blue-100 bg-white p-5 shadow-sm">
         <h2 className="font-semibold text-slate-900">Approved requests ready for grants</h2>
-        <p className="mt-1 text-sm text-slate-500">GitHub grants provide read access for 30 days.</p>
+        <p className="mt-1 text-sm text-slate-500">GitHub repository grants provide read access for 30 days.</p>
         <div className="mt-4 divide-y divide-slate-100">
           {approvedRequests.map((request) => <div key={request.id} className="flex flex-col gap-3 py-3 sm:flex-row sm:items-center sm:justify-between">
             <p className="text-sm text-slate-700"><strong>{request.user}</strong> · {request.resource} · {request.provider}</p>
-            <button onClick={() => createGrant(request)} className="rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-700">Grant access · 30 days</button>
+            <button onClick={() => createGrant(request)} className="rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-700">Create grant · 30 days</button>
           </div>)}
         </div>
       </section>}

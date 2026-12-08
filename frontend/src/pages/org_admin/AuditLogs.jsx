@@ -1,4 +1,5 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
+import { apiRequest } from "@/lib/api";
 import {
   Search,
   ScrollText,
@@ -180,7 +181,21 @@ const typeStyles = {
 };
 
 export default function AuditLogs() {
-  const [logs] = useState(initialLogs);
+  const [logs, setLogs] = useState(initialLogs);
+  const [apiError, setApiError] = useState("");
+  useEffect(() => {
+    apiRequest("/audit-logs").then(({ auditLogs }) => {
+      const live = auditLogs.map((item) => ({
+        id: `API-${item.id}`, user: item.user.name, email: item.user.email,
+        initials: item.user.name.split(" ").map((part) => part[0]).join("").slice(0, 2),
+        action: item.action.replaceAll("_", " ").toLowerCase().replace(/^./, (letter) => letter.toUpperCase()),
+        module: item.resource?.provider === "GITHUB" ? "GitHub" : "Access Management",
+        description: `${item.action.replaceAll("_", " ")}${item.resource?.name ? ` for ${item.resource.name}` : ""}`,
+        date: new Date(item.createdAt).toLocaleDateString(), time: new Date(item.createdAt).toLocaleTimeString(), ip: "—", status: "Success", type: "security",
+      }));
+      setLogs([...live, ...initialLogs]);
+    }).catch((error) => setApiError(error.message));
+  }, []);
   const [search, setSearch] = useState("");
   const [moduleFilter, setModuleFilter] = useState("All Modules");
   const [statusFilter, setStatusFilter] = useState("All Status");
@@ -259,6 +274,7 @@ export default function AuditLogs() {
   return (
     <div className="min-h-screen bg-[#f8fafc] p-4 sm:p-6 lg:p-8">
       <div className="mx-auto max-w-[1500px] space-y-6">
+        {apiError && <p role="alert" className="rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-800">Live audit data: {apiError}</p>}
 
         {/* Header */}
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">

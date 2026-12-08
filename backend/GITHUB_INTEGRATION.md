@@ -39,6 +39,7 @@ All protected endpoints use `Authorization: Bearer <JWT>`. Organization scope al
 | `DELETE /api/integrations/github` | ADMIN | No body | Disconnects in AccessFlow; `409` if active grants remain. Does not uninstall the GitHub App. |
 | `PATCH /api/me/github` | Any signed-in member | `{ "githubLogin": "octocat" }` | Stores the GitHub username on the current user. |
 | `GET /api/available-resources` | Any signed-in member | No body | Lists tenant-owned resources and active GitHub repositories available for requests. |
+| `GET /api/my/access-grants` | Any signed-in member | No body | Lists only the authenticated member's grants, including expiration/revocation state. |
 | `POST /api/access-requests` | Any signed-in member | `{ "resourceId": 123, "reason": "..." }` | Creates a pending request; unavailable GitHub repositories return `409`. |
 | `POST /api/approval/:id` | APPROVER or ADMIN | Optional `{ "comment": "..." }` | Approves the pending request. Does not create a grant itself. |
 | `POST /api/rejected/:id` | APPROVER or ADMIN | Optional `{ "comment": "..." }` | Rejects the pending request; no GitHub access is granted. |
