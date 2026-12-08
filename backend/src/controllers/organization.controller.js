@@ -59,7 +59,10 @@ const createOrganization= async (req,res)=>{
 const getAllOrganizations = async (req, res) => {
     try {
         const organizations = await prisma.organization.findMany({
-            include: { _count: { select: { users: true, resources: true, integrations: true } } },
+            include: {
+                _count: { select: { users: true, resources: true, integrations: true } },
+                users: { where: { role: "ADMIN", isActive: true }, select: { name: true, email: true }, take: 1 },
+            },
             orderBy: { createdAt: "desc" },
         });
         return res.json({ organizations });
@@ -70,9 +73,19 @@ const createSystemOrganization = async (req, res) => {
     const name = typeof req.body.name === "string" ? req.body.name.trim() : "";
     if (name.length < 2) return res.status(400).json({ message: "Organization name must be at least 2 characters" });
     try {
-        const organization = await prisma.organization.create({ data: { name } });
-        return res.status(201).json({ organization });
-    } catch (error) { return res.status(500).json({ message: "Failed to create organization" }); }
+        const adminEmail = typeof req.body.adminEmail === "string" ? req.body.adminEmail.trim().toLowerCase() : "";
+        const result = await prisma.$transaction(async (tx) => {
+            const organization = await tx.organization.create({ data: { name } });
+            let admin = null;
+            if (adminEmail) {
+                const candidate = await tx.user.findUnique({ where: { email: adminEmail } });
+                if (!candidate || candidate.organizationId || candidate.role === "SUPER_ADMIN" || !candidate.isActive) throw Object.assign(new Error("Admin email must belong to an active, unassigned user"), { statusCode: 400 });
+                admin = await tx.user.update({ where: { id: candidate.id }, data: { role: "ADMIN", organizationId: organization.id }, omit: { password: true } });
+            }
+            return { organization, admin };
+        });
+        return res.status(201).json(result);
+    } catch (error) { return res.status(error.statusCode || 500).json({ message: error.statusCode ? error.message : "Failed to create organization" }); }
 };
 
 
