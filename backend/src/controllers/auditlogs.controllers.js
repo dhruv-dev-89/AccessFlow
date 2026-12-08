@@ -36,6 +36,21 @@ const getAllAuditLogs=async (req,res)=>{
     }
 }
 
+const getAllSystemAuditLogs = async (_req, res) => {
+    try {
+        const auditLogs = await prisma.auditLog.findMany({
+            include: {
+                user: { select: { name: true, email: true, organization: { select: { name: true } } } },
+                resource: { select: { name: true, provider: true } },
+            },
+            orderBy: { createdAt: "desc" },
+        });
+        return res.json({ auditLogs });
+    } catch (error) {
+        return res.status(500).json({ message: "Failed to fetch system audit logs" });
+    }
+};
+
 
 const getAuditLogsById=async (req,res)=>{
     try {
@@ -66,4 +81,4 @@ const getAuditLogsById=async (req,res)=>{
 }
 
 
-export {createLogs,getAllAuditLogs,getAuditLogsById}
+export {createLogs,getAllAuditLogs,getAllSystemAuditLogs,getAuditLogsById}
