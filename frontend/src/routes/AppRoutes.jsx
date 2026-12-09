@@ -14,6 +14,7 @@ import MyGrants from "@/pages/member/MyGrants";
 import MyLogs from "@/pages/member/MyLogs";
 import MyRequests from "@/pages/member/MyRequests";
 import AccessGrants from "@/pages/org_admin/AccessGrants";
+import AuditLogs from "@/pages/org_admin/AuditLogs";
 import JoinRequests from "@/pages/org_admin/JoinRequests";
 import AccessRequests from "@/pages/org_admin/AccessRequests";
 import Approvers from "@/pages/org_admin/Approvers";
