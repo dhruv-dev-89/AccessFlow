@@ -1,0 +1,39 @@
+ALTER TYPE "RequestStatus" ADD VALUE IF NOT EXISTS 'CANCELLED';
+ALTER TYPE "AuditAction" ADD VALUE IF NOT EXISTS 'ACCESS_CANCELLED';
+ALTER TYPE "AuditAction" ADD VALUE IF NOT EXISTS 'GITHUB_INTEGRATION_CONNECTED';
+ALTER TYPE "AuditAction" ADD VALUE IF NOT EXISTS 'GITHUB_INTEGRATION_DISCONNECTED';
+ALTER TYPE "AuditAction" ADD VALUE IF NOT EXISTS 'GITHUB_REPOSITORIES_SYNCED';
+ALTER TYPE "AuditAction" ADD VALUE IF NOT EXISTS 'MEMBER_ADDED';
+ALTER TYPE "AuditAction" ADD VALUE IF NOT EXISTS 'MEMBER_REMOVED';
+ALTER TYPE "AuditAction" ADD VALUE IF NOT EXISTS 'MEMBER_ACTIVATED';
+ALTER TYPE "AuditAction" ADD VALUE IF NOT EXISTS 'MEMBER_DEACTIVATED';
+ALTER TYPE "AuditAction" ADD VALUE IF NOT EXISTS 'APPROVER_ASSIGNED';
+ALTER TYPE "AuditAction" ADD VALUE IF NOT EXISTS 'APPROVER_REMOVED';
+ALTER TYPE "AuditAction" ADD VALUE IF NOT EXISTS 'APPROVER_ACTIVATED';
+ALTER TYPE "AuditAction" ADD VALUE IF NOT EXISTS 'APPROVER_DEACTIVATED';
+ALTER TYPE "AuditAction" ADD VALUE IF NOT EXISTS 'ORGANIZATION_CONTACT_UPDATED';
+ALTER TYPE "AuditAction" ADD VALUE IF NOT EXISTS 'ORGANIZATION_DEACTIVATED';
+ALTER TYPE "AuditAction" ADD VALUE IF NOT EXISTS 'ORGANIZATION_CREATED';
+ALTER TYPE "AuditAction" ADD VALUE IF NOT EXISTS 'RESOURCE_CREATED';
+ALTER TYPE "AuditAction" ADD VALUE IF NOT EXISTS 'RESOURCE_UPDATED';
+ALTER TYPE "AuditAction" ADD VALUE IF NOT EXISTS 'RESOURCE_REMOVED';
+
+ALTER TABLE "AuditLog" ALTER COLUMN "userId" DROP NOT NULL;
+ALTER TABLE "AuditLog" ADD COLUMN "targetUserId" INTEGER;
+ALTER TABLE "AuditLog" ADD COLUMN "organizationId" INTEGER;
+ALTER TABLE "AuditLog" ADD COLUMN "details" JSONB;
+
+UPDATE "AuditLog" AS log SET "organizationId" = resource."organizationId"
+FROM "Resource" AS resource
+WHERE log."resourceId" = resource."id" AND log."organizationId" IS NULL;
+UPDATE "AuditLog" AS log SET "organizationId" = request_resource."organizationId"
+FROM "AccessRequest" AS request
+JOIN "Resource" AS request_resource ON request_resource."id" = request."resourceId"
+WHERE log."accessRequestId" = request."id" AND log."organizationId" IS NULL;
+UPDATE "AuditLog" AS log SET "organizationId" = actor."organizationId"
+FROM "User" AS actor
+WHERE log."userId" = actor."id" AND log."organizationId" IS NULL;
+
+ALTER TABLE "AuditLog" ADD CONSTRAINT "AuditLog_targetUserId_fkey" FOREIGN KEY ("targetUserId") REFERENCES "User"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+ALTER TABLE "AuditLog" ADD CONSTRAINT "AuditLog_organizationId_fkey" FOREIGN KEY ("organizationId") REFERENCES "Organization"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+CREATE INDEX "AuditLog_organizationId_createdAt_idx" ON "AuditLog"("organizationId", "createdAt");

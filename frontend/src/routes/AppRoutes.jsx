@@ -4,12 +4,14 @@ import { RequireAuth, ROLE_HOME, useAuth } from "@/lib/AuthContext";
 import ApprovalHistory from "@/pages/approver/ApprovalHistory";
 import Dashboard from "@/pages/approver/Dashboard";
 import PendingRequests from "@/pages/approver/PendingRequests";
+import ApproverResources from "@/pages/approver/Resources";
 import DashBoard from "@/pages/DashBoard";
 import LandingPage from "@/pages/LandingPage";
 import Login from "@/pages/Login";
 import AvailableResources from "@/pages/member/AvailableResources";
 import MemberDashboard from "@/pages/member/MemberDashboard";
 import MyGrants from "@/pages/member/MyGrants";
+import MyLogs from "@/pages/member/MyLogs";
 import MyRequests from "@/pages/member/MyRequests";
 import AccessGrants from "@/pages/org_admin/AccessGrants";
 import JoinRequests from "@/pages/org_admin/JoinRequests";
@@ -20,11 +22,7 @@ import OrgAdminDashboard from "@/pages/org_admin/OrgAdminDashboard";
 import Resources from "@/pages/org_admin/Resources";
 import Register from "@/pages/Register";
 import AllUsers from "@/pages/super_admin/AllUsers";
-import AuditLogs from "@/pages/super_admin/AuditLogs";
-import OrganizationDetails from "@/pages/super_admin/OrganizationDetails";
 import Organizations from "@/pages/super_admin/Organizations";
-import Settings from "@/pages/super_admin/Settings";
-import UserDetails from "@/pages/super_admin/UserDetails";
 import OrganizationOnboarding from "@/pages/OrganizationOnboarding";
 import ProfilePage from "@/pages/ProfilePage";
 
@@ -54,11 +52,7 @@ export default function AppRoutes() {
       <Route path="/profile" element={<ProfilePage />} />
       <Route path="/dashboard" element={<RolePage roles={superAdmin}><DashBoard /></RolePage>} />
       <Route path="/organizations" element={<RolePage roles={superAdmin}><Organizations /></RolePage>} />
-      <Route path="/organizations/:id" element={<RolePage roles={superAdmin}><OrganizationDetails /></RolePage>} />
       <Route path="/all-users" element={<RolePage roles={superAdmin}><AllUsers /></RolePage>} />
-      <Route path="/all-users/:id" element={<RolePage roles={superAdmin}><UserDetails /></RolePage>} />
-      <Route path="/audit-logs" element={<RolePage roles={superAdmin}><AuditLogs /></RolePage>} />
-      <Route path="/settings" element={<RolePage roles={superAdmin}><Settings /></RolePage>} />
       <Route path="/org-admin/dashboard" element={<RolePage roles={admin}><OrgAdminDashboard /></RolePage>} />
       <Route path="/org/members" element={<RolePage roles={admin}><Members /></RolePage>} />
       <Route path="/org/resources" element={<RolePage roles={admin}><Resources /></RolePage>} />
@@ -70,10 +64,12 @@ export default function AppRoutes() {
       <Route path="/approver/dashboard" element={<RolePage roles={approver}><Dashboard /></RolePage>} />
       <Route path="/approver/requests" element={<RolePage roles={approver}><PendingRequests /></RolePage>} />
       <Route path="/approver/history" element={<RolePage roles={approver}><ApprovalHistory /></RolePage>} />
+      <Route path="/approver/resources" element={<RolePage roles={approver}><ApproverResources /></RolePage>} />
       <Route path="/member/dashboard" element={<RolePage roles={member}><MemberDashboard /></RolePage>} />
       <Route path="/member/resources" element={<RolePage roles={member}><AvailableResources /></RolePage>} />
       <Route path="/member/requests" element={<RolePage roles={member}><MyRequests /></RolePage>} />
       <Route path="/member/grants" element={<RolePage roles={member}><MyGrants /></RolePage>} />
+      <Route path="/member/logs" element={<RolePage roles={member}><MyLogs /></RolePage>} />
     </Route>
     <Route path="*" element={<HomeRedirect />} />
   </Routes>;

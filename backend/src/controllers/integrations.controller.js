@@ -1,6 +1,7 @@
 import crypto from "node:crypto";
 import jwt from "jsonwebtoken";
 import prisma from "../lib/prisma.js";
+import { createLogs } from "./auditlogs.controllers.js";
 import { getAppInstallations, getGitHubInstallationUrl, getInstallation, syncInstallationRepositories } from "../services/github.service.js";
 
 const safeError = (error) => {
@@ -25,7 +26,7 @@ export const startGithubInstallation = async (req, res) => {
       }
 
       if (available.length === 1) {
-        const result = await linkInstallationToOrganization(req.user.organizationId, available[0].id);
+        const result = await linkInstallationToOrganization(req.user.organizationId, available[0].id, req.user.id);
         return res.json({ connected: true, ...result });
       }
 
@@ -54,7 +55,7 @@ export const linkExistingGithubInstallation = async (req, res) => {
   if (!/^\d+$/.test(installationId)) return res.status(400).json({ message: "Invalid GitHub installation ID" });
   if (!req.user.organizationId) return res.status(400).json({ message: "You must belong to an organization first" });
   try {
-    const result = await linkInstallationToOrganization(req.user.organizationId, installationId);
+    const result = await linkInstallationToOrganization(req.user.organizationId, installationId, req.user.id);
     return res.json({ connected: true, ...result });
   } catch (error) {
     if (error.status === 409) return res.status(409).json({ message: error.message });
@@ -63,7 +64,7 @@ export const linkExistingGithubInstallation = async (req, res) => {
   }
 };
 
-const linkInstallationToOrganization = async (organizationId, installationId) => {
+const linkInstallationToOrganization = async (organizationId, installationId, actorId = null) => {
   const installation = await getInstallation(installationId);
   if (installation.suspended_at) throw Object.assign(new Error("GitHub installation is suspended"), { status: 403 });
 
@@ -77,7 +78,9 @@ const linkInstallationToOrganization = async (organizationId, installationId) =>
   const integration = prior
     ? await prisma.integration.update({ where: { id: prior.id }, data: { installationId: String(installation.id), accountLogin: installation.account.login, accountType: installation.account.type?.toLowerCase(), status: "ACTIVE" } })
     : await prisma.integration.create({ data: { provider: "GITHUB", externalAccountId, accountLogin: installation.account.login, accountType: installation.account.type?.toLowerCase(), installationId: String(installation.id), organizationId } });
+  await createLogs(actorId, "GITHUB_INTEGRATION_CONNECTED", null, null, { organizationId, details: { accountLogin: integration.accountLogin, accountType: integration.accountType } });
   const sync = await syncInstallationRepositories(integration);
+  await createLogs(actorId, "GITHUB_REPOSITORIES_SYNCED", null, null, { organizationId, details: sync });
   return { accountLogin: integration.accountLogin, accountType: integration.accountType, ...sync };
 };
 
@@ -92,7 +95,7 @@ export const finishGithubInstallation = async (req, res) => {
     const user = await prisma.user.findUnique({ where: { id: claims.userId }, select: { id: true, organizationId: true, role: true, isActive: true } });
     if (!user || !user.isActive || user.role !== "ADMIN" || user.organizationId !== claims.organizationId) return res.status(403).send("The initiating administrator is no longer authorized");
 
-    await linkInstallationToOrganization(claims.organizationId, installationId);
+    await linkInstallationToOrganization(claims.organizationId, installationId, user.id);
     return res.redirect(`${frontendUrl}/org/resources?github=connected`);
   } catch (error) {
     console.error("GitHub installation callback failed:", error.message);
@@ -114,6 +117,7 @@ export const syncGithub = async (req, res) => {
     if (!integration) return res.status(404).json({ message: "GitHub is not connected for this organization" });
     if (integration.status !== "ACTIVE") return res.status(409).json({ message: `GitHub integration is ${integration.status.toLowerCase()}; reconnect or restore it before syncing` });
     const result = await syncInstallationRepositories(integration);
+    await createLogs(req.user.id, "GITHUB_REPOSITORIES_SYNCED", null, null, { organizationId: req.user.organizationId, details: result });
     return res.json({ message: "GitHub repositories synchronized", ...result });
   } catch (error) { console.error("GitHub repository sync failed:", error.message); return res.status(error.status === 403 ? 403 : 502).json({ message: safeError(error) }); }
 };
@@ -129,6 +133,7 @@ export const disconnectGithub = async (req, res) => {
       for (const resource of resources) await tx.resource.update({ where: { id: resource.id }, data: { integrationId: null, metadata: { ...(resource.metadata || {}), disconnected: true } } });
       await tx.integration.delete({ where: { id: integration.id } });
     });
+    await createLogs(req.user.id, "GITHUB_INTEGRATION_DISCONNECTED", null, null, { organizationId: req.user.organizationId, details: { accountLogin: integration.accountLogin } });
     return res.json({ message: "GitHub disconnected from AccessFlow. This does not uninstall the GitHub App." });
   } catch (error) { console.error("GitHub disconnect failed:", error.message); return res.status(500).json({ message: "Failed to disconnect GitHub" }); }
 };
@@ -153,6 +158,7 @@ export const githubWebhook = async (req, res) => {
     if (!integration) return res.status(202).json({ ignored: true });
     if (event === "installation" && payload.action === "deleted") {
       await prisma.integration.update({ where: { id: integration.id }, data: { status: "UNINSTALLED" } });
+      await createLogs(null, "GITHUB_INTEGRATION_DISCONNECTED", null, null, { organizationId: integration.organizationId, details: { actor: "GitHub App", reason: "installation deleted", delivery } });
       const active = await prisma.accessGrant.count({ where: { resource: { integrationId: integration.id }, revokedAt: null, expiresAt: { gt: new Date() } } });
       if (active) console.warn("GitHub installation removed while active grants remain; repository collaborators require GitHub-side review", { integrationId: integration.id, activeGrants: active, delivery });
       return res.json({ processed: true });
@@ -162,11 +168,13 @@ export const githubWebhook = async (req, res) => {
       return res.json({ processed: true });
     }
     if (event === "installation_repositories") {
-      await syncInstallationRepositories(integration);
+      const sync = await syncInstallationRepositories(integration);
+      await createLogs(null, "GITHUB_REPOSITORIES_SYNCED", null, null, { organizationId: integration.organizationId, details: { ...sync, actor: "GitHub App", delivery } });
       return res.json({ processed: true });
     }
     if (event === "installation" && ["created", "new_permissions_accepted"].includes(payload.action)) {
-      await syncInstallationRepositories(integration);
+      const sync = await syncInstallationRepositories(integration);
+      await createLogs(null, "GITHUB_REPOSITORIES_SYNCED", null, null, { organizationId: integration.organizationId, details: { ...sync, actor: "GitHub App", delivery } });
       return res.json({ processed: true });
     }
     return res.json({ ignored: true });

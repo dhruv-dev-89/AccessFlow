@@ -1,9 +1,11 @@
 import prisma from "../lib/prisma.js";
+import { createLogs } from "./auditlogs.controllers.js";
 
 const createOrganization= async (req,res)=>{
 
     try {
         const {name}=req.body;
+        const companyEmail = typeof req.body.companyEmail === "string" ? req.body.companyEmail.trim().toLowerCase() : "";
 
         const userId = req.user.id;
 
@@ -12,6 +14,7 @@ const createOrganization= async (req,res)=>{
                 message: "Organization name must be at least 2 characters"
             });
         }
+        if (companyEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(companyEmail)) return res.status(400).json({ message: "Enter a valid company email" });
 
         if (req.user.organizationId) {
             return res.status(400).json({
@@ -30,6 +33,7 @@ const createOrganization= async (req,res)=>{
             const organization= await tx.organization.create({
                 data:{
                     name:name.trim(),
+                    companyEmail: companyEmail || null,
                 }
             })
 
@@ -50,6 +54,8 @@ const createOrganization= async (req,res)=>{
             };
         })
 
+        await createLogs(userId, "ORGANIZATION_CREATED", null, null, { organizationId: result.organization.id, details: { organizationName: result.organization.name } });
+
         res.status(200).json({result});
     } catch (error) {
         if (error.statusCode) return res.status(error.statusCode).json({ message: error.message });
@@ -63,14 +69,41 @@ const createOrganization= async (req,res)=>{
 const getAllOrganizations = async (req, res) => {
     try {
         const organizations = await prisma.organization.findMany({
-            include: {
-                _count: { select: { users: true, resources: true, integrations: true } },
-                users: { where: { role: "ADMIN", isActive: true }, select: { name: true, email: true }, take: 1 },
-            },
+            select: { id: true, name: true, companyEmail: true, isActive: true, createdAt: true },
             orderBy: { createdAt: "desc" },
         });
         return res.json({ organizations });
     } catch (error) { return res.status(500).json({ message: "Failed to fetch organizations" }); }
+};
+
+const deactivateSystemOrganization = async (req, res) => {
+    const id = Number(req.params.id);
+    if (!Number.isInteger(id) || id < 1) return res.status(400).json({ message: "Invalid organization ID" });
+    try {
+        const result = await prisma.organization.updateMany({ where: { id, isActive: true }, data: { isActive: false } });
+        if (!result.count) return res.status(404).json({ message: "Active organization not found" });
+        await createLogs(req.user.id, "ORGANIZATION_DEACTIVATED", null, null, { organizationId: id });
+        return res.json({ message: "Organization deactivated. Its data has been retained." });
+    } catch (error) { return res.status(500).json({ message: "Failed to deactivate organization" }); }
+};
+
+const updateOrganizationContact = async (req, res) => {
+    const companyEmail = typeof req.body.companyEmail === "string" ? req.body.companyEmail.trim().toLowerCase() : "";
+    if (!req.user.organizationId) return res.status(400).json({ message: "Administrator must belong to an organization" });
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(companyEmail)) return res.status(400).json({ message: "Enter a valid company contact email" });
+    try {
+        const organization = await prisma.organization.update({ where: { id: req.user.organizationId }, data: { companyEmail }, select: { companyEmail: true } });
+        await createLogs(req.user.id, "ORGANIZATION_CONTACT_UPDATED", null, null, { organizationId: req.user.organizationId, details: { companyEmail } });
+        return res.json({ companyEmail: organization.companyEmail });
+    } catch (error) { return res.status(500).json({ message: "Failed to update organization contact email" }); }
+};
+
+const getOrganizationContact = async (req, res) => {
+    if (!req.user.organizationId) return res.status(400).json({ message: "Administrator must belong to an organization" });
+    try {
+        const organization = await prisma.organization.findUnique({ where: { id: req.user.organizationId }, select: { companyEmail: true } });
+        return res.json({ companyEmail: organization?.companyEmail || "" });
+    } catch (error) { return res.status(500).json({ message: "Failed to fetch organization contact email" }); }
 };
 
 const getSystemOrganizationById = async (req, res) => {
@@ -110,4 +143,4 @@ const createSystemOrganization = async (req, res) => {
 
 
 
-export {createOrganization,getAllOrganizations,getSystemOrganizationById,createSystemOrganization}
+export {createOrganization,getAllOrganizations,getSystemOrganizationById,createSystemOrganization,deactivateSystemOrganization,updateOrganizationContact,getOrganizationContact}

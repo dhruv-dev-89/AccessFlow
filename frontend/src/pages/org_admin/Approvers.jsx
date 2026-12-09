@@ -17,6 +17,8 @@ import {
   ChevronDown,
   ShieldCheck,
   ClipboardCheck,
+  ChevronLeft,
+  ChevronRight,
 } from "lucide-react";
 
 const departments = [
@@ -54,6 +56,25 @@ export default function Approvers() {
   const [selectedApprover, setSelectedApprover] = useState(null);
   const [editingApprover, setEditingApprover] = useState(null);
   const [form, setForm] = useState(emptyForm);
+  const [eligibleUsers, setEligibleUsers] = useState([]);
+  const [eligibleSearch, setEligibleSearch] = useState("");
+  const [eligiblePage, setEligiblePage] = useState(1);
+  const [eligiblePagination, setEligiblePagination] = useState({ page: 1, pageSize: 10, total: 0, totalPages: 0 });
+  const [eligibleLoading, setEligibleLoading] = useState(false);
+  const [assigningUserId, setAssigningUserId] = useState(null);
+
+  useEffect(() => {
+    if (!showModal || editingApprover) return;
+    let cancelled = false;
+    setEligibleLoading(true);
+    const query = new URLSearchParams({ page: String(eligiblePage), limit: "10", ...(eligibleSearch.trim() ? { search: eligibleSearch.trim() } : {}) });
+    apiRequest(`/organization/eligible-approvers?${query.toString()}`).then(({ users, pagination }) => {
+      if (cancelled) return;
+      setEligibleUsers(users || []); setEligiblePagination(pagination);
+    }).catch((error) => { if (!cancelled) setApiError(error.message); })
+      .finally(() => { if (!cancelled) setEligibleLoading(false); });
+    return () => { cancelled = true; };
+  }, [showModal, editingApprover, eligibleSearch, eligiblePage]);
 
   // Statistics
   const activeCount = approvers.filter(
@@ -103,7 +124,24 @@ export default function Approvers() {
   const openAddModal = () => {
     setEditingApprover(null);
     setForm(emptyForm);
+    setEligibleSearch(""); setEligiblePage(1); setApiError("");
     setShowModal(true);
+  };
+
+  const assignApprover = async (user) => {
+    setAssigningUserId(user.id); setApiError("");
+    try {
+      await apiRequest(`/organization/approvers/${user.id}/assign`, { method: "POST" });
+      setShowModal(false); await loadApprovers();
+    } catch (error) { setApiError(error.message); }
+    finally { setAssigningUserId(null); }
+  };
+
+  const removeApproverRole = async (approver) => {
+    if (!window.confirm(`Remove ${approver.name} from the approver role? Their account will remain an organization member.`)) return;
+    setApiError("");
+    try { await apiRequest(`/organization/approvers/${approver.apiId}`, { method: "DELETE" }); await loadApprovers(); }
+    catch (error) { setApiError(error.message); }
   };
 
   // Edit Approver
@@ -127,7 +165,7 @@ export default function Approvers() {
     setApiError("");
     try {
       if (editingApprover) await apiRequest(`/organization/users/${editingApprover.apiId}`, { method: "PATCH", body: JSON.stringify({ name: form.name, email: form.email, ...(form.password ? { password: form.password } : {}) }) });
-      else await apiRequest("/organization/users", { method: "POST", body: JSON.stringify({ name: form.name, email: form.email, password: form.password, role: "APPROVER" }) });
+      else return;
       await loadApprovers();
     } catch (error) { setApiError(error.message); return; }
 
@@ -476,6 +514,7 @@ export default function Approvers() {
                           <CheckCircle2 size={17} />
                         )}
                       </button>
+                      <button onClick={() => removeApproverRole(approver)} title="Remove approver role" className="rounded-lg p-2 text-slate-400 transition hover:bg-red-50 hover:text-red-600"><UserX size={16}/></button>
                     </div>
                   </td>
                 </tr>
@@ -536,9 +575,7 @@ export default function Approvers() {
                     : "Add New Approver"}
                 </h2>
 
-                <p className="mt-1 text-sm text-slate-500">
-                  Enter the approver information below.
-                </p>
+                <p className="mt-1 text-sm text-slate-500">{editingApprover ? "Update this organization's approver account." : "Choose an active member from this organization."}</p>
               </div>
 
               <button
@@ -549,7 +586,12 @@ export default function Approvers() {
               </button>
             </div>
 
-            <form onSubmit={handleSubmit} className="space-y-5 p-6">
+            {!editingApprover ? <div className="space-y-4 p-6">
+              {apiError && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-700">{apiError}</p>}
+              <label className="block text-sm font-medium text-slate-700">Search users from your organization<div className="relative mt-2"><Search size={17} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"/><input value={eligibleSearch} onChange={(event) => { setEligibleSearch(event.target.value); setEligiblePage(1); }} placeholder="Search users from your organization" className={`${inputClass} pl-10`}/></div></label>
+              <div className="max-h-72 divide-y divide-slate-100 overflow-y-auto rounded-xl border border-slate-200">{eligibleLoading ? <p className="p-6 text-center text-sm text-slate-500">Loading eligible members…</p> : eligibleUsers.map((user) => <div key={user.id} className="flex items-center justify-between gap-3 p-3"><div className="min-w-0"><p className="truncate text-sm font-semibold text-slate-800">{user.name}</p><p className="truncate text-xs text-slate-500">{user.email}</p></div><button disabled={assigningUserId === user.id} onClick={() => assignApprover(user)} className="shrink-0 rounded-lg bg-blue-600 px-3 py-2 text-xs font-semibold text-white disabled:opacity-50">{assigningUserId === user.id ? "Assigning…" : "Assign approver"}</button></div>)}{!eligibleLoading && eligibleUsers.length === 0 && <p className="p-6 text-center text-sm text-slate-500">{eligibleSearch ? "No active members match that search." : "No eligible members in this organization."}</p>}</div>
+              <div className="flex items-center justify-between"><button disabled={eligiblePage <= 1 || eligibleLoading} onClick={() => setEligiblePage((value) => value - 1)} className="inline-flex items-center gap-1 rounded-lg border px-3 py-2 text-sm disabled:opacity-40"><ChevronLeft size={16}/>Previous</button><span className="text-xs text-slate-500">Page {eligiblePagination.totalPages ? eligiblePagination.page : 0} of {eligiblePagination.totalPages} · {eligiblePagination.total} members</span><button disabled={eligiblePage >= eligiblePagination.totalPages || eligibleLoading} onClick={() => setEligiblePage((value) => value + 1)} className="inline-flex items-center gap-1 rounded-lg border px-3 py-2 text-sm disabled:opacity-40">Next<ChevronRight size={16}/></button></div>
+            </div> : <form onSubmit={handleSubmit} className="space-y-5 p-6">
 
               <div>
                 <label className="mb-2 block text-sm font-medium text-slate-700">
@@ -625,7 +667,7 @@ export default function Approvers() {
                     : "Add Approver"}
                 </button>
               </div>
-            </form>
+            </form>}
           </div>
         </div>
       )}

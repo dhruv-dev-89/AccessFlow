@@ -1,4 +1,5 @@
 import prisma from "../lib/prisma.js";
+import { createLogs } from "./auditlogs.controllers.js";
 
 const createResources=async (req,res)=>{
 
@@ -20,6 +21,8 @@ const createResources=async (req,res)=>{
                 organizationId:req.user.organizationId
             }
         })
+
+        await createLogs(req.user.id, "RESOURCE_CREATED", null, resource.id, { organizationId: req.user.organizationId, details: { name: resource.name } });
 
         res.status(201).json({resource})
 
@@ -130,6 +133,8 @@ const updateResource=async (req,res)=>{
             }
         })
 
+        await createLogs(req.user.id, "RESOURCE_UPDATED", null, updatedResource.id, { organizationId: req.user.organizationId, details: { name: updatedResource.name } });
+
         res.status(200).json({updatedResource})
     } catch (error) {
         if(error.code==="P2025"){
@@ -169,6 +174,8 @@ const deleteResource=async (req,res)=>{
                 id:resource.id,
             }
         });
+
+        await createLogs(req.user.id, "RESOURCE_REMOVED", null, null, { organizationId: req.user.organizationId, details: { resourceId: deletedResource.id, name: deletedResource.name } });
 
         res.status(200).json({deletedResource});
     } catch (error) {

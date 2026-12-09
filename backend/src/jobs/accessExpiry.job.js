@@ -1,6 +1,5 @@
 import cron from "node-cron";
 import prisma from "../lib/prisma.js";
-import { createLogs } from "../controllers/auditlogs.controllers.js";
 import { removeRepositoryCollaborator } from "../services/github.service.js";
 
 
@@ -36,21 +35,21 @@ const expireGrants=async ()=>{
                     continue;
                 }
             }
-            await prisma.accessRequest.update({
-                where: {
-                    id: grant.accessRequestId
-                },
-                data: {
-                    status: "EXPIRED"
-                }
+            await prisma.$transaction(async (tx) => {
+                const updated = await tx.accessRequest.updateMany({
+                    where: { id: grant.accessRequestId, status: { not: "EXPIRED" } },
+                    data: { status: "EXPIRED" },
+                });
+                if (!updated.count) return;
+                await tx.auditLog.create({ data: {
+                    action: "ACCESS_EXPIRED",
+                    targetUserId: grant.userId,
+                    organizationId: grant.resource.organizationId,
+                    accessRequestId: grant.accessRequestId,
+                    resourceId: grant.resourceId,
+                    details: { expiresAt: grant.expiresAt.toISOString(), actor: "AccessFlow expiry worker" },
+                } });
             });
-
-            await createLogs(
-                grant.userId,
-                "ACCESS_EXPIRED",
-                grant.accessRequestId,
-                grant.resourceId
-            );
         }
     }
     catch (error){

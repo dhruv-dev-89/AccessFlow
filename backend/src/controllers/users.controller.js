@@ -1,6 +1,7 @@
 import prisma from "../lib/prisma.js";
 import bcrypt from "bcrypt";
 import validator from "validator";
+import { createLogs } from "./auditlogs.controllers.js";
 
 
 // create user function first validate the name,email and then hashed the password then created user and send it in response
@@ -85,12 +86,17 @@ const getUsers=async (req,res)=>{
 const getAvailableOrganizationMembers = async (req, res) => {
     if (!req.user.organizationId) return res.status(400).json({ message: "Administrator must belong to an organization" });
     try {
-        const users = await prisma.user.findMany({
-            where: { organizationId: null, role: "MEMBER", isActive: true },
+        const page = Math.max(1, Number.parseInt(req.query.page, 10) || 1);
+        const pageSize = Math.min(10, Math.max(1, Number.parseInt(req.query.limit, 10) || 10));
+        const search = String(req.query.search || "").trim();
+        const where = { organizationId: null, role: "MEMBER", isActive: true, ...(search ? { OR: [{ name: { contains: search, mode: "insensitive" } }, { email: { contains: search, mode: "insensitive" } }] } : {}) };
+        const [total, users] = await Promise.all([prisma.user.count({ where }), prisma.user.findMany({
+            where,
             select: { id: true, name: true, email: true, createdAt: true },
             orderBy: [{ name: "asc" }, { email: "asc" }],
-        });
-        return res.json({ users });
+            skip: (page - 1) * pageSize, take: pageSize,
+        })]);
+        return res.json({ users, pagination: { page, pageSize, total, totalPages: Math.ceil(total / pageSize) } });
     } catch (error) {
         console.error("Available organization members lookup failed:", error.message);
         return res.status(500).json({ message: "Failed to fetch existing member accounts" });
@@ -119,12 +125,74 @@ const addExistingOrganizationMember = async (req, res) => {
             });
             return tx.user.findUnique({ where: { id }, omit: { password: true } });
         });
+        await createLogs(req.user.id, "MEMBER_ADDED", null, null, { organizationId: req.user.organizationId, targetUserId: id, details: { email: user.email } });
         return res.status(200).json({ user, message: "Existing member added to the organization" });
     } catch (error) {
         if (error.statusCode) return res.status(error.statusCode).json({ message: error.message });
         console.error("Adding existing organization member failed:", error.message);
         return res.status(500).json({ message: "Failed to add existing member" });
     }
+};
+
+const getEligibleApprovers = async (req, res) => {
+    if (!req.user.organizationId) return res.status(400).json({ message: "Administrator must belong to an organization" });
+    const page = Math.max(1, Number.parseInt(req.query.page, 10) || 1);
+    const pageSize = 10;
+    const search = String(req.query.search || "").trim();
+    const where = { organizationId: req.user.organizationId, role: "MEMBER", isActive: true, ...(search ? { OR: [{ name: { contains: search, mode: "insensitive" } }, { email: { contains: search, mode: "insensitive" } }] } : {}) };
+    try {
+        const [total, users] = await Promise.all([
+            prisma.user.count({ where }),
+            prisma.user.findMany({ where, select: { id: true, name: true, email: true, createdAt: true }, orderBy: [{ name: "asc" }, { email: "asc" }], skip: (page - 1) * pageSize, take: pageSize }),
+        ]);
+        return res.json({ users, pagination: { page, pageSize, total, totalPages: Math.ceil(total / pageSize) } });
+    } catch (error) { return res.status(500).json({ message: "Failed to fetch eligible approvers" }); }
+};
+
+const assignOrganizationApprover = async (req, res) => {
+    const id = Number(req.params.id);
+    if (!req.user.organizationId || !Number.isInteger(id) || id < 1) return res.status(400).json({ message: "Invalid organization member" });
+    try {
+        const assigned = await prisma.user.updateMany({ where: { id, organizationId: req.user.organizationId, role: "MEMBER", isActive: true }, data: { role: "APPROVER" } });
+        if (!assigned.count) return res.status(409).json({ message: "This active member is no longer eligible for approver assignment" });
+        const user = await prisma.user.findFirst({ where: { id, organizationId: req.user.organizationId }, select: { id: true, name: true, email: true } });
+        await createLogs(req.user.id, "APPROVER_ASSIGNED", null, null, { organizationId: req.user.organizationId, targetUserId: id, details: { email: user.email } });
+        return res.json({ user, message: "Approver assigned" });
+    } catch (error) { return res.status(500).json({ message: "Failed to assign approver" }); }
+};
+
+const removeOrganizationApprover = async (req, res) => {
+    const id = Number(req.params.id);
+    if (!req.user.organizationId || !Number.isInteger(id) || id < 1) return res.status(400).json({ message: "Invalid approver" });
+    try {
+        const removed = await prisma.$transaction(async (tx) => {
+            const result = await tx.user.updateMany({ where: { id, organizationId: req.user.organizationId, role: "APPROVER" }, data: { role: "MEMBER" } });
+            if (!result.count) return false;
+            await tx.accessRequest.updateMany({ where: { approverId: id, status: "PENDING", resource: { organizationId: req.user.organizationId } }, data: { approverId: null } });
+            return true;
+        });
+        if (!removed) return res.status(404).json({ message: "Approver not found in this organization" });
+        await createLogs(req.user.id, "APPROVER_REMOVED", null, null, { organizationId: req.user.organizationId, targetUserId: id });
+        return res.json({ message: "Approver role removed; account remains an organization member" });
+    } catch (error) { return res.status(500).json({ message: "Failed to remove approver role" }); }
+};
+
+const getOrganizationDirectory = async (req, res) => {
+    if (req.user.role !== "MEMBER" || !req.user.organizationId) return res.status(403).json({ message: "Organization member access is required" });
+    const page = Math.max(1, Number.parseInt(req.query.page, 10) || 1);
+    const pageSize = 10;
+    const search = String(req.query.search || "").trim();
+    const where = { organizationId: req.user.organizationId, isActive: true, ...(search ? { OR: [
+        { name: { contains: search, mode: "insensitive" } },
+        { email: { contains: search, mode: "insensitive" } },
+    ] } : {}) };
+    try {
+        const [total, users] = await Promise.all([
+            prisma.user.count({ where }),
+            prisma.user.findMany({ where, select: { id: true, name: true, role: true }, orderBy: { name: "asc" }, skip: (page - 1) * pageSize, take: pageSize }),
+        ]);
+        return res.json({ users, pagination: { page, pageSize, total, totalPages: Math.ceil(total / pageSize) } });
+    } catch (error) { return res.status(500).json({ message: "Failed to fetch organization directory" }); }
 };
 
 const updateOrganizationUser = async (req, res) => {
@@ -155,8 +223,12 @@ const setOrganizationUserStatus = async (req, res) => {
     if (!req.user.organizationId) return res.status(400).json({ message: "Administrator must belong to an organization" });
     if (!Number.isInteger(id) || id < 1 || typeof req.body.isActive !== "boolean") return res.status(400).json({ message: "Provide a valid user ID and isActive value" });
     try {
+        const target = await prisma.user.findFirst({ where: { id, organizationId: req.user.organizationId, role: { in: ["MEMBER", "APPROVER"] } }, select: { id: true, email: true, role: true } });
+        if (!target) return res.status(404).json({ message: "Organization user not found" });
         const result = await prisma.user.updateMany({ where: { id, organizationId: req.user.organizationId, role: { in: ["MEMBER", "APPROVER"] } }, data: { isActive: req.body.isActive } });
         if (!result.count) return res.status(404).json({ message: "Organization user not found" });
+        const action = target.role === "APPROVER" ? (req.body.isActive ? "APPROVER_ACTIVATED" : "APPROVER_DEACTIVATED") : (req.body.isActive ? "MEMBER_ACTIVATED" : "MEMBER_DEACTIVATED");
+        await createLogs(req.user.id, action, null, null, { organizationId: req.user.organizationId, targetUserId: id, details: { email: target.email } });
         return res.json({ message: req.body.isActive ? "User activated" : "User deactivated" });
     } catch (error) { return res.status(500).json({ message: "Failed to update user status" }); }
 };
@@ -164,7 +236,7 @@ const setOrganizationUserStatus = async (req, res) => {
 const getAllSystemUsers = async (req, res) => {
     try {
         const users = await prisma.user.findMany({
-            select: { id: true, name: true, email: true, role: true, isActive: true, organizationId: true, createdAt: true, organization: { select: { name: true } } },
+            select: { id: true, name: true, email: true, role: true, isActive: true, createdAt: true },
             orderBy: { createdAt: "desc" },
         });
         return res.json({ users });
@@ -175,16 +247,7 @@ const getSystemUserById = async (req, res) => {
     const id = Number(req.params.id);
     if (!Number.isInteger(id) || id < 1) return res.status(400).json({ message: "Invalid user ID" });
     try {
-        const user = await prisma.user.findUnique({
-            where: { id },
-            select: {
-                id: true, name: true, email: true, role: true, isActive: true, createdAt: true,
-                organization: { select: { id: true, name: true } },
-                _count: { select: { accessRequests: true, accessGrants: true, auditLogs: true } },
-                accessGrants: { select: { grantedAt: true, expiresAt: true, revokedAt: true, resource: { select: { name: true, provider: true } } }, orderBy: { grantedAt: "desc" }, take: 10 },
-                accessRequests: { select: { status: true, requestedAt: true, resource: { select: { name: true } } }, orderBy: { requestedAt: "desc" }, take: 10 },
-            },
-        });
+        const user = await prisma.user.findUnique({ where: { id }, select: { id: true, name: true, email: true, role: true, isActive: true, createdAt: true } });
         if (!user) return res.status(404).json({ message: "User not found" });
         return res.json({ user });
     } catch (error) { return res.status(500).json({ message: "Failed to fetch user" }); }
@@ -372,6 +435,8 @@ const deleteUser=async (req,res)=>{
             }
         })
 
+        await createLogs(req.user.id, targetUser.role === "APPROVER" ? "APPROVER_REMOVED" : "MEMBER_REMOVED", null, null, { organizationId: req.user.organizationId, targetUserId: targetUserId, details: { email: targetUser.email } });
+
         res.status(200).json({userIsActive});
     } catch (error) {
         res.status(500).json({
@@ -382,4 +447,4 @@ const deleteUser=async (req,res)=>{
 }
 
 
-export {createUser,getAvailableOrganizationMembers,addExistingOrganizationMember,updateOrganizationUser,setOrganizationUserStatus,getUsers,getAllSystemUsers,getSystemUserById,updateSystemUserRole,setSystemUserStatus,getMe,getUserById,updateUserDetails,deleteUser};
+export {createUser,getAvailableOrganizationMembers,addExistingOrganizationMember,updateOrganizationUser,setOrganizationUserStatus,getUsers,getAllSystemUsers,getSystemUserById,updateSystemUserRole,setSystemUserStatus,getMe,getUserById,updateUserDetails,deleteUser,getEligibleApprovers,assignOrganizationApprover,removeOrganizationApprover,getOrganizationDirectory};

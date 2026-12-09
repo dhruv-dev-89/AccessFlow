@@ -1,5 +1,4 @@
 import prisma from "../lib/prisma.js";
-import { createLogs } from "./auditlogs.controllers.js";
 
 
 const accessRequest = async (req, res) => {
@@ -71,29 +70,27 @@ const accessRequest = async (req, res) => {
             });
         }
         
-        const assignedApprover = await prisma.user.findFirst({
-            where: { organizationId: req.user.organizationId, role: "APPROVER", isActive: true },
-            orderBy: { createdAt: "asc" },
-            select: { id: true },
+        const accessRequestMade = await prisma.$transaction(async (tx) => {
+            const assignedApprover = await tx.user.findFirst({
+                where: { organizationId: req.user.organizationId, role: "APPROVER", isActive: true },
+                orderBy: { createdAt: "asc" }, select: { id: true },
+            });
+            const created = await tx.accessRequest.create({ data: {
+                reason: reason.trim(), requestedById: Number(userId), resourceId: parsedResourceId, approverId: assignedApprover?.id ?? null,
+            } });
+            const reviewers = await tx.user.findMany({
+                where: { organizationId: req.user.organizationId, isActive: true, role: { in: ["ADMIN", "APPROVER"] } }, select: { id: true },
+            });
+            if (reviewers.length) await tx.notification.createMany({
+                data: reviewers.map(({ id }) => ({ userId: id, accessRequestId: created.id, title: "New access request", message: `${req.user.name} requested access to ${resource.name}.` })),
+            });
+            await tx.auditLog.create({ data: {
+                userId: Number(userId), targetUserId: Number(userId), organizationId: req.user.organizationId,
+                action: "ACCESS_REQUESTED", accessRequestId: created.id, resourceId: parsedResourceId,
+                details: { reason: reason.trim(), resourceName: resource.name },
+            } });
+            return created;
         });
-
-        const accessRequestMade = await prisma.accessRequest.create({
-            data: {
-                reason: reason.trim(),
-                requestedById: Number(userId),
-                resourceId: parsedResourceId,
-                approverId: assignedApprover?.id ?? null,
-            }
-        });
-
-        if (accessRequestMade) {
-            await createLogs(
-                userId,
-                "ACCESS_REQUESTED",
-                accessRequestMade.id,
-                parsedResourceId
-            );
-        }
 
         res.status(201).json({ accessRequestMade });
 
@@ -110,10 +107,7 @@ const getAllAccessRequests=async (req,res)=>{
     try {
         const accessRequests=await prisma.accessRequest.findMany({
             where:{
-                requestedBy:{
-                    organizationId:req.user.organizationId
-                },
-                ...(req.user.role === "APPROVER" ? { approverId: req.user.id } : {})
+                resource: { organizationId: req.user.organizationId }
             },
             include: { requestedBy: { select: { id: true, name: true, email: true, githubLogin: true } }, approver: { select: { id: true, name: true } }, resource: { select: { id: true, name: true, provider: true, resourceType: true, externalUrl: true, metadata: true, integration: { select: { accountType: true } } } }, approval: true, accessGrant: true }
         });
@@ -163,7 +157,7 @@ const getAllRequestsMadeByUser=async (req,res)=>{
             where:{
                 requestedById:Number(userId)
             },
-            include: { resource: { select: { id: true, name: true, provider: true } }, approval: { include: { approvedBy: { select: { name: true } } } } },
+            include: { resource: { select: { id: true, name: true, provider: true } }, approval: { include: { approvedBy: { select: { name: true } } } }, accessGrant: { select: { expiresAt: true, revokedAt: true } } },
             orderBy: { requestedAt: "desc" }
         });
 
@@ -182,15 +176,20 @@ const deleteRequestMadeByUser=async (req,res)=>{
     try {
         const id=req.params.id;
 
-        const deletedRequest = await prisma.accessRequest.deleteMany({
-            where: {
-                id: Number(id),
-                status: "PENDING",
-                requestedById: req.user.id
-            }
+        const requestId = Number(id);
+        const cancelled = await prisma.$transaction(async (tx) => {
+            const request = await tx.accessRequest.findFirst({ where: { id: requestId, status: "PENDING", requestedById: req.user.id }, include: { resource: { select: { id: true, organizationId: true } } } });
+            if (!request) return false;
+            await tx.accessRequest.update({ where: { id: requestId }, data: { status: "CANCELLED" } });
+            await tx.auditLog.create({ data: {
+                userId: req.user.id, targetUserId: req.user.id, organizationId: request.resource.organizationId,
+                action: "ACCESS_CANCELLED", accessRequestId: requestId, resourceId: request.resource.id,
+                details: { reason: "Cancelled by requester" },
+            } });
+            return true;
         });
 
-        if (deletedRequest.count === 0) {
+        if (!cancelled) {
             return res.status(404).json({
                 message: "Pending request not found"
             });

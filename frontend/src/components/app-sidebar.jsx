@@ -107,18 +107,6 @@ const navByRole = {
                 { name: "All Users", url: "/all-users", icon: <UsersIcon /> },
             ],
         },
-        {
-            title: "Monitoring",
-            items: [
-                { name: "Audit Logs", url: "/audit-logs", icon: <FrameIcon /> },
-            ],
-        },
-        {
-            title: "System",
-            items: [
-                { name: "Settings", url: "/settings", icon: <Settings2Icon /> },
-            ],
-        },
     ],
 
     org_admin: [
@@ -164,6 +152,7 @@ const navByRole = {
             items: [
                 { name: "Pending Requests", url: "/approver/requests", icon: <FrameIcon /> },
                 { name: "Approval History", url: "/approver/history", icon: <PieChartIcon /> },
+                { name: "Resources", url: "/approver/resources", icon: <Building2Icon /> },
             ],
         }
     ],
@@ -181,6 +170,7 @@ const navByRole = {
                 { name: "Available Resources", url: "/member/resources", icon: <Building2Icon /> },
                 { name: "My Requests", url: "/member/requests", icon: <FrameIcon /> },
                 { name: "My Grants", url: "/member/grants", icon: <PieChartIcon /> },
+                { name: "My Logs", url: "/member/logs", icon: <ScrollTextIcon /> },
             ],
         },
     ],
@@ -190,7 +180,14 @@ const navByRole = {
 export function AppSidebar({ ...props }) {
     const { user } = useAuth()
     const role = ({ SUPER_ADMIN: "super_admin", ADMIN: "org_admin", APPROVER: "approver", MEMBER: "member" })[user?.role]
-    const visibleGroups = (navByRole[role] || []).filter((group) => user?.role !== "MEMBER" || user.organizationId || group.title === "Overview")
+    const visibleGroups = (navByRole[role] || []).flatMap((group) => {
+        if (user?.role !== "MEMBER" || user.organizationId || group.title === "Overview") return [group]
+        if (group.title === "My Access") {
+            const myLogsOnly = group.items.filter((item) => item.name === "My Logs")
+            return myLogsOnly.length ? [{ ...group, items: myLogsOnly }] : []
+        }
+        return []
+    })
     return (
         <Sidebar collapsible="icon" {...props}>
             <SidebarHeader>

@@ -2,4 +2,10 @@ node_modules
 .env
 certificate
 prisma
+!prisma/
+prisma/*
+!prisma/migrations/
+prisma/migrations/*
+!prisma/migrations/**/
+!prisma/migrations/**/*.sql
 

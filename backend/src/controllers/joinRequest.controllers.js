@@ -1,4 +1,5 @@
 import  prisma from "../lib/prisma.js"
+import { createLogs } from "./auditlogs.controllers.js";
 
 const joinOrganization=async (req,res)=>{
     try {
@@ -49,6 +50,7 @@ const getAvailableOrganizations = async (req, res) => {
     if (req.user.role !== "MEMBER" || req.user.organizationId) return res.status(403).json({ message: "Only unassigned members can browse organizations to join" });
     try {
         const organizations = await prisma.organization.findMany({
+            where: { isActive: true },
             select: { id: true, name: true, _count: { select: { users: true } } },
             orderBy: { name: "asc" },
         });
@@ -143,6 +145,8 @@ const approveRequest=async (req,res)=>{
 
             return {approved,user};
         });
+
+        await createLogs(req.user.id, "MEMBER_ADDED", null, null, { organizationId: joinRequest.organizationId, targetUserId: joinRequest.userId, details: { source: "approved join request" } });
 
         res.status(200).json({result});
     } catch (error) {
