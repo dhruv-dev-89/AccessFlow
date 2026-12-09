@@ -63,14 +63,6 @@ export default function Resources() {
   const [selectedResource, setSelectedResource] = useState(null);
   const [editingResource, setEditingResource] = useState(null);
   const [form, setForm] = useState(emptyForm);
-  const [resourceTab, setResourceTab] = useState("manual");
-
-  useEffect(() => {
-    if (new URLSearchParams(window.location.search).has("github")) {
-      setResourceTab("github");
-      setShowModal(true);
-    }
-  }, []);
 
   const activeCount = resources.filter(
     (resource) => resource.status === "Active"
@@ -107,13 +99,11 @@ export default function Resources() {
   const openAddModal = () => {
     setEditingResource(null);
     setForm(emptyForm);
-    setResourceTab("manual");
     setShowModal(true);
   };
 
   const openEditModal = (resource) => {
     setEditingResource(resource);
-    setResourceTab("manual");
 
     setForm({
       name: resource.name,
@@ -223,6 +213,8 @@ export default function Resources() {
           Add Resource
         </button>
       </div>
+
+      <GitHubIntegrationPanel onSynced={loadResources} />
 
       {apiError && <p role="alert" className="mb-4 rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">{apiError}</p>}
 
@@ -510,15 +502,7 @@ export default function Resources() {
               </button>
             </div>
 
-            {!editingResource && <div className="flex gap-2 border-b border-slate-100 px-6 pt-4">
-              <button type="button" onClick={() => setResourceTab("manual")} className={`rounded-t-lg border-b-2 px-4 py-2 text-sm font-semibold ${resourceTab === "manual" ? "border-blue-600 text-blue-700" : "border-transparent text-slate-500 hover:text-slate-800"}`}>Manual resource</button>
-              <button type="button" onClick={() => setResourceTab("github")} className={`rounded-t-lg border-b-2 px-4 py-2 text-sm font-semibold ${resourceTab === "github" ? "border-blue-600 text-blue-700" : "border-transparent text-slate-500 hover:text-slate-800"}`}>GitHub repositories</button>
-            </div>}
-
-            {resourceTab === "github" && !editingResource ? <div className="p-6">
-              <p className="mb-4 text-sm text-slate-500">Connect the GitHub App or sync it to show the repositories this organization has authorized.</p>
-              <GitHubIntegrationPanel />
-            </div> : <form onSubmit={handleSubmit} className="space-y-4 p-6">
+            <form onSubmit={handleSubmit} className="space-y-4 p-6">
 
               <div>
                 <label className="mb-2 block text-sm font-medium text-slate-700">
@@ -624,7 +608,7 @@ export default function Resources() {
                   {editingResource ? "Save Changes" : "Create Resource"}
                 </button>
               </div>
-            </form>}
+            </form>
           </div>
         </div>
       )}

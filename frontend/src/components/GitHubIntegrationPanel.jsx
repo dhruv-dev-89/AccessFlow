@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { CheckCircle2, Code2, LoaderCircle, RefreshCw, Unplug } from "lucide-react";
 import { apiRequest } from "@/lib/api";
 
-export default function GitHubIntegrationPanel() {
+export default function GitHubIntegrationPanel({ onSynced }) {
   const [integration, setIntegration] = useState(null);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
@@ -35,6 +35,7 @@ export default function GitHubIntegrationPanel() {
   const sync = () => run(async () => {
     const result = await apiRequest("/integrations/github/sync", { method: "POST" });
     setMessage(`Synchronized ${result.synchronized} repositories; ${result.removed} no longer available.`);
+    await onSynced?.();
   });
   const disconnect = () => {
     if (window.confirm("Disconnect GitHub from this AccessFlow organization? Active grants must be revoked first. This will not uninstall the GitHub App.")) {
@@ -45,8 +46,8 @@ export default function GitHubIntegrationPanel() {
     <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
       <div className="flex items-start gap-3">
         <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-slate-100 text-slate-800"><Code2 size={22}/></span>
-        <div><h2 className="font-semibold text-slate-900">GitHub integration</h2>
-          <p className="mt-1 text-sm text-slate-500">{loading ? "Checking connection…" : integration ? <><span className={integration.status === "ACTIVE" ? "text-emerald-700" : "text-amber-700"}>{integration.status}</span> · <strong>{integration.accountLogin}</strong> ({integration.accountType}) · {integration.repositories.length} repositories</> : "Connect a GitHub account or organization to sync repositories."}</p>
+        <div><h2 className="font-semibold text-slate-900">GitHub resources</h2>
+          <p className="mt-1 text-sm text-slate-500">{loading ? "Checking connection…" : integration ? <><span className={integration.status === "ACTIVE" ? "text-emerald-700" : "text-amber-700"}>{integration.status}</span> · <strong>{integration.accountLogin}</strong> ({integration.accountType}) · {integration.repositories.length} repositories. Members can request access to these repositories.</> : error ? "Could not check the GitHub connection." : "Connect the installed GitHub App to this organization. Synced repositories will appear here for access requests."}</p>
         </div>
       </div>
       <div className="flex flex-wrap gap-2">
@@ -54,7 +55,7 @@ export default function GitHubIntegrationPanel() {
           {integration.status !== "ACTIVE" && <button disabled={busy} onClick={connect} className="rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-slate-700 disabled:opacity-50">Reconnect GitHub</button>}
           <button disabled={busy} onClick={sync} className="inline-flex items-center gap-2 rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50"><RefreshCw size={16}/>Sync repositories</button>
           <button disabled={busy} onClick={disconnect} className="inline-flex items-center gap-2 rounded-xl border border-red-200 px-4 py-2.5 text-sm font-semibold text-red-600 hover:bg-red-50 disabled:opacity-50"><Unplug size={16}/>Disconnect</button>
-        </> : <button disabled={busy || loading} onClick={connect} className="inline-flex items-center gap-2 rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-slate-700 disabled:opacity-50">{busy ? <LoaderCircle className="animate-spin" size={16}/> : <Code2 size={16}/>}Connect GitHub</button>}
+        </> : error ? <button disabled={busy || loading} onClick={refresh} className="inline-flex items-center gap-2 rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50"><RefreshCw size={16}/>Retry connection check</button> : <button disabled={busy || loading} onClick={connect} className="inline-flex items-center gap-2 rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-slate-700 disabled:opacity-50">{busy ? <LoaderCircle className="animate-spin" size={16}/> : <Code2 size={16}/>}Connect GitHub</button>}
       </div>
     </div>
     {message && <p role="status" className="mt-4 flex items-center gap-2 text-sm text-emerald-700"><CheckCircle2 size={16}/>{message}</p>}
