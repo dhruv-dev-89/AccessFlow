@@ -5,6 +5,8 @@
   "description": "",
   "main": "index.js",
   "scripts": {
+    "start": "node server.js",
+    "build": "prisma generate",
     "test": "echo \"Error: no test specified\" && exit 1",
     "seed:test-users": "node prisma/seed-test-users.js",
     "postinstall": "prisma skills sync || exit 0"

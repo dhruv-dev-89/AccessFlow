@@ -6,12 +6,17 @@ import prisma from "../lib/prisma.js";
 
 let appAuth;
 const getAppAuth = () => {
-  if (!process.env.GITHUB_APP_ID || !process.env.GITHUB_PRIVATE_KEY_PATH) {
+  const encodedPrivateKey = process.env.GITHUB_PRIVATE_KEY_BASE64;
+  const inlinePrivateKey = process.env.GITHUB_PRIVATE_KEY?.replace(/\\n/g, "\n");
+  const privateKey = encodedPrivateKey
+    ? Buffer.from(encodedPrivateKey, "base64").toString("utf8")
+    : inlinePrivateKey;
+  if (!process.env.GITHUB_APP_ID || (!privateKey && !process.env.GITHUB_PRIVATE_KEY_PATH)) {
     throw new Error("GitHub App credentials are not configured");
   }
   if (!appAuth) {
-    const keyPath = path.resolve(process.cwd(), process.env.GITHUB_PRIVATE_KEY_PATH);
-    appAuth = createAppAuth({ appId: process.env.GITHUB_APP_ID, privateKey: fs.readFileSync(keyPath, "utf8") });
+    const loadedPrivateKey = privateKey || fs.readFileSync(path.resolve(process.cwd(), process.env.GITHUB_PRIVATE_KEY_PATH), "utf8");
+    appAuth = createAppAuth({ appId: process.env.GITHUB_APP_ID, privateKey: loadedPrivateKey });
   }
   return appAuth;
 };

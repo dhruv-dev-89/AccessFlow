@@ -31,6 +31,8 @@ app.use(express.json({ verify: (req, res, buffer) => {
     if (req.originalUrl === "/api/integrations/github/webhook") req.rawBody = Buffer.from(buffer);
 } }));
 
+app.get("/api/health", (_req, res) => res.status(200).json({ status: "ok" }));
+
 
 app.use("/api", authRoutes);
 

@@ -1,0 +1,30 @@
+services:
+  - type: web
+    name: accessflow-api
+    runtime: node
+    plan: 0.5c-512mb
+    region: singapore
+    branch: main
+    rootDir: backend
+    buildCommand: npm ci && npx prisma generate
+    preDeployCommand: npx prisma migrate deploy
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "24.22.1"
+      - key: NODE_ENV
+        value: production
+      - key: JWT_SECRET
+        generateValue: true
+      - key: DATABASE_URL
+        fromDatabase:
+          name: accessflow-db
+          property: connectionString
+
+databases:
+  - name: accessflow-db
+    databaseName: accessflow
+    user: accessflow
+    plan: 0.1c-256mb
+    region: singapore
