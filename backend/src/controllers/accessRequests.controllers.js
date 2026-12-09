@@ -41,6 +41,10 @@ const accessRequest = async (req, res) => {
             });
         }
 
+        if (resource.provider === "GITHUB" && !req.user.githubLogin?.trim()) {
+            return res.status(409).json({ message: "Save your GitHub username before requesting access to a repository" });
+        }
+
         if (resource.provider === "GITHUB" && (resource.integration?.status !== "ACTIVE" || resource.metadata?.removed || resource.metadata?.disconnected)) {
             return res.status(409).json({ message: "This GitHub repository is currently unavailable for new access requests" });
         }

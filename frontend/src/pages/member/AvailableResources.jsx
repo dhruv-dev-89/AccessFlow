@@ -50,6 +50,8 @@ export default function AvailableResources() {
   const [submittedRequests, setSubmittedRequests] = useState([]);
   const [showSuccess, setShowSuccess] = useState(false);
   const [requestError, setRequestError] = useState("");
+  const [githubLogin, setGithubLogin] = useState(null);
+  const [editGithubLogin, setEditGithubLogin] = useState(false);
 
   useEffect(() => {
     apiRequest("/available-resources").then(({ resources: items }) => {
@@ -81,8 +83,20 @@ export default function AvailableResources() {
     });
   }, [search, category, resources]);
 
+  const openRequest = (resource) => {
+    setSelectedResource(resource);
+    setAccessLevel("");
+    setReason("");
+    setRequestError("");
+    setEditGithubLogin(false);
+  };
+
   const handleRequest = async () => {
     if ((selectedResource.provider !== "GITHUB" && !accessLevel) || !reason.trim()) return;
+    if (selectedResource.provider === "GITHUB" && !githubLogin?.trim()) {
+      setRequestError("Save your GitHub username before submitting this repository request.");
+      return;
+    }
 
     setRequestError("");
     try {
@@ -118,8 +132,6 @@ export default function AvailableResources() {
   return (
     <div className="min-h-screen bg-[#f8fafc] p-4 sm:p-6 lg:p-8">
       <div className="mx-auto max-w-[1500px] space-y-6">
-        <GitHubIdentityForm />
-
         {/* Header */}
         <div>
           <p className="mb-2 text-sm text-slate-500">
@@ -302,7 +314,7 @@ export default function AvailableResources() {
 
                     <div className="flex gap-2">
                       <button
-                        onClick={() => setSelectedResource(resource)}
+                        onClick={() => openRequest(resource)}
                         className="flex flex-1 items-center justify-center gap-2 rounded-xl border border-slate-200 py-2.5 text-sm font-semibold text-slate-600 transition hover:border-blue-200 hover:bg-blue-50 hover:text-blue-600"
                       >
                         <Eye size={16} />
@@ -310,7 +322,7 @@ export default function AvailableResources() {
                       </button>
 
                       <button
-                        onClick={() => setSelectedResource(resource)}
+                        onClick={() => openRequest(resource)}
                         className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-blue-600 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700"
                       >
                         <Plus size={16} />
@@ -419,6 +431,14 @@ export default function AvailableResources() {
                 </select>
               </div>}
 
+              {selectedResource.provider === "GITHUB" && (githubLogin && !editGithubLogin ? <div className="flex items-center justify-between gap-3 rounded-xl border border-emerald-100 bg-emerald-50 px-4 py-3">
+                <p className="text-sm text-emerald-800">Request will use GitHub account <strong>@{githubLogin}</strong>.</p>
+                <button type="button" onClick={() => setEditGithubLogin(true)} className="shrink-0 text-sm font-semibold text-emerald-800 underline">Change</button>
+              </div> : <div>
+                <p className="mb-2 text-sm font-medium text-slate-700">A GitHub username is required to grant repository access.</p>
+                <GitHubIdentityForm onLoad={setGithubLogin} onSaved={(login) => { setGithubLogin(login); setEditGithubLogin(false); }} />
+              </div>)}
+
               {/* Duration */}
               {selectedResource.provider !== "GITHUB" && <div>
                 <label className="mb-2 block text-sm font-semibold text-slate-700">
@@ -477,7 +497,7 @@ export default function AvailableResources() {
               </button>
 
               <button
-                disabled={(selectedResource.provider !== "GITHUB" && !accessLevel) || !reason.trim()}
+                disabled={(selectedResource.provider !== "GITHUB" && !accessLevel) || (selectedResource.provider === "GITHUB" && !githubLogin?.trim()) || !reason.trim()}
                 onClick={handleRequest}
                 className="inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
               >
