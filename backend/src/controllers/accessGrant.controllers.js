@@ -20,6 +20,12 @@ const accessGrant=async (req,res)=>{
                 message: "Expiry date and time must be in future"
             });
         }
+        const durationMs = expiryDate.getTime() - Date.now();
+        if (durationMs < 2 * 60 * 60 * 1000 || durationMs > 30 * 24 * 60 * 60 * 1000) {
+            return res.status(400).json({
+                message: "Access duration must be between 2 hours and 30 days"
+            });
+        }
 
         const request = await prisma.accessRequest.findFirst({
             where: {

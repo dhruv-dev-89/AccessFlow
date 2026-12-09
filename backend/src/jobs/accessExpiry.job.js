@@ -4,7 +4,11 @@ import { createLogs } from "../controllers/auditlogs.controllers.js";
 import { removeRepositoryCollaborator } from "../services/github.service.js";
 
 
+let expirationInProgress = false;
+
 const expireGrants=async ()=>{
+    if (expirationInProgress) return;
+    expirationInProgress = true;
     try {
         const currentTime = new Date();
         const expiredGrants=await prisma.accessGrant.findMany({
@@ -51,7 +55,10 @@ const expireGrants=async ()=>{
     }
     catch (error){
         console.error("Failed to expire access grants:", error);
+    } finally {
+        expirationInProgress = false;
     }
 };
 
+expireGrants();
 cron.schedule("* * * * *", expireGrants);

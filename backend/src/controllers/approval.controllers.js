@@ -2,7 +2,8 @@ import prisma from "../lib/prisma.js";
 import { createLogs } from "./auditlogs.controllers.js";
 import { addRepositoryCollaborator, removeRepositoryCollaborator } from "../services/github.service.js";
 
-const DEFAULT_GRANT_DAYS = 30;
+const MIN_GRANT_MINUTES = 2 * 60;
+const MAX_GRANT_MINUTES = 30 * 24 * 60;
 
 const approveRequest = async (req, res) => {
     let request;
@@ -13,9 +14,13 @@ const approveRequest = async (req, res) => {
         const approverId = req.user.id;
         const accessRequestId = Number(req.params.id);
         const comment = req.body.comment;
+        const durationMinutes = Number(req.body.durationMinutes);
 
         if (!Number.isSafeInteger(accessRequestId) || accessRequestId <= 0) {
             return res.status(400).json({ message: "Invalid access request ID" });
+        }
+        if (!Number.isSafeInteger(durationMinutes) || durationMinutes < MIN_GRANT_MINUTES || durationMinutes > MAX_GRANT_MINUTES) {
+            return res.status(400).json({ message: "Access duration must be between 2 hours and 30 days" });
         }
 
         request = await prisma.accessRequest.findFirst({
@@ -90,7 +95,7 @@ const approveRequest = async (req, res) => {
             }
         }
 
-        const expiresAt = new Date(Date.now() + DEFAULT_GRANT_DAYS * 24 * 60 * 60 * 1000);
+        const expiresAt = new Date(Date.now() + durationMinutes * 60 * 1000);
         let approvalAndGrant;
         try {
             approvalAndGrant = await prisma.$transaction(async (tx) => {

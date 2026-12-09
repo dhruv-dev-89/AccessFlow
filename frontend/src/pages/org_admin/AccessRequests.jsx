@@ -56,6 +56,9 @@ export default function AccessRequests() {
   const [actionRequest, setActionRequest] = useState(null);
   const [actionType, setActionType] = useState("");
   const [actionBusy, setActionBusy] = useState(false);
+  const [grantDuration, setGrantDuration] = useState("30d");
+  const [customDurationValue, setCustomDurationValue] = useState("2");
+  const [customDurationUnit, setCustomDurationUnit] = useState("hours");
 
   // Statistics
   const totalRequests = requests.length;
@@ -103,7 +106,20 @@ export default function AccessRequests() {
   const openActionModal = (request, action) => {
     setActionRequest(request);
     setActionType(action);
+    if (action === "Approved") {
+      setGrantDuration("30d");
+      setCustomDurationValue("2");
+      setCustomDurationUnit("hours");
+    }
   };
+
+  const selectedDurationMinutes = grantDuration === "custom"
+    ? Number(customDurationValue) * (customDurationUnit === "days" ? 24 * 60 : 60)
+    : ({ "2h": 120, "12h": 12 * 60, "1d": 24 * 60, "7d": 7 * 24 * 60, "15d": 15 * 24 * 60, "30d": 30 * 24 * 60 }[grantDuration] || 0);
+  const validDuration = Number.isSafeInteger(selectedDurationMinutes) && selectedDurationMinutes >= 120 && selectedDurationMinutes <= 30 * 24 * 60;
+  const durationLabel = grantDuration === "custom"
+    ? `${customDurationValue} ${customDurationUnit}`
+    : ({ "2h": "2 hours", "12h": "12 hours", "1d": "1 day", "7d": "7 days", "15d": "15 days", "30d": "30 days" }[grantDuration] || "30 days");
 
   // Approve / Reject
   const handleAction = async () => {
@@ -112,7 +128,8 @@ export default function AccessRequests() {
     if (actionRequest.apiRequestId) {
       setActionBusy(true);
       try {
-        await apiRequest(`/${actionType === "Approved" ? "approval" : "rejected"}/${actionRequest.apiRequestId}`, { method: "POST", body: JSON.stringify({}) });
+        const body = actionType === "Approved" ? { durationMinutes: selectedDurationMinutes } : {};
+        await apiRequest(`/${actionType === "Approved" ? "approval" : "rejected"}/${actionRequest.apiRequestId}`, { method: "POST", body: JSON.stringify(body) });
         await loadRequests();
       } catch (error) { setApiError(error.message); setActionBusy(false); return; }
     }
@@ -687,9 +704,30 @@ export default function AccessRequests() {
 
             {actionType === "Approved" && <p className={`mt-3 rounded-xl border px-3 py-2.5 text-xs leading-5 ${actionRequest.provider === "GITHUB" && actionRequest.githubPermission === "write" ? "border-amber-200 bg-amber-50 text-amber-900" : "border-emerald-100 bg-emerald-50 text-emerald-800"}`}>
               {actionRequest.provider === "GITHUB"
-                ? <>This will automatically create a 30-day AccessFlow grant and invite @{actionRequest.githubLogin || "the member's GitHub account"} with <strong>{actionRequest.githubPermission} access</strong>. GitHub personal-account repositories only support write collaborator access; organization repositories can use read access. GitHub may require the member to accept its invitation before repository access becomes active.</>
-                : "This will automatically create a 30-day AccessFlow grant for the member."}
+                ? <>This will automatically create a <strong>{durationLabel}</strong> AccessFlow grant and invite @{actionRequest.githubLogin || "the member's GitHub account"} with <strong>{actionRequest.githubPermission} access</strong>. GitHub personal-account repositories only support write collaborator access; organization repositories can use read access. GitHub may require the member to accept its invitation before repository access becomes active.</>
+                : <>This will automatically create a <strong>{durationLabel}</strong> AccessFlow grant for the member.</>}
             </p>}
+
+            {actionType === "Approved" && <div className="mt-4">
+              <label htmlFor="grant-duration" className="mb-1.5 block text-sm font-semibold text-slate-800">Access duration</label>
+              <select id="grant-duration" value={grantDuration} onChange={(event) => setGrantDuration(event.target.value)} disabled={actionBusy} className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-700 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100">
+                <option value="2h">2 hours</option>
+                <option value="12h">12 hours</option>
+                <option value="1d">1 day</option>
+                <option value="7d">7 days</option>
+                <option value="15d">15 days</option>
+                <option value="30d">30 days</option>
+                <option value="custom">Custom time</option>
+              </select>
+              {grantDuration === "custom" && <div className="mt-2 flex gap-2">
+                <input aria-label="Custom access duration" type="number" min={customDurationUnit === "hours" ? 2 : 1} max={customDurationUnit === "hours" ? 720 : 30} step="1" value={customDurationValue} onChange={(event) => setCustomDurationValue(event.target.value)} disabled={actionBusy} className="min-w-0 flex-1 rounded-xl border border-slate-200 px-3 py-2.5 text-sm outline-none focus:border-blue-500" />
+                <select aria-label="Custom duration unit" value={customDurationUnit} onChange={(event) => { setCustomDurationUnit(event.target.value); setCustomDurationValue(event.target.value === "days" ? "1" : "2"); }} disabled={actionBusy} className="rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm outline-none focus:border-blue-500">
+                  <option value="hours">Hours</option>
+                  <option value="days">Days</option>
+                </select>
+              </div>}
+              <p className={`mt-1.5 text-xs ${validDuration ? "text-slate-500" : "text-red-600"}`}>{validDuration ? "Minimum 2 hours · Maximum 30 days · access expires automatically" : "Choose a whole number between 2 hours and 30 days."}</p>
+            </div>}
 
             <div className="mt-6 flex gap-3">
               <button
@@ -705,7 +743,7 @@ export default function AccessRequests() {
 
               <button
                 onClick={handleAction}
-                disabled={actionBusy}
+                disabled={actionBusy || (actionType === "Approved" && !validDuration)}
                 className={`flex-1 rounded-xl py-3 text-sm font-semibold text-white ${
                   actionType === "Approved"
                     ? "bg-emerald-600 hover:bg-emerald-700"
