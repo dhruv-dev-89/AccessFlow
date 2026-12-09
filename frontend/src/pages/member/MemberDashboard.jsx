@@ -1,12 +1,11 @@
 import { useEffect, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { apiRequest } from "@/lib/api";
 import { useAuth } from "@/lib/AuthContext";
 import { ShieldCheck, Clock, CheckCircle2, XCircle, Building2, Users, RefreshCw } from "lucide-react";
 
 export default function MemberDashboard() {
   const { user, refreshUser } = useAuth();
-  const navigate = useNavigate();
   const [data, setData] = useState({ requests: [], grants: [], organizations: [], joinRequests: [] });
   const [error, setError] = useState("");
   const [busyOrganization, setBusyOrganization] = useState(null);

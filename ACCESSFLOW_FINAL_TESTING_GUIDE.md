@@ -85,16 +85,16 @@ cd C:\Users\DHRUV\Desktop\CODING\Projects\Access-Flow\frontend
 npm run dev
 ```
 
-Open `http://localhost:5173`. Sign in with one of the accounts you configured in the previous step.
+Open `http://localhost:5173`. To verify the new member-first path, register a fresh account (registration no longer asks for an organization) and confirm it lands on the member dashboard. The seeded member account belongs to the test organization already; use a newly registered account to verify organization creation or joining.
 
 ## 5. Role and access workflow
 
 - **SUPER_ADMIN:** inspect organizations and users, assign system roles, activate/deactivate accounts, and review system-wide audit logs.
 - **ADMIN:** manage organization members and approvers, create resources, review organization requests, create grants after approval, revoke grants, and configure GitHub.
 - **APPROVER:** review only requests assigned to that approver, then approve/reject and view their decision history.
-- **MEMBER:** browse organization resources, add a GitHub username, request access, review request state, and see active/expired/revoked grants.
+- **MEMBER:** starts without an organization, can create one (which promotes that account to ADMIN) or request to join an existing organization. An organization admin approves or rejects the join request. Once joined, the member can browse resources, add a GitHub username, request access, and review request/grant state.
 
-With the local accounts, submit a request as the member, approve or reject it as the approver, then sign back in as the admin. Approved requests appear in the grants screen; set an expiry in the future to grant access. Revoke a grant from the grants screen and verify the member sees its updated state.
+Register a fresh member, then either create an organization or request to join the seeded test organization. For a join request, sign in as the organization admin and open Join Requests to approve it; then refresh membership from the member dashboard. With a member in the organization, submit a resource request, approve or reject it as the approver, then sign back in as the admin. Approved requests appear in the grants screen; set an expiry in the future to grant access. Revoke a grant from the grants screen and verify the member sees its updated state.
 
 ## 6. GitHub App setup (optional)
 

@@ -190,6 +190,7 @@ const navByRole = {
 export function AppSidebar({ ...props }) {
     const { user } = useAuth()
     const role = ({ SUPER_ADMIN: "super_admin", ADMIN: "org_admin", APPROVER: "approver", MEMBER: "member" })[user?.role]
+    const visibleGroups = (navByRole[role] || []).filter((group) => user?.role !== "MEMBER" || user.organizationId || group.title === "Overview")
     return (
         <Sidebar collapsible="icon" {...props}>
             <SidebarHeader>
@@ -208,7 +209,7 @@ export function AppSidebar({ ...props }) {
                 </h2>            
             </SidebarHeader>
             <SidebarContent>
-                {(navByRole[role] || []).map((group) => (
+                {visibleGroups.map((group) => (
                     <NavManage
                         key={group.title}
                         title={group.title}

@@ -11,10 +11,12 @@ const joinOrganization=async (req,res)=>{
                 message: "User already belongs to an organization"
             });
         }
+        const parsedOrganizationId = Number(organizationId);
+        if (!Number.isInteger(parsedOrganizationId) || parsedOrganizationId < 1) return res.status(400).json({ message: "Invalid organization ID" });
         
         const organizationCheck=await prisma.organization.findUnique({
             where:{
-                id:Number(organizationId)
+                id:parsedOrganizationId
             }
         });
 
@@ -24,13 +26,13 @@ const joinOrganization=async (req,res)=>{
             })
         }
 
-        const existing = await prisma.joinRequest.findFirst({ where: { userId, organizationId: Number(organizationId), status: "PENDING" } });
+        const existing = await prisma.joinRequest.findFirst({ where: { userId, organizationId: parsedOrganizationId, status: "PENDING" } });
         if (existing) return res.status(409).json({ message: "You already have a pending request for this organization" });
 
         const joinRequest=await prisma.joinRequest.create({
             data:{
                 userId:userId,
-                organizationId:Number(organizationId),
+                organizationId:parsedOrganizationId,
             }
         })
 
@@ -131,6 +133,11 @@ const approveRequest=async (req,res)=>{
                     status:"APPROVED"
                 }
             })
+
+            await tx.joinRequest.updateMany({
+                where: { userId: joinRequest.userId, status: "PENDING", id: { not: joinRequestId } },
+                data: { status: "REJECTED" },
+            });
 
             const user=await tx.user.findUnique({ where: { id: joinRequest.userId }, omit: { password: true } });
 
