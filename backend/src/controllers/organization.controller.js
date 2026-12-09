@@ -33,18 +33,17 @@ const createOrganization= async (req,res)=>{
                 }
             })
 
-            const user=await tx.user.update({
-                where:{
-                    id:userId
-                },
-                data:{
-                    organizationId:organization.id,
-                    role:"ADMIN"
-                },
-                omit:{
-                    password:true
-                }
-            })
+            await tx.joinRequest.updateMany({
+                where: { userId, status: "PENDING" },
+                data: { status: "REJECTED" },
+            });
+
+            const assigned = await tx.user.updateMany({
+                where: { id: userId, organizationId: null, role: "MEMBER" },
+                data: { organizationId: organization.id, role: "ADMIN" },
+            });
+            if (!assigned.count) throw Object.assign(new Error("Your account has already joined an organization or changed roles"), { statusCode: 409 });
+            const user = await tx.user.findUnique({ where: { id: userId }, omit: { password: true } });
             return {
                 organization,
                 user
@@ -53,6 +52,7 @@ const createOrganization= async (req,res)=>{
 
         res.status(200).json({result});
     } catch (error) {
+        if (error.statusCode) return res.status(error.statusCode).json({ message: error.message });
         res.status(500).json({
             message:"failed to create organization",
             error:error.message

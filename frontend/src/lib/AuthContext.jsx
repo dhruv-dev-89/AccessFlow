@@ -43,7 +43,7 @@ export function RequireAuth({ children, roles }) {
   const location = useLocation();
   if (loading) return <div className="flex min-h-screen items-center justify-center text-sm text-slate-500">Loading your workspace…</div>;
   if (!user) return <Navigate to="/login" replace state={{ from: location.pathname }} />;
-  if (user.role !== "SUPER_ADMIN" && !user.organizationId && location.pathname !== "/onboarding") return <Navigate to="/onboarding" replace />;
+  if (user.role === "ADMIN" && !user.organizationId && location.pathname !== "/onboarding") return <Navigate to="/onboarding" replace />;
   if (roles && !roles.includes(user.role)) return <Navigate to={ROLE_HOME[user.role] || "/login"} replace />;
   return children;
 }

@@ -1,9 +1,11 @@
 import express from "express";
-import { approveRequest, getJoinRequests, joinOrganization, rejectRequest } from "../controllers/joinRequest.controllers.js";
+import { approveRequest, getAvailableOrganizations, getJoinRequests, getMyJoinRequests, joinOrganization, rejectRequest } from "../controllers/joinRequest.controllers.js";
 import { authMiddleware, authorize } from "../middlewares/authMiddleware.js";
 
 const router=express.Router();
 
+router.get("/organizations/available",authMiddleware,getAvailableOrganizations);
+router.get("/my/join-requests",authMiddleware,getMyJoinRequests);
 router.post("/join-requests/:organizationId",authMiddleware,joinOrganization);
 
 router.get("/join-requests",authMiddleware,authorize("ADMIN"),getJoinRequests);

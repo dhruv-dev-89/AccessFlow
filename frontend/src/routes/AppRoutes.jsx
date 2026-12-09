@@ -12,6 +12,7 @@ import MemberDashboard from "@/pages/member/MemberDashboard";
 import MyGrants from "@/pages/member/MyGrants";
 import MyRequests from "@/pages/member/MyRequests";
 import AccessGrants from "@/pages/org_admin/AccessGrants";
+import JoinRequests from "@/pages/org_admin/JoinRequests";
 import AccessRequests from "@/pages/org_admin/AccessRequests";
 import Approvers from "@/pages/org_admin/Approvers";
 import Members from "@/pages/org_admin/Members";
@@ -35,7 +36,6 @@ function HomeRedirect() {
   const { user, loading } = useAuth();
   if (loading) return null;
   if (!user) return <Navigate to="/login" replace />;
-  if (user.role !== "SUPER_ADMIN" && !user.organizationId) return <Navigate to="/onboarding" replace />;
   return <Navigate to={ROLE_HOME[user.role] || "/login"} replace />;
 }
 
@@ -49,7 +49,7 @@ export default function AppRoutes() {
     <Route path="/" element={<LandingPage />} />
     <Route path="/register" element={<Register />} />
     <Route path="/login" element={<Login />} />
-    <Route path="/onboarding" element={<RequireAuth><OrganizationOnboarding /></RequireAuth>} />
+    <Route path="/onboarding" element={<RequireAuth roles={member}><OrganizationOnboarding /></RequireAuth>} />
     <Route element={<RequireAuth><DashboardLayout /></RequireAuth>}>
       <Route path="/profile" element={<ProfilePage />} />
       <Route path="/dashboard" element={<RolePage roles={superAdmin}><DashBoard /></RolePage>} />
@@ -63,6 +63,7 @@ export default function AppRoutes() {
       <Route path="/org/members" element={<RolePage roles={admin}><Members /></RolePage>} />
       <Route path="/org/resources" element={<RolePage roles={admin}><Resources /></RolePage>} />
       <Route path="/org/approvers" element={<RolePage roles={admin}><Approvers /></RolePage>} />
+      <Route path="/org/join-requests" element={<RolePage roles={admin}><JoinRequests /></RolePage>} />
       <Route path="/access-requests" element={<RolePage roles={admin}><AccessRequests /></RolePage>} />
       <Route path="/access-grants" element={<RolePage roles={admin}><AccessGrants /></RolePage>} />
       <Route path="/org/audit-logs" element={<RolePage roles={admin}><AuditLogs /></RolePage>} />

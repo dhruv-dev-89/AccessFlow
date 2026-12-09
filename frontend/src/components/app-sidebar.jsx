@@ -134,6 +134,7 @@ const navByRole = {
                 { name: "Members", url: "/org/members", icon: <UsersIcon /> },
                 { name: "Resources", url: "/org/resources", icon: <Building2Icon /> },
                 { name: "Approvers", url: "/org/approvers", icon: <UsersIcon /> },
+                { name: "Join Requests", url: "/org/join-requests", icon: <UserIcon /> },
             ],
         },
         {

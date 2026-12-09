@@ -21,7 +21,6 @@ export default function Register() {
 
   const [form, setForm] = useState({
     name: "",
-    organizationName: "",
     email: "",
     password: "",
     confirmPassword: "",
@@ -47,11 +46,6 @@ export default function Register() {
       return;
     }
 
-    if (form.organizationName.trim().length < 2) {
-      setError("Please enter your organization name.");
-      return;
-    }
-
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) {
       setError("Please enter a valid email address.");
       return;
@@ -72,9 +66,8 @@ export default function Register() {
       await apiRequest("/createuser", { method: "POST", body: JSON.stringify({ name: form.name.trim(), email: form.email.trim(), password: form.password }) });
       const { token } = await apiRequest("/login", { method: "POST", body: JSON.stringify({ email: form.email.trim(), password: form.password }) });
       localStorage.setItem("accessflowToken", token);
-      await apiRequest("/create-organization", { method: "POST", body: JSON.stringify({ name: form.organizationName.trim() }) });
-      const user = await refreshUser();
-      navigate(user?.role === "ADMIN" ? "/org-admin/dashboard" : "/login", { replace: true });
+      await refreshUser();
+      navigate("/member/dashboard", { replace: true });
     } catch (requestError) {
       setError(requestError.message || "Unable to create your account");
     } finally { setSubmitting(false); }
@@ -285,8 +278,6 @@ export default function Register() {
               </div>
 
               <div>
-                <label htmlFor="register-organization" className="mb-1.5 block text-xs font-medium text-[#383956]">Organization name</label>
-                <input id="register-organization" name="organizationName" value={form.organizationName} onChange={updateField} required minLength={2} placeholder="Your organization" className="h-10 w-full rounded-xl border border-white bg-white/75 px-3 text-xs text-[#242647] shadow-sm outline-none transition focus:border-[#7770C8] focus:ring-4 focus:ring-indigo-100/70 sm:text-sm" />
               </div>
 
               {/* Password */}
