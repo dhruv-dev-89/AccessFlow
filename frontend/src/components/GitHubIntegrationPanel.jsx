@@ -8,6 +8,7 @@ export default function GitHubIntegrationPanel({ onSynced }) {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
+  const [availableInstallations, setAvailableInstallations] = useState([]);
   const refresh = useCallback(async () => {
     setLoading(true);
     try { setIntegration((await apiRequest("/integrations/github")).integration); }
@@ -29,8 +30,24 @@ export default function GitHubIntegrationPanel({ onSynced }) {
     finally { setBusy(false); }
   };
   const connect = () => run(async () => {
-    const { installationUrl } = await apiRequest("/integrations/github/install");
-    window.location.assign(installationUrl);
+    const result = await apiRequest("/integrations/github/install");
+    if (result.installationUrl) {
+      window.location.assign(result.installationUrl);
+      return;
+    }
+    if (result.connected) {
+      setAvailableInstallations([]);
+      setMessage(`Connected ${result.accountLogin}; synchronized ${result.synchronized} repositories.`);
+      await onSynced?.();
+      return;
+    }
+    setAvailableInstallations(result.installations || []);
+  });
+  const linkInstallation = (installationId) => run(async () => {
+    const result = await apiRequest(`/integrations/github/installations/${installationId}`, { method: "POST" });
+    setAvailableInstallations([]);
+    setMessage(`Connected ${result.accountLogin}; synchronized ${result.synchronized} repositories.`);
+    await onSynced?.();
   });
   const sync = () => run(async () => {
     const result = await apiRequest("/integrations/github/sync", { method: "POST" });
@@ -60,6 +77,10 @@ export default function GitHubIntegrationPanel({ onSynced }) {
     </div>
     {message && <p role="status" className="mt-4 flex items-center gap-2 text-sm text-emerald-700"><CheckCircle2 size={16}/>{message}</p>}
     {error && <p role="alert" className="mt-4 text-sm text-red-600">{error}</p>}
+    {availableInstallations.length > 0 && <div className="mt-5 rounded-xl border border-slate-200 p-4">
+      <p className="mb-3 text-sm font-medium text-slate-700">Choose the installed GitHub account to link to this organization:</p>
+      <div className="flex flex-wrap gap-2">{availableInstallations.map(item => <button key={item.id} disabled={busy} onClick={() => linkInstallation(item.id)} className="rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50">{item.accountLogin} ({item.accountType})</button>)}</div>
+    </div>}
     {integration?.repositories?.length > 0 && <div className="mt-5 divide-y divide-slate-100 rounded-xl border border-slate-100">
       {integration.repositories.map(repo => <div key={repo.id} className="flex flex-col gap-1 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
         <div><a href={repo.externalUrl} target="_blank" rel="noreferrer" className="font-medium text-blue-700 hover:underline">{repo.metadata?.fullName || repo.name}</a><p className="text-sm text-slate-500">{repo.description || "No description"}</p></div>

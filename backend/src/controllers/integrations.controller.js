@@ -1,7 +1,7 @@
 import crypto from "node:crypto";
 import jwt from "jsonwebtoken";
 import prisma from "../lib/prisma.js";
-import { getGitHubInstallationUrl, getInstallation, syncInstallationRepositories } from "../services/github.service.js";
+import { getAppInstallations, getGitHubInstallationUrl, getInstallation, syncInstallationRepositories } from "../services/github.service.js";
 
 const safeError = (error) => {
   const status = error.status;
@@ -14,12 +14,71 @@ export const startGithubInstallation = async (req, res) => {
   try {
     if (!req.user.organizationId) return res.status(400).json({ message: "You must belong to an organization first" });
     if (!process.env.GITHUB_INSTALL_STATE_SECRET) return res.status(503).json({ message: "GitHub installation is not configured" });
+
+    const installations = (await getAppInstallations()).filter((item) => !item.suspended_at);
+
+    if (installations) {
+      const available = [];
+      for (const item of installations) {
+        const linked = await prisma.integration.findUnique({ where: { installationId: String(item.id) }, select: { organizationId: true } });
+        if (!linked || linked.organizationId === req.user.organizationId) available.push(item);
+      }
+
+      if (available.length === 1) {
+        const result = await linkInstallationToOrganization(req.user.organizationId, available[0].id);
+        return res.json({ connected: true, ...result });
+      }
+
+      if (available.length > 1) {
+        return res.json({ installations: available.map(({ id, account }) => ({ id, accountLogin: account.login, accountType: account.type?.toLowerCase() })) });
+      }
+
+      if (installations.length > 0) {
+        return res.status(409).json({ message: "Every existing GitHub installation is already linked to another AccessFlow organization" });
+      }
+    }
+
     const state = jwt.sign({ userId: req.user.id, organizationId: req.user.organizationId, purpose: "github_installation", nonce: crypto.randomUUID() }, process.env.GITHUB_INSTALL_STATE_SECRET, { expiresIn: "10m", issuer: "accessflow" });
     return res.json({ installationUrl: getGitHubInstallationUrl(state) });
   } catch (error) {
     console.error("GitHub installation setup failed:", error.message);
+    if (error.status === 409) return res.status(409).json({ message: error.message });
+    if (error.status) return res.status(error.status === 403 ? 403 : 502).json({ message: safeError(error) });
+    if (error.name !== "TokenExpiredError" && error.name !== "JsonWebTokenError") return res.status(502).json({ message: safeError(error) });
     return res.status(503).json({ message: "GitHub installation is not configured" });
   }
+};
+
+export const linkExistingGithubInstallation = async (req, res) => {
+  const installationId = String(req.params.installationId || "");
+  if (!/^\d+$/.test(installationId)) return res.status(400).json({ message: "Invalid GitHub installation ID" });
+  if (!req.user.organizationId) return res.status(400).json({ message: "You must belong to an organization first" });
+  try {
+    const result = await linkInstallationToOrganization(req.user.organizationId, installationId);
+    return res.json({ connected: true, ...result });
+  } catch (error) {
+    if (error.status === 409) return res.status(409).json({ message: error.message });
+    console.error("GitHub installation linking failed:", error.message);
+    return res.status(error.status === 403 ? 403 : 502).json({ message: safeError(error) });
+  }
+};
+
+const linkInstallationToOrganization = async (organizationId, installationId) => {
+  const installation = await getInstallation(installationId);
+  if (installation.suspended_at) throw Object.assign(new Error("GitHub installation is suspended"), { status: 403 });
+
+  const installationOrg = await prisma.integration.findUnique({ where: { installationId: String(installation.id) } });
+  if (installationOrg && installationOrg.organizationId !== organizationId) {
+    throw Object.assign(new Error("This GitHub installation is already linked to another AccessFlow organization"), { status: 409 });
+  }
+
+  const externalAccountId = String(installation.account.id);
+  const prior = await prisma.integration.findFirst({ where: { organizationId, provider: "GITHUB", externalAccountId } });
+  const integration = prior
+    ? await prisma.integration.update({ where: { id: prior.id }, data: { installationId: String(installation.id), accountLogin: installation.account.login, accountType: installation.account.type?.toLowerCase(), status: "ACTIVE" } })
+    : await prisma.integration.create({ data: { provider: "GITHUB", externalAccountId, accountLogin: installation.account.login, accountType: installation.account.type?.toLowerCase(), installationId: String(installation.id), organizationId } });
+  const sync = await syncInstallationRepositories(integration);
+  return { accountLogin: integration.accountLogin, accountType: integration.accountType, ...sync };
 };
 
 export const finishGithubInstallation = async (req, res) => {
@@ -33,15 +92,7 @@ export const finishGithubInstallation = async (req, res) => {
     const user = await prisma.user.findUnique({ where: { id: claims.userId }, select: { id: true, organizationId: true, role: true, isActive: true } });
     if (!user || !user.isActive || user.role !== "ADMIN" || user.organizationId !== claims.organizationId) return res.status(403).send("The initiating administrator is no longer authorized");
 
-    const installation = await getInstallation(installationId);
-    const installationOrg = await prisma.integration.findUnique({ where: { installationId: String(installation.id) } });
-    if (installationOrg && installationOrg.organizationId !== claims.organizationId) return res.status(409).send("This GitHub installation is already linked to another AccessFlow organization");
-    const externalAccountId = String(installation.account.id);
-    const prior = await prisma.integration.findFirst({ where: { organizationId: claims.organizationId, provider: "GITHUB", externalAccountId } });
-    const integration = prior
-      ? await prisma.integration.update({ where: { id: prior.id }, data: { installationId: String(installation.id), accountLogin: installation.account.login, accountType: installation.account.type?.toLowerCase(), status: "ACTIVE" } })
-      : await prisma.integration.create({ data: { provider: "GITHUB", externalAccountId, accountLogin: installation.account.login, accountType: installation.account.type?.toLowerCase(), installationId: String(installation.id), organizationId: claims.organizationId } });
-    await syncInstallationRepositories(integration);
+    await linkInstallationToOrganization(claims.organizationId, installationId);
     return res.redirect(`${frontendUrl}/org/resources?github=connected`);
   } catch (error) {
     console.error("GitHub installation callback failed:", error.message);

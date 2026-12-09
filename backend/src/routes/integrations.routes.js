@@ -1,6 +1,6 @@
 import express from "express";
 
-import { startGithubInstallation, finishGithubInstallation, getGithubIntegration, syncGithub, disconnectGithub, githubWebhook } from "../controllers/integrations.controller.js";
+import { startGithubInstallation, linkExistingGithubInstallation, finishGithubInstallation, getGithubIntegration, syncGithub, disconnectGithub, githubWebhook } from "../controllers/integrations.controller.js";
 
 import {
     authMiddleware,
@@ -17,6 +17,13 @@ router.get(
     authMiddleware,
     authorize("ADMIN"),
     startGithubInstallation
+);
+
+router.post(
+    "/integrations/github/installations/:installationId",
+    authMiddleware,
+    authorize("ADMIN"),
+    linkExistingGithubInstallation
 );
 
 router.get("/integrations/github", authMiddleware, authorize("ADMIN"), getGithubIntegration);

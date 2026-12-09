@@ -26,6 +26,11 @@ export const getAppOctokit = async () => {
   return new Octokit({ auth: auth.token });
 };
 
+export const getAppInstallations = async () => {
+  const octokit = await getAppOctokit();
+  return octokit.paginate(octokit.apps.listInstallations, { per_page: 100 });
+};
+
 export const getInstallationToken = async (installationId) => {
   const id = Number(installationId);
   if (!Number.isSafeInteger(id) || id <= 0) throw new Error("Invalid GitHub installation ID");
