@@ -44,6 +44,10 @@ export default function Members() {
   const [selectedMember, setSelectedMember] = useState(null);
   const [editingMember, setEditingMember] = useState(null);
   const [form, setForm] = useState(emptyForm);
+  const [availableMembers, setAvailableMembers] = useState([]);
+  const [availableMembersLoading, setAvailableMembersLoading] = useState(false);
+  const [busyMemberId, setBusyMemberId] = useState(null);
+  const [availableSearch, setAvailableSearch] = useState("");
 
   const activeCount = members.filter(
     (member) => member.status === "Active"
@@ -76,10 +80,28 @@ export default function Members() {
     });
   }, [members, search, statusFilter, departmentFilter]);
 
-  const openAddModal = () => {
+  const openAddModal = async () => {
     setEditingMember(null);
-    setForm(emptyForm);
+    setApiError("");
+    setAvailableSearch("");
+    setAvailableMembersLoading(true);
     setShowModal(true);
+    try {
+      const { users } = await apiRequest("/organization/available-members");
+      setAvailableMembers(users);
+    } catch (error) { setApiError(error.message); }
+    finally { setAvailableMembersLoading(false); }
+  };
+
+  const addExistingMember = async (user) => {
+    setApiError("");
+    setBusyMemberId(user.id);
+    try {
+      await apiRequest(`/organization/users/${user.id}/assign`, { method: "POST" });
+      setAvailableMembers((current) => current.filter((candidate) => candidate.id !== user.id));
+      await loadMembers();
+    } catch (error) { setApiError(error.message); }
+    finally { setBusyMemberId(null); }
   };
 
   const openEditModal = (member) => {
@@ -97,11 +119,11 @@ export default function Members() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (!editingMember) return;
 
     setApiError("");
     try {
-      if (editingMember) await apiRequest(`/organization/users/${editingMember.apiId}`, { method: "PATCH", body: JSON.stringify({ name: form.name, email: form.email, ...(form.password ? { password: form.password } : {}) }) });
-      else await apiRequest("/organization/users", { method: "POST", body: JSON.stringify({ name: form.name, email: form.email, password: form.password, role: "MEMBER" }) });
+      await apiRequest(`/organization/users/${editingMember.apiId}`, { method: "PATCH", body: JSON.stringify({ name: form.name, email: form.email, ...(form.password ? { password: form.password } : {}) }) });
       await loadMembers();
     } catch (error) { setApiError(error.message); return; }
 
@@ -474,10 +496,10 @@ export default function Members() {
             <div className="flex items-center justify-between border-b border-slate-100 px-6 py-5">
               <div>
                 <h2 className="text-lg font-bold text-slate-900">
-                  {editingMember ? "Edit Member" : "Add New Member"}
+                  {editingMember ? "Edit Member" : "Add Existing Member"}
                 </h2>
                 <p className="mt-1 text-sm text-slate-500">
-                  Enter the member information below.
+                  {editingMember ? "Update this organization member." : "Choose a registered AccessFlow member to add to this organization."}
                 </p>
               </div>
 
@@ -489,7 +511,7 @@ export default function Members() {
               </button>
             </div>
 
-            <form onSubmit={handleSubmit} className="space-y-5 p-6">
+            {editingMember ? <form onSubmit={handleSubmit} className="space-y-5 p-6">
               <div>
                 <label className="mb-2 block text-sm font-medium text-slate-700">
                   Full Name
@@ -560,7 +582,22 @@ export default function Members() {
                   {editingMember ? "Save Changes" : "Add Member"}
                 </button>
               </div>
-            </form>
+            </form> : <div className="space-y-4 p-6">
+              {apiError && <p role="alert" className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">{apiError}</p>}
+              <div className="relative">
+                <Search size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                <input value={availableSearch} onChange={(event) => setAvailableSearch(event.target.value)} placeholder="Search existing users..." className={`${inputClass} pl-10`} />
+              </div>
+              <div className="max-h-80 divide-y divide-slate-100 overflow-y-auto rounded-xl border border-slate-200">
+                {availableMembersLoading ? <p className="p-6 text-center text-sm text-slate-500">Loading existing accounts…</p>
+                  : availableMembers.filter((user) => `${user.name} ${user.email}`.toLowerCase().includes(availableSearch.toLowerCase())).map((user) => <div key={user.id} className="flex items-center justify-between gap-3 p-4">
+                    <div className="min-w-0"><p className="truncate font-semibold text-slate-800">{user.name}</p><p className="truncate text-sm text-slate-500">{user.email}</p></div>
+                    <button type="button" disabled={busyMemberId === user.id} onClick={() => addExistingMember(user)} className="shrink-0 rounded-lg bg-blue-600 px-3 py-2 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-50">{busyMemberId === user.id ? "Adding…" : "Add to organization"}</button>
+                  </div>)}
+                {!availableMembersLoading && availableMembers.filter((user) => `${user.name} ${user.email}`.toLowerCase().includes(availableSearch.toLowerCase())).length === 0 && <p className="p-6 text-center text-sm text-slate-500">{availableMembers.length ? "No accounts match your search." : "No unassigned member accounts are available yet."}</p>}
+              </div>
+              <div className="flex justify-end border-t border-slate-100 pt-4"><button type="button" onClick={() => setShowModal(false)} className="rounded-xl border border-slate-200 px-5 py-2.5 text-sm font-semibold text-slate-600 hover:bg-slate-50">Done</button></div>
+            </div>}
           </div>
         </div>
       )}

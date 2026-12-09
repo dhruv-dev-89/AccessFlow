@@ -82,22 +82,48 @@ const getUsers=async (req,res)=>{
     }
 }
 
-const createOrganizationUser = async (req, res) => {
-    const { name, email, password, role } = req.body;
+const getAvailableOrganizationMembers = async (req, res) => {
     if (!req.user.organizationId) return res.status(400).json({ message: "Administrator must belong to an organization" });
-    if (!name || name.trim().length < 2 || !validator.isEmail(email || "") || !password || password.length < 8 || !["MEMBER", "APPROVER"].includes(role)) {
-        return res.status(400).json({ message: "Provide a valid name, email, password (at least 8 characters), and MEMBER or APPROVER role" });
-    }
     try {
-        const user = await prisma.user.create({
-            data: { name: name.trim(), email: email.trim().toLowerCase(), password: await bcrypt.hash(password, 12), role, organizationId: req.user.organizationId },
-            omit: { password: true },
+        const users = await prisma.user.findMany({
+            where: { organizationId: null, role: "MEMBER", isActive: true },
+            select: { id: true, name: true, email: true, createdAt: true },
+            orderBy: [{ name: "asc" }, { email: "asc" }],
         });
-        return res.status(201).json({ user });
+        return res.json({ users });
     } catch (error) {
-        if (error.code === "P2002") return res.status(409).json({ message: "An account already exists with this email" });
-        console.error("Organization user creation failed:", error.message);
-        return res.status(500).json({ message: "Failed to create organization user" });
+        console.error("Available organization members lookup failed:", error.message);
+        return res.status(500).json({ message: "Failed to fetch existing member accounts" });
+    }
+};
+
+const addExistingOrganizationMember = async (req, res) => {
+    const id = Number(req.params.id);
+    if (!req.user.organizationId) return res.status(400).json({ message: "Administrator must belong to an organization" });
+    if (!Number.isInteger(id) || id < 1) return res.status(400).json({ message: "Invalid user ID" });
+    try {
+        const user = await prisma.$transaction(async (tx) => {
+            const assigned = await tx.user.updateMany({
+                where: { id, organizationId: null, role: "MEMBER", isActive: true },
+                data: { organizationId: req.user.organizationId },
+            });
+            if (!assigned.count) throw Object.assign(new Error("This account is no longer available to add"), { statusCode: 409 });
+
+            await tx.joinRequest.updateMany({
+                where: { userId: id, status: "PENDING", organizationId: req.user.organizationId },
+                data: { status: "APPROVED" },
+            });
+            await tx.joinRequest.updateMany({
+                where: { userId: id, status: "PENDING", organizationId: { not: req.user.organizationId } },
+                data: { status: "REJECTED" },
+            });
+            return tx.user.findUnique({ where: { id }, omit: { password: true } });
+        });
+        return res.status(200).json({ user, message: "Existing member added to the organization" });
+    } catch (error) {
+        if (error.statusCode) return res.status(error.statusCode).json({ message: error.message });
+        console.error("Adding existing organization member failed:", error.message);
+        return res.status(500).json({ message: "Failed to add existing member" });
     }
 };
 
@@ -356,4 +382,4 @@ const deleteUser=async (req,res)=>{
 }
 
 
-export {createUser,createOrganizationUser,updateOrganizationUser,setOrganizationUserStatus,getUsers,getAllSystemUsers,getSystemUserById,updateSystemUserRole,setSystemUserStatus,getMe,getUserById,updateUserDetails,deleteUser};
+export {createUser,getAvailableOrganizationMembers,addExistingOrganizationMember,updateOrganizationUser,setOrganizationUserStatus,getUsers,getAllSystemUsers,getSystemUserById,updateSystemUserRole,setSystemUserStatus,getMe,getUserById,updateUserDetails,deleteUser};
