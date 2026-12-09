@@ -115,7 +115,7 @@ const getAllAccessRequests=async (req,res)=>{
                 },
                 ...(req.user.role === "APPROVER" ? { approverId: req.user.id } : {})
             },
-            include: { requestedBy: { select: { id: true, name: true, email: true } }, approver: { select: { id: true, name: true } }, resource: { select: { id: true, name: true, provider: true, resourceType: true, externalUrl: true, metadata: true } }, approval: true, accessGrant: true }
+            include: { requestedBy: { select: { id: true, name: true, email: true, githubLogin: true } }, approver: { select: { id: true, name: true } }, resource: { select: { id: true, name: true, provider: true, resourceType: true, externalUrl: true, metadata: true } }, approval: true, accessGrant: true }
         });
 
         res.status(200).json({accessRequests});

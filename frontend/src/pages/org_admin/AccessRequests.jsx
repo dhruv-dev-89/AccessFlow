@@ -36,6 +36,7 @@ export default function AccessRequests() {
       const live = accessRequests.map((item) => ({
         id: `API-${item.id}`, apiRequestId: item.id, requester: item.requestedBy.name, email: item.requestedBy.email,
         department: "Organization member", resource: item.resource.name,
+        provider: item.resource.provider, githubLogin: item.requestedBy.githubLogin,
         category: item.resource.provider === "GITHUB" ? "GitHub repository" : "Resource",
         requestedOn: new Date(item.requestedAt).toLocaleDateString(),
         status: item.status.charAt(0) + item.status.slice(1).toLowerCase(), priority: "Medium",
@@ -53,6 +54,7 @@ export default function AccessRequests() {
   const [selectedRequest, setSelectedRequest] = useState(null);
   const [actionRequest, setActionRequest] = useState(null);
   const [actionType, setActionType] = useState("");
+  const [actionBusy, setActionBusy] = useState(false);
 
   // Statistics
   const totalRequests = requests.length;
@@ -104,13 +106,14 @@ export default function AccessRequests() {
 
   // Approve / Reject
   const handleAction = async () => {
-    if (!actionRequest || !actionType) return;
+    if (!actionRequest || !actionType || actionBusy) return;
 
     if (actionRequest.apiRequestId) {
+      setActionBusy(true);
       try {
         await apiRequest(`/${actionType === "Approved" ? "approval" : "rejected"}/${actionRequest.apiRequestId}`, { method: "POST", body: JSON.stringify({}) });
         await loadRequests();
-      } catch (error) { setApiError(error.message); return; }
+      } catch (error) { setApiError(error.message); setActionBusy(false); return; }
     }
 
     setRequests((prev) =>
@@ -127,6 +130,7 @@ export default function AccessRequests() {
     setSelectedRequest(null);
     setActionRequest(null);
     setActionType("");
+    setActionBusy(false);
   };
 
   const statCards = [
@@ -680,26 +684,34 @@ export default function AccessRequests() {
               ?
             </p>
 
+            {actionType === "Approved" && <p className="mt-3 rounded-xl border border-emerald-100 bg-emerald-50 px-3 py-2.5 text-xs leading-5 text-emerald-800">
+              {actionRequest.provider === "GITHUB"
+                ? <>This will automatically create a 30-day AccessFlow grant and send <strong>read access</strong> to @{actionRequest.githubLogin || "the member's GitHub account"}. GitHub may require the member to accept its invitation before repository access becomes active.</>
+                : "This will automatically create a 30-day AccessFlow grant for the member."}
+            </p>}
+
             <div className="mt-6 flex gap-3">
               <button
+                disabled={actionBusy}
                 onClick={() => {
                   setActionRequest(null);
                   setActionType("");
                 }}
-                className="flex-1 rounded-xl border border-slate-200 py-3 text-sm font-semibold text-slate-600 hover:bg-slate-50"
+                className="flex-1 rounded-xl border border-slate-200 py-3 text-sm font-semibold text-slate-600 hover:bg-slate-50 disabled:opacity-50"
               >
                 Cancel
               </button>
 
               <button
                 onClick={handleAction}
+                disabled={actionBusy}
                 className={`flex-1 rounded-xl py-3 text-sm font-semibold text-white ${
                   actionType === "Approved"
                     ? "bg-emerald-600 hover:bg-emerald-700"
                     : "bg-red-600 hover:bg-red-700"
                 }`}
               >
-                Confirm
+                {actionBusy ? "Working..." : actionType === "Approved" ? "Approve & grant access" : "Confirm"}
               </button>
             </div>
           </div>

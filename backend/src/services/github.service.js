@@ -84,7 +84,8 @@ export const addRepositoryCollaborator = async ({ integration, repository, usern
   const octokit = new Octokit({ auth: await getInstallationToken(integration.installationId) });
   const [owner, repo] = String(repository.metadata?.fullName || "").split("/");
   if (!owner || !repo) throw new Error("Repository owner could not be verified");
-  await octokit.repos.addCollaborator({ owner, repo, username, permission: "pull" });
+  const response = await octokit.repos.addCollaborator({ owner, repo, username, permission: "pull" });
+  return { invitationCreated: response.status === 201 };
 };
 
 export const removeRepositoryCollaborator = async ({ integration, repository, username }) => {
