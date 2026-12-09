@@ -1,6 +1,6 @@
 # AccessFlow deployment
 
-This repository is prepared for a Vercel frontend and a Render API/PostgreSQL database.
+This repository is prepared for a Vercel frontend, a Render API, and a Neon PostgreSQL database.
 
 ## Vercel frontend
 
@@ -11,15 +11,14 @@ This repository is prepared for a Vercel frontend and a Render API/PostgreSQL da
 
 ## Render API and database
 
-The root `render.yaml` defines an API web service and PostgreSQL database in Singapore. The API runs schema migrations before each deployment and exposes `/api/health`. It uses a generated JWT secret and a private database connection.
+The root `render.yaml` defines a free Render API service in Ohio, near the Neon database region. It runs Prisma migrations at startup and exposes `/api/health`. It uses a generated JWT secret and reads `DATABASE_URL` from Neon.
 
 1. In Render, create a Blueprint from the same GitHub repository and select `render.yaml`.
-2. Review the two Render resources before creation. The manifest selects a paid `0.5c-512mb` web instance and a paid `0.1c-256mb` PostgreSQL instance. Current published starting prices are approximately USD 7/month for the web service and USD 6/month for Postgres; storage, taxes, and workspace charges can change the bill. Do not create them without confirming the billing amount in Render.
-3. After Render provides the API URL and Vercel provides the site URL, set `FRONTEND_URL` on the Render API service to the exact Vercel origin (no trailing slash), then redeploy.
-4. Set `VITE_API_URL` on Vercel to `https://<render-api-host>/api` and redeploy the frontend.
-5. Check `https://<render-api-host>/api/health`, then register a fresh account, create an organization, and verify the join/request flows.
+2. Set the `DATABASE_URL` environment variable to the Neon connection string, then apply the Blueprint.
+3. Set `VITE_API_URL` on Vercel to `https://<render-api-host>/api` and redeploy the frontend.
+4. Check `https://<render-api-host>/api/health`, then register a fresh account, create an organization, and verify the join/request flows.
 
-The Render service and database are paid in this manifest because Render's free Postgres expires after 30 days, which is unsuitable for a persistent app database. Render's free web service also has cold-start limitations. The frontend can use Vercel's free Hobby plan for a personal project, subject to Vercel's current plan terms.
+The API is on Render's free plan, which sleeps after 15 minutes without traffic and can take about one minute to wake up. Neon Free currently includes 100 compute hours and 1 GB of storage per project; service may be constrained after free quotas are reached. The frontend can use Vercel's free Hobby plan for a personal project, subject to Vercel's current plan terms.
 
 ## GitHub App (optional until credentials are set)
 
