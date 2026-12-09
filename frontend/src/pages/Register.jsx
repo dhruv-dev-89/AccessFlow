@@ -277,9 +277,6 @@ export default function Register() {
                 </div>
               </div>
 
-              <div>
-              </div>
-
               {/* Password */}
               <div>
                 <label
