@@ -48,14 +48,19 @@ export default function AvailableResources() {
   const [duration, setDuration] = useState("30 Days");
   const [reason, setReason] = useState("");
   const [submittedRequests, setSubmittedRequests] = useState([]);
+  const [resourceAccess, setResourceAccess] = useState({});
   const [showSuccess, setShowSuccess] = useState(false);
   const [requestError, setRequestError] = useState("");
   const [githubLogin, setGithubLogin] = useState(null);
   const [editGithubLogin, setEditGithubLogin] = useState(false);
 
   useEffect(() => {
-    apiRequest("/available-resources").then(({ resources: items }) => {
-      setResources(items.map((item) => ({
+    Promise.all([
+      apiRequest("/available-resources"),
+      apiRequest("/getAllRequestsMadeByUser"),
+      apiRequest("/my/access-grants"),
+    ]).then(([{ resources: items }, { requestsMadeByUser }, { accessGrants }]) => {
+      const mappedResources = items.map((item) => ({
         ...item,
         category: item.provider === "GITHUB" ? "Development" : "Application",
         department: item.provider === "GITHUB" ? "GitHub" : "Organization",
@@ -64,7 +69,23 @@ export default function AvailableResources() {
         icon: item.provider === "GITHUB" ? Code2 : Database,
         color: item.provider === "GITHUB" ? "orange" : "blue",
         availability: "Available",
-      })));
+      }));
+      const states = {};
+      const now = Date.now();
+      accessGrants.forEach((grant) => {
+        if (!grant.revokedAt && new Date(grant.expiresAt).getTime() > now) {
+          states[String(grant.resource.id)] = { status: "accessed", expiresAt: grant.expiresAt };
+        }
+      });
+      requestsMadeByUser.forEach((request) => {
+        const key = String(request.resource.id);
+        if (request.status === "PENDING" && states[key]?.status !== "accessed") {
+          states[key] = { status: "pending" };
+        }
+      });
+      setResources(mappedResources);
+      setResourceAccess(states);
+      setSubmittedRequests(requestsMadeByUser);
     }).catch((error) => setRequestError(error.message));
   }, []);
 
@@ -93,6 +114,8 @@ export default function AvailableResources() {
 
   const handleRequest = async () => {
     if ((selectedResource.provider !== "GITHUB" && !accessLevel) || !reason.trim()) return;
+    const currentAccess = resourceAccess[String(selectedResource.id)];
+    if (currentAccess) return;
     if (selectedResource.provider === "GITHUB" && !githubLogin?.trim()) {
       setRequestError("Save your GitHub username before submitting this repository request.");
       return;
@@ -121,6 +144,7 @@ export default function AvailableResources() {
     };
 
     setSubmittedRequests((previous) => [newRequest, ...previous]);
+    setResourceAccess((previous) => ({ ...previous, [String(selectedResource.id)]: { status: "pending" } }));
 
     setSelectedResource(null);
     setAccessLevel("");
@@ -264,6 +288,9 @@ export default function AvailableResources() {
           <div className="grid grid-cols-1 gap-4 p-5 md:grid-cols-2 xl:grid-cols-3">
             {filteredResources.map((resource) => {
               const Icon = resource.icon;
+              const requestState = resourceAccess[String(resource.id)];
+              const isAccessed = requestState?.status === "accessed";
+              const isPending = requestState?.status === "pending";
 
               return (
                 <div
@@ -275,9 +302,9 @@ export default function AvailableResources() {
                       <Icon size={22} />
                     </div>
 
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1.5 text-xs font-semibold text-emerald-700">
-                      <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-                      Available
+                    <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1.5 text-xs font-semibold ${isAccessed ? "bg-emerald-50 text-emerald-700" : isPending ? "bg-amber-50 text-amber-700" : "bg-slate-100 text-slate-600"}`}>
+                      {isAccessed ? <CheckCircle2 size={13} /> : isPending ? <Clock size={13} /> : <span className="h-1.5 w-1.5 rounded-full bg-slate-400" />}
+                      {isAccessed ? "Accessed" : isPending ? "Request pending" : "Available"}
                     </span>
                   </div>
 
@@ -322,11 +349,13 @@ export default function AvailableResources() {
                       </button>
 
                       <button
+                        type="button"
+                        disabled={isAccessed || isPending}
                         onClick={() => openRequest(resource)}
-                        className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-blue-600 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700"
+                        className={`flex flex-1 items-center justify-center gap-2 rounded-xl py-2.5 text-sm font-semibold transition disabled:cursor-not-allowed ${isAccessed ? "bg-emerald-50 text-emerald-700" : isPending ? "bg-amber-50 text-amber-700" : "bg-blue-600 text-white hover:bg-blue-700"}`}
                       >
-                        <Plus size={16} />
-                        Request
+                        {isAccessed ? <CheckCircle2 size={16} /> : isPending ? <Clock size={16} /> : <Plus size={16} />}
+                        {isAccessed ? "Accessed" : isPending ? "Pending" : "Request"}
                       </button>
                     </div>
                   </div>
@@ -431,6 +460,9 @@ export default function AvailableResources() {
                 </select>
               </div>}
 
+              {resourceAccess[String(selectedResource.id)]?.status === "accessed" && <div className="rounded-xl border border-emerald-100 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">You already have active access to this resource.</div>}
+              {resourceAccess[String(selectedResource.id)]?.status === "pending" && <div className="rounded-xl border border-amber-100 bg-amber-50 px-4 py-3 text-sm text-amber-800">Your request for this resource is already waiting for approval.</div>}
+
               {selectedResource.provider === "GITHUB" && (githubLogin && !editGithubLogin ? <div className="flex items-center justify-between gap-3 rounded-xl border border-emerald-100 bg-emerald-50 px-4 py-3">
                 <p className="text-sm text-emerald-800">Request will use GitHub account <strong>@{githubLogin}</strong>.</p>
                 <button type="button" onClick={() => setEditGithubLogin(true)} className="shrink-0 text-sm font-semibold text-emerald-800 underline">Change</button>
@@ -497,12 +529,12 @@ export default function AvailableResources() {
               </button>
 
               <button
-                disabled={(selectedResource.provider !== "GITHUB" && !accessLevel) || (selectedResource.provider === "GITHUB" && !githubLogin?.trim()) || !reason.trim()}
+                disabled={Boolean(resourceAccess[String(selectedResource.id)]) || (selectedResource.provider !== "GITHUB" && !accessLevel) || (selectedResource.provider === "GITHUB" && !githubLogin?.trim()) || !reason.trim()}
                 onClick={handleRequest}
                 className="inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
               >
-                <Plus size={16} />
-                Submit Request
+                {resourceAccess[String(selectedResource.id)]?.status === "accessed" ? <CheckCircle2 size={16} /> : resourceAccess[String(selectedResource.id)]?.status === "pending" ? <Clock size={16} /> : <Plus size={16} />}
+                {resourceAccess[String(selectedResource.id)]?.status === "accessed" ? "Accessed" : resourceAccess[String(selectedResource.id)]?.status === "pending" ? "Request Pending" : "Submit Request"}
               </button>
             </div>
           </div>

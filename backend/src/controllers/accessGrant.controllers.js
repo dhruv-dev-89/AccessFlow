@@ -145,7 +145,7 @@ const getMyAccessGrants = async (req, res) => {
     try {
         const accessGrants = await prisma.accessGrant.findMany({
             where: { userId: req.user.id },
-            include: { resource: { select: { name: true, provider: true, externalUrl: true } }, accessRequest: { select: { reason: true, status: true } } },
+            include: { resource: { select: { id: true, name: true, provider: true, externalUrl: true } }, accessRequest: { select: { reason: true, status: true } } },
             orderBy: { grantedAt: "desc" }
         });
         return res.json({ accessGrants });

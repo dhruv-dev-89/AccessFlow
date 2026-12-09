@@ -49,6 +49,14 @@ const accessRequest = async (req, res) => {
             return res.status(409).json({ message: "This GitHub repository is currently unavailable for new access requests" });
         }
 
+        const activeGrant = await prisma.accessGrant.findFirst({
+            where: { userId, resourceId: parsedResourceId, revokedAt: null, expiresAt: { gt: new Date() } },
+            select: { id: true },
+        });
+        if (activeGrant) {
+            return res.status(409).json({ message: "You already have active access to this resource" });
+        }
+
         const existingRequest = await prisma.accessRequest.findFirst({
             where: {
                 requestedById: userId,
@@ -155,7 +163,7 @@ const getAllRequestsMadeByUser=async (req,res)=>{
             where:{
                 requestedById:Number(userId)
             },
-            include: { resource: { select: { name: true, provider: true } }, approval: { include: { approvedBy: { select: { name: true } } } } },
+            include: { resource: { select: { id: true, name: true, provider: true } }, approval: { include: { approvedBy: { select: { name: true } } } } },
             orderBy: { requestedAt: "desc" }
         });
 
