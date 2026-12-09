@@ -8,6 +8,7 @@ const approveRequest = async (req, res) => {
     let request;
     let integration;
     let invitationCreated = false;
+    let githubPermission;
     try {
         const approverId = req.user.id;
         const accessRequestId = Number(req.params.id);
@@ -63,6 +64,7 @@ const approveRequest = async (req, res) => {
                     username,
                 });
                 invitationCreated = result.invitationCreated;
+                githubPermission = result.permission;
             } catch (error) {
                 const validationDetails = Array.isArray(error.response?.data?.errors)
                     ? error.response.data.errors.map((item) => item.message || [item.resource, item.field, item.code].filter(Boolean).join(" / ")).filter(Boolean)
@@ -79,8 +81,10 @@ const approveRequest = async (req, res) => {
                     return res.status(404).json({ message: "GitHub could not find the repository or member username" });
                 }
                 if (error.status === 422) {
-                    const detail = validationDetails.length ? ` GitHub said: ${validationDetails.join("; ")}.` : " Verify the member's GitHub username and repository invitation settings.";
-                    return res.status(422).json({ message: `GitHub rejected the collaborator invitation.${detail}` });
+                    const detail = validationDetails.length
+                        ? ` GitHub said: ${validationDetails.join("; ")}.`
+                        : " GitHub reports validation failure or that the invite endpoint was spammed. Avoid repeated retries; verify the username and repo invitation settings, then retry later.";
+                    return res.status(422).json({ message: `GitHub rejected the collaborator invitation. No grant or invite was created.${detail}` });
                 }
                 return res.status(502).json({ message: "GitHub could not grant repository access. The request remains pending; try again after checking the integration." });
             }
@@ -159,7 +163,7 @@ const approveRequest = async (req, res) => {
             ...(githubResource ? {
                 github: {
                     username: request.requestedBy.githubLogin,
-                    permission: "pull",
+                    permission: githubPermission,
                     invitationCreated,
                 },
             } : {}),

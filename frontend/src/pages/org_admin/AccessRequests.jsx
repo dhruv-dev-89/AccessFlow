@@ -37,6 +37,7 @@ export default function AccessRequests() {
         id: `API-${item.id}`, apiRequestId: item.id, requester: item.requestedBy.name, email: item.requestedBy.email,
         department: "Organization member", resource: item.resource.name,
         provider: item.resource.provider, githubLogin: item.requestedBy.githubLogin,
+        githubPermission: item.resource.integration?.accountType === "organization" ? "read" : "write",
         category: item.resource.provider === "GITHUB" ? "GitHub repository" : "Resource",
         requestedOn: new Date(item.requestedAt).toLocaleDateString(),
         status: item.status.charAt(0) + item.status.slice(1).toLowerCase(), priority: "Medium",
@@ -684,9 +685,9 @@ export default function AccessRequests() {
               ?
             </p>
 
-            {actionType === "Approved" && <p className="mt-3 rounded-xl border border-emerald-100 bg-emerald-50 px-3 py-2.5 text-xs leading-5 text-emerald-800">
+            {actionType === "Approved" && <p className={`mt-3 rounded-xl border px-3 py-2.5 text-xs leading-5 ${actionRequest.provider === "GITHUB" && actionRequest.githubPermission === "write" ? "border-amber-200 bg-amber-50 text-amber-900" : "border-emerald-100 bg-emerald-50 text-emerald-800"}`}>
               {actionRequest.provider === "GITHUB"
-                ? <>This will automatically create a 30-day AccessFlow grant and send <strong>read access</strong> to @{actionRequest.githubLogin || "the member's GitHub account"}. GitHub may require the member to accept its invitation before repository access becomes active.</>
+                ? <>This will automatically create a 30-day AccessFlow grant and invite @{actionRequest.githubLogin || "the member's GitHub account"} with <strong>{actionRequest.githubPermission} access</strong>. GitHub personal-account repositories only support write collaborator access; organization repositories can use read access. GitHub may require the member to accept its invitation before repository access becomes active.</>
                 : "This will automatically create a 30-day AccessFlow grant for the member."}
             </p>}
 
