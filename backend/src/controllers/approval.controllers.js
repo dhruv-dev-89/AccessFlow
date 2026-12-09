@@ -64,7 +64,14 @@ const approveRequest = async (req, res) => {
                 });
                 invitationCreated = result.invitationCreated;
             } catch (error) {
-                console.error("GitHub collaborator approval failed:", error.message);
+                const validationDetails = Array.isArray(error.response?.data?.errors)
+                    ? error.response.data.errors.map((item) => item.message || [item.resource, item.field, item.code].filter(Boolean).join(" / ")).filter(Boolean)
+                    : [];
+                console.error("GitHub collaborator approval failed:", JSON.stringify({
+                    status: error.status,
+                    message: error.response?.data?.message || error.message,
+                    errors: validationDetails,
+                }));
                 if (error.status === 403) {
                     return res.status(403).json({ message: "GitHub denied the collaborator invite. Check that the GitHub App has repository administration write access." });
                 }
@@ -72,7 +79,8 @@ const approveRequest = async (req, res) => {
                     return res.status(404).json({ message: "GitHub could not find the repository or member username" });
                 }
                 if (error.status === 422) {
-                    return res.status(422).json({ message: "GitHub rejected this username or invitation; verify the member's GitHub username and organization policies" });
+                    const detail = validationDetails.length ? ` GitHub said: ${validationDetails.join("; ")}.` : " Verify the member's GitHub username and repository invitation settings.";
+                    return res.status(422).json({ message: `GitHub rejected the collaborator invitation.${detail}` });
                 }
                 return res.status(502).json({ message: "GitHub could not grant repository access. The request remains pending; try again after checking the integration." });
             }
