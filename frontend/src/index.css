@@ -750,6 +750,21 @@ body { background: var(--bg); color: var(--text); }
 .admin-dashboard > section:first-of-type > article:first-child { display: flex; min-height: 0; flex-direction: column; }
 .admin-dashboard .admin-queue-empty { display: grid; min-height: 10.5rem; flex: 1; align-content: center; }
 .admin-dashboard > section:first-of-type > article:first-child > footer { margin-top: auto; }
+.admin-request-pulse { overflow: hidden; border: 1px solid #e5e7eb; border-radius: .8rem; background: #fff; padding: 1rem 1.2rem 1.1rem; box-shadow: 0 3px 14px rgb(30 43 69 / 3%); }
+.admin-pulse-heading { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.admin-pulse-heading h2 { margin: .2rem 0 0; color: #172554; font-size: .9rem; font-weight: 650; letter-spacing: -.015em; }
+.admin-pulse-heading > span { color: #7b8798; font-size: .68rem; }
+.admin-pulse-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.2rem; margin-top: .8rem; }
+.admin-pulse-item { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: .45rem .7rem; min-width: 0; text-decoration: none; }
+.admin-pulse-label { overflow: hidden; color: #647084; font-size: .68rem; text-overflow: ellipsis; white-space: nowrap; }
+.admin-pulse-item > strong { color: #172554; font-size: .92rem; font-weight: 680; font-variant-numeric: tabular-nums; }
+.admin-pulse-track { grid-column: 1 / -1; display: block; height: .28rem; overflow: hidden; border-radius: 99px; background: #f1f3f7; }
+.admin-pulse-track i { display: block; height: 100%; border-radius: inherit; background: #3867e8; transition: width .25s ease; }
+.admin-pulse-item.tone-pending .admin-pulse-track i { background: #d5a445; }
+.admin-pulse-item.tone-approved .admin-pulse-track i { background: #3867e8; }
+.admin-pulse-item.tone-declined .admin-pulse-track i { background: #9aa3b2; }
+.admin-pulse-item.tone-grant .admin-pulse-track i { background: #48a783; }
+.admin-pulse-item:hover .admin-pulse-label { color: #3867e8; }
 .admin-dashboard .admin-resource-rail { box-shadow: 0 4px 18px rgb(30 43 69 / 5%); }
 .admin-dashboard .admin-resource-rail > header { padding-bottom: 1rem; }
 .admin-dashboard .admin-activity-grid { margin-top: .2rem; }
@@ -793,6 +808,7 @@ body { background: var(--bg); color: var(--text); }
   .workspace-topbar > div:last-child { gap: .35rem; }
   .admin-dashboard > header::after, .approver-dashboard > header::after, .member-dashboard > header::after, .super-admin-dashboard > header::after { bottom: -.75rem; }
   .admin-dashboard > section:first-of-type, .approver-queue-layout, .member-dashboard > div { margin-top: 1.25rem; }
+  .admin-pulse-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .8rem 1rem; }
   .profile-layout { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 700px) {
