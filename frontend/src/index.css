@@ -726,6 +726,64 @@ body { background: var(--bg); color: var(--text); }
 .profile-form > footer button:hover { background: #2f56c4; }
 .profile-form > footer button:disabled { opacity: .55; }
 .profile-success { border-radius: .45rem; background: #ddf5ed; padding: .55rem .7rem; color: #176b52; font-size: .75rem; }
+
+/* Shared shell and role dashboard composition */
+.workspace-topbar { color: #151b2d; }
+.workspace-topbar > div:last-child { gap: .55rem; }
+.topbar-workspace-label { color: #748094; }
+.workspace-account-link { display: inline-flex; min-width: 2.2rem; align-items: center; gap: .55rem; border: 1px solid transparent; border-radius: .55rem; padding: .18rem .38rem; color: #172554; text-decoration: none; }
+.workspace-account-link:hover { border-color: #e5e7eb; background: #f8fafc; }
+.workspace-account-avatar { display: grid; width: 1.9rem; height: 1.9rem; flex: 0 0 auto; place-items: center; border-radius: .55rem; background: #172554; color: #fff; font-size: .65rem; font-weight: 700; }
+.workspace-account-link strong, .workspace-account-link small { display: block; max-width: 9rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.workspace-account-link strong { font-size: .68rem; font-weight: 650; }
+.workspace-account-link small { margin-top: .08rem; color: #7b8798; font-size: .6rem; }
+.command-trigger { gap: .45rem; }
+.command-trigger > svg { color: #7b8798; }
+
+.admin-dashboard > header, .approver-dashboard > header, .member-dashboard > header, .super-admin-dashboard > header { position: relative; }
+.admin-dashboard > header::after, .approver-dashboard > header::after, .member-dashboard > header::after, .super-admin-dashboard > header::after { position: absolute; right: 0; bottom: -1.15rem; left: 0; height: 1px; background: #e7eaf0; content: ""; }
+.admin-dashboard > section:first-of-type { margin-top: 1.8rem; }
+.admin-dashboard > section:nth-of-type(2) { align-items: start; }
+.admin-dashboard .admin-resource-rail { position: relative; }
+.admin-dashboard .admin-resource-rail > header { background: linear-gradient(180deg, #fff, #fbfcff); }
+.admin-dashboard .admin-resource-rail a:hover strong { color: #3867e8; }
+.approver-queue-layout { margin-top: 1.8rem; align-items: start; }
+.approver-queue-layout > section:first-child { min-height: 28rem; }
+.approver-queue-layout > section:nth-child(2) { position: sticky; top: 4.4rem; }
+.member-dashboard > div { margin-top: 1.75rem; }
+.member-dashboard .member-access-layout { align-items: start; }
+.member-dashboard .member-access-layout > article:first-child { min-height: 22rem; }
+.member-dashboard .member-access-layout > article:nth-child(2) { background: linear-gradient(180deg, #fff, #fcfdfd); }
+.member-dashboard .member-access-layout + section { margin-top: 1.35rem; }
+.super-admin-dashboard > section { align-items: start; }
+.super-admin-dashboard > section > article:first-child { min-height: 29rem; }
+.super-admin-dashboard > section > article:nth-child(2) { position: sticky; top: 4.4rem; }
+.admin-dashboard article, .approver-dashboard article, .member-dashboard article, .super-admin-dashboard article { box-shadow: 0 1px 2px rgb(16 24 40 / 4%); }
+.admin-dashboard article > header, .approver-dashboard article > header, .member-dashboard article > header, .super-admin-dashboard article > header { background: #fff; }
+.admin-dashboard article > div.divide-y > a, .admin-dashboard article > div.divide-y > div,
+.approver-dashboard article > div.divide-y > div, .member-dashboard article > div.divide-y > div,
+.super-admin-dashboard article > div.divide-y > div { transition: background-color .15s ease; }
+
+/* Purpose-led management workspaces: preserve each page's distinct tools and data. */
+.workspace-page-header { border-bottom: 1px solid #e7eaf0; padding-bottom: 1.1rem; }
+.workspace-page-header > div:first-child { max-width: 48rem; }
+.workspace-eyebrow { color: #687386; }
+.admin-resource-explorer, .grant-inventory, .grant-ready-section { box-shadow: 0 1px 2px rgb(16 24 40 / 4%); }
+.admin-resource-detail { background: #f8fafc; }
+.grant-inventory-toolbar { background: #fff; }
+.profile-layout { max-width: 70rem; grid-template-columns: minmax(13rem, .7fr) minmax(0, 1.6fr); gap: 1.2rem; }
+.profile-summary, .profile-form { box-shadow: 0 1px 2px rgb(16 24 40 / 4%); }
+
+@media (max-width: 900px) {
+  .approver-queue-layout > section:nth-child(2), .super-admin-dashboard > section > article:nth-child(2) { position: static; }
+}
+@media (max-width: 640px) {
+  .workspace-account-link { padding: .12rem; }
+  .workspace-topbar > div:last-child { gap: .35rem; }
+  .admin-dashboard > header::after, .approver-dashboard > header::after, .member-dashboard > header::after, .super-admin-dashboard > header::after { bottom: -.75rem; }
+  .admin-dashboard > section:first-of-type, .approver-queue-layout, .member-dashboard > div { margin-top: 1.25rem; }
+  .profile-layout { grid-template-columns: minmax(0, 1fr); }
+}
 @media (max-width: 700px) {
   .workspace-page-header { align-items: flex-start; flex-direction: column; }
   .profile-layout { grid-template-columns: minmax(0, 1fr); }

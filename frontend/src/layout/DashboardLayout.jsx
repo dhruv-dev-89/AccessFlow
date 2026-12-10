@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react"
-import { Outlet, useLocation } from "react-router-dom"
+import { Link, Outlet, useLocation } from "react-router-dom"
 import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar"
 import { AppSidebar } from "@/components/app-sidebar"
-import { Bell, ChevronRight } from "lucide-react"
+import { Bell, ChevronRight, Search } from "lucide-react"
 import { apiRequest } from "@/lib/api"
 import { useAuth } from "@/lib/AuthContext"
 import CommandPalette from "@/components/CommandPalette"
@@ -39,6 +39,7 @@ export default function DashboardLayout() {
     return () => window.removeEventListener("keydown", onShortcut);
   }, [])
   const unreadCount = notifications.filter((item) => !item.readAt).length
+  const initials = (user?.name || user?.email || "U").split(/[\s@]+/).filter(Boolean).slice(0, 2).map((part) => part[0]).join("").toUpperCase()
   const markRead = async (item) => {
     if (!item.readAt) {
       try { await apiRequest(`/notifications/${item.id}/read`, { method: "PATCH" }); await loadNotifications() } catch { /* keep the item unread if the API failed */ }
@@ -49,9 +50,9 @@ export default function DashboardLayout() {
       <AppSidebar />
       <div className="workspace-main">
         <div className="workspace-topbar">
-          <div className="flex min-w-0 items-center gap-3"><SidebarTrigger className="workspace-menu-trigger" /><div className="hidden min-w-0 items-center gap-2 text-sm sm:flex"><span className="topbar-workspace-label">{user?.organization?.name || roleName}</span><ChevronRight size={14} className="text-slate-400"/><span className="truncate font-medium text-slate-100">{pageName}</span></div><span className="truncate text-sm font-semibold text-slate-100 sm:hidden">{pageName}</span></div>
+          <div className="flex min-w-0 items-center gap-3"><SidebarTrigger className="workspace-menu-trigger" /><div className="hidden min-w-0 items-center gap-2 text-sm sm:flex"><span className="topbar-workspace-label">{user?.organization?.name || roleName}</span><ChevronRight size={14} className="text-slate-400"/><span className="truncate font-medium text-slate-800">{pageName}</span></div><span className="truncate text-sm font-semibold text-slate-800 sm:hidden">{pageName}</span></div>
           <div className="flex items-center gap-2">
-          <button type="button" onClick={() => setCommandOpen(true)} className="command-trigger"><span className="hidden sm:inline">Jump to…</span><kbd>Ctrl K</kbd></button>
+          <button type="button" onClick={() => setCommandOpen(true)} className="command-trigger"><Search size={14}/><span className="hidden sm:inline">Search workspace</span><kbd>Ctrl K</kbd></button>
           <div className="relative">
             <button type="button" onClick={() => setOpen((value) => !value)} aria-label={`${unreadCount} unread notifications`} className="relative rounded-lg border border-slate-200 bg-white p-2 text-slate-600 hover:bg-slate-50">
               <Bell size={18} />
@@ -66,6 +67,10 @@ export default function DashboardLayout() {
               </div>
             </section>}
           </div>
+          <Link to="/profile" className="workspace-account-link" aria-label={`Account: ${user?.name || user?.email || "Profile"}`}>
+            <span className="workspace-account-avatar">{initials}</span>
+            <span className="hidden min-w-0 text-left sm:block"><strong>{user?.name || "Account"}</strong><small>{roleName}</small></span>
+          </Link>
           </div>
         </div>
         <div className="workspace-page"><Outlet /></div>
