@@ -21,7 +21,7 @@ export default function OrgAdminDashboard() {
   const activeGrants = data.grants.filter((grant) => !grant.revokedAt && new Date(grant.expiresAt) > new Date());
   const activity = data.auditLogs.slice(0, 7);
 
-  return <main className="dashboard-page dashboard-page--admin min-h-screen space-y-6 bg-slate-50 p-4 sm:p-6 lg:p-8">
+  return <main className="min-h-screen space-y-6 bg-slate-50 p-4 sm:p-6 lg:p-8">
     <header className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end"><div><p className="text-sm font-medium text-blue-700">Organization administration</p><h1 className="mt-1 text-3xl font-bold tracking-tight text-slate-900">Workspace overview</h1><p className="mt-2 text-sm text-slate-500">The requests, people and connected resources that need your attention.</p></div><Link to="/access-requests" className="inline-flex items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-700">Review access requests <ArrowRight size={16}/></Link></header>
     {error && <p role="alert" className="rounded-lg bg-red-50 p-4 text-sm text-red-700">Some workspace information could not be loaded: {error}</p>}
     <section className="grid gap-5 xl:grid-cols-[minmax(0,1.45fr)_minmax(18rem,.8fr)]">

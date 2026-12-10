@@ -58,7 +58,7 @@ export default function MemberDashboard() {
   const latestByOrg = new Map();
   data.joinRequests.forEach((item) => { if (!latestByOrg.has(item.organizationId)) latestByOrg.set(item.organizationId, item); });
 
-  return <main className="dashboard-page dashboard-page--member min-h-screen bg-slate-50 p-6 lg:p-8">
+  return <main className="min-h-screen bg-slate-50 p-6 lg:p-8">
     <header className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end"><div><p className="text-sm font-medium text-blue-700">Personal workspace</p><h1 className="mt-1 text-3xl font-bold tracking-tight text-slate-900">Welcome, {user?.name || "Member"}</h1><p className="mt-2 text-sm text-slate-500">{isUnassigned ? "Find an organization to join, or create a workspace of your own." : "Your requested access, active grants and organization in one place."}</p></div>{!isUnassigned && <Link to="/member/resources" className="inline-flex items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-700"><GitBranch size={16}/>Browse resources <ArrowRight size={15}/></Link>}</header>
     {error && <p role="alert" className="my-5 rounded-lg bg-red-50 p-4 text-sm text-red-700">{error}</p>}
     {isUnassigned ? <div className="mt-6 space-y-5">
