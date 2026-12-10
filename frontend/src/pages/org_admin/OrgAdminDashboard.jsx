@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { apiRequest } from "@/lib/api";
-import { ArrowRight, ArrowUpRight, CheckCircle2, Clock3, GitBranch, History, ShieldCheck, UsersRound } from "lucide-react";
+import { ArrowRight, ArrowUpRight, CheckCircle2, Clock3, GitBranch, History, UsersRound } from "lucide-react";
 import OrganizationContactCard from "@/components/OrganizationContactCard";
 
 const label = (action) => String(action || "").replaceAll("_", " ").toLowerCase().replace(/^./, (letter) => letter.toUpperCase());
@@ -25,14 +25,34 @@ export default function OrgAdminDashboard() {
     { label: "Pending review", count: pending.length, tone: "pending" },
     { label: "Approved", count: data.requests.filter((request) => request.status === "APPROVED").length, tone: "approved" },
     { label: "Declined", count: data.requests.filter((request) => request.status === "REJECTED").length, tone: "declined" },
-    { label: "Awaiting grant", count: awaitingGrant.length, tone: "grant" },
+    { label: "Other status", count: data.requests.filter((request) => !["PENDING", "APPROVED", "REJECTED"].includes(request.status)).length, tone: "other" },
   ];
   const requestTotal = Math.max(data.requests.length, 1);
+  const today = new Date();
+  const requestVolume = Array.from({ length: 7 }, (_, index) => {
+    const date = new Date(today);
+    date.setHours(0, 0, 0, 0);
+    date.setDate(today.getDate() - (6 - index));
+    const nextDay = new Date(date);
+    nextDay.setDate(date.getDate() + 1);
+    const count = data.requests.filter((request) => {
+      const createdAt = new Date(request.requestedAt || request.createdAt);
+      return !Number.isNaN(createdAt.getTime()) && createdAt >= date && createdAt < nextDay;
+    }).length;
+    return { date, label: date.toLocaleDateString(undefined, { weekday: "short" }), count };
+  });
+  const maxRequestVolume = Math.max(...requestVolume.map((item) => item.count), 1);
 
   return <main className="admin-dashboard min-h-screen space-y-6 bg-slate-50 p-4 sm:p-6 lg:p-8">
     <header className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end"><div><p className="text-sm font-medium text-blue-700">Organization administration</p><h1 className="mt-1 text-3xl font-bold tracking-tight text-slate-900">Workspace overview</h1><p className="mt-2 text-sm text-slate-500">The requests, people and connected resources that need your attention.</p></div><Link to="/access-requests" className="inline-flex items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-700">Review access requests <ArrowRight size={16}/></Link></header>
     {error && <p role="alert" className="rounded-lg bg-red-50 p-4 text-sm text-red-700">Some workspace information could not be loaded: {error}</p>}
-    <section className="admin-request-pulse" aria-label="Request status overview"><div className="admin-pulse-heading"><div><p className="text-[11px] font-semibold uppercase tracking-[.12em] text-slate-400">Live overview</p><h2>Access request status</h2></div><span>{loading ? "Updating…" : `${data.requests.length} total requests`}</span></div><div className="admin-pulse-grid">{requestStatus.map((item) => <Link key={item.label} to={item.tone === "grant" ? "/access-grants" : "/access-requests"} className={`admin-pulse-item tone-${item.tone}`}><span className="admin-pulse-label">{item.label}</span><strong>{loading ? "—" : item.count}</strong><span className="admin-pulse-track"><i style={{ width: `${loading ? 0 : Math.min(100, (item.count / requestTotal) * 100)}%` }}/></span></Link>)}</div></section>
+    <section className="admin-metric-strip" aria-label="Workspace summary">{[
+      { label: "Needs review", value: pending.length, hint: "Access requests", to: "/access-requests", tone: "pending" },
+      { label: "Ready to grant", value: awaitingGrant.length, hint: "Approved access", to: "/access-grants", tone: "blue" },
+      { label: "Active grants", value: activeGrants.length, hint: "Currently provisioned", to: "/access-grants", tone: "mint" },
+      { label: "GitHub repos", value: githubResources.filter((resource) => !resource.metadata?.removed && !resource.metadata?.disconnected).length, hint: "Synced resources", to: "/org/resources", tone: "neutral" },
+    ].map((metric) => <Link key={metric.label} to={metric.to} className={`admin-metric-item metric-${metric.tone}`}><span>{metric.label}</span><strong>{loading ? "—" : metric.value}</strong><small>{metric.hint}</small></Link>)}</section>
+    <section className="admin-insights-grid" aria-label="Request analytics"><article className="admin-volume-panel"><header><div><p className="text-[11px] font-semibold uppercase tracking-[.12em] text-slate-400">Request activity</p><h2>Requests over the last 7 days</h2></div><span>{loading ? "—" : `${data.requests.length} total`}</span></header><div className="admin-volume-chart" role="img" aria-label={`Access requests created over the last seven days: ${requestVolume.map((item) => `${item.label} ${item.count}`).join(", ")}`}><div className="admin-volume-axis"><span>{maxRequestVolume}</span><span>{Math.ceil(maxRequestVolume / 2)}</span><span>0</span></div><div className="admin-volume-bars">{requestVolume.map((item) => <div className="admin-volume-day" key={item.date.toISOString()} title={`${item.date.toLocaleDateString()}: ${item.count} requests`}><span className="admin-volume-value">{loading ? "" : item.count || ""}</span><i style={{ height: `${loading ? 0 : Math.max(item.count ? 8 : 2, (item.count / maxRequestVolume) * 100)}%` }}/><small>{item.label}</small></div>)}</div></div><footer>Daily counts use real request creation dates from this organization.</footer></article><article className="admin-status-panel"><header><div><p className="text-[11px] font-semibold uppercase tracking-[.12em] text-slate-400">Current distribution</p><h2>Request status</h2></div><Link to="/access-requests" aria-label="View access requests"><ArrowUpRight size={16}/></Link></header><div className="admin-status-rows">{requestStatus.map((item) => <div className={`admin-status-row tone-${item.tone}`} key={item.label}><div><span>{item.label}</span><strong>{loading ? "—" : item.count}</strong></div><span className="admin-status-track"><i style={{ width: `${loading ? 0 : Math.min(100, (item.count / requestTotal) * 100)}%` }}/></span></div>)}</div><footer>{loading ? "Loading request data…" : `${data.requests.length} requests in this workspace`}</footer></article></section>
     <section className="grid gap-5 xl:grid-cols-[minmax(0,1.45fr)_minmax(18rem,.8fr)]">
       <article className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm"><header className="flex flex-col justify-between gap-3 border-b border-slate-100 px-5 py-4 sm:flex-row sm:items-center"><div><h2 className="font-semibold text-slate-900">Access requests</h2><p className="mt-1 text-sm text-slate-500">Pending decisions and approvals ready to provision.</p></div><div className="flex gap-2"><span className="rounded-md bg-amber-50 px-2 py-1 text-xs font-semibold text-amber-800">{pending.length} pending</span><span className="rounded-md bg-blue-50 px-2 py-1 text-xs font-semibold text-blue-800">{awaitingGrant.length} to grant</span></div></header>
         {loading ? <p className="p-8 text-center text-sm text-slate-500">Loading organization queue…</p> : pending.length + awaitingGrant.length ? <div className="divide-y divide-slate-100">{[...pending.slice(0, 5), ...awaitingGrant.slice(0, 3)].map((request) => { const canGrant = request.status === "APPROVED"; return <div key={request.id} className="flex flex-col gap-3 px-5 py-4 sm:flex-row sm:items-center sm:justify-between"><div className="min-w-0"><div className="flex flex-wrap items-center gap-2"><p className="truncate font-medium text-slate-900">{request.resource?.name || "Resource request"}</p><span className={`rounded-md px-2 py-0.5 text-[11px] font-medium ${canGrant ? "bg-blue-50 text-blue-700" : "bg-amber-50 text-amber-800"}`}>{canGrant ? "Approved · grant access" : "Needs a decision"}</span></div><p className="mt-1 text-sm text-slate-500">{request.requestedBy?.name || "Member"}{request.requestedBy?.email ? ` · ${request.requestedBy.email}` : ""}</p></div><Link to={canGrant ? "/access-grants" : "/access-requests"} className="inline-flex shrink-0 items-center gap-1 text-sm font-medium text-blue-700 hover:text-blue-900">{canGrant ? "Grant access" : "Review request"}<ArrowUpRight size={15}/></Link></div>})}</div> : <div className="admin-queue-empty px-6 py-10 text-center"><span className="mx-auto grid h-10 w-10 place-items-center rounded-full bg-emerald-50 text-emerald-700"><CheckCircle2 size={21}/></span><p className="mt-2 font-medium text-slate-900">Your queue is clear</p><p className="mt-1 text-sm text-slate-500">New requests and approvals ready to grant will appear here.</p></div>}
