@@ -76,15 +76,15 @@ export default function Login() {
       {/* Main glass container */}
       <div className="relative grid w-full max-w-[1000px] gap-1.5 rounded-[26px] border border-white/90 bg-white/60 p-1.5 shadow-[0_25px_75px_-35px_rgba(44,39,94,0.35)] backdrop-blur-2xl lg:grid-cols-[1fr_1fr]">
         {/* Left visual panel */}
-        <section className="relative hidden overflow-hidden rounded-[21px] bg-gradient-to-br from-[#c8d7ff] via-[#93c5fd] to-[#eaf0ff] p-7 text-[#151B2D] lg:flex lg:flex-col lg:justify-between xl:p-8">
+        <section className="relative hidden overflow-hidden rounded-[21px] bg-[#151b2d] p-7 text-white lg:flex lg:flex-col lg:justify-between xl:p-8">
           {/* Decorative glow */}
-          <div className="absolute -left-20 top-10 h-60 w-60 rounded-full bg-blue-300/30 blur-[70px]" />
-          <div className="absolute right-0 top-5 h-64 w-64 rounded-full bg-white/70 blur-[75px]" />
-          <div className="absolute bottom-0 right-0 h-64 w-64 rounded-full bg-blue-300/60 blur-[75px]" />
+          <div className="absolute -left-20 top-10 h-60 w-60 rounded-full bg-[#3867e8]/25 blur-[70px]" />
+          <div className="absolute right-0 top-5 h-64 w-64 rounded-full bg-[#eaf0ff]/10 blur-[75px]" />
+          <div className="absolute bottom-0 right-0 h-64 w-64 rounded-full bg-[#3867e8]/30 blur-[75px]" />
 
           {/* Branding */}
           <div className="relative z-10 flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/70 bg-white/50 shadow-sm backdrop-blur-xl">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/15 bg-white/10 shadow-sm backdrop-blur-xl">
               <ShieldCheck size={22} />
             </div>
 
@@ -92,7 +92,7 @@ export default function Login() {
               <p className="text-base font-bold tracking-tight">
                 AccessFlow
               </p>
-              <p className="text-[8px] font-semibold tracking-[0.2em] text-[#475569]">
+              <p className="text-[8px] font-semibold tracking-[0.2em] text-slate-400">
                 ACCESS MANAGEMENT
               </p>
             </div>
@@ -143,12 +143,12 @@ export default function Login() {
             <h1 className="mt-2 text-3xl font-bold leading-tight tracking-[-0.04em] xl:text-[38px]">
               WELCOME BACK.
               <br />
-              <span className="text-white drop-shadow-sm">
+                <span className="text-[#dbe6ff] drop-shadow-sm">
                 ACCESS WITH CONFIDENCE.
               </span>
             </h1>
 
-            <p className="mt-3 max-w-sm text-xs leading-6 text-[#475569] xl:text-sm">
+            <p className="mt-3 max-w-sm text-xs leading-6 text-slate-300 xl:text-sm">
               Your workspace for secure permissions, transparent approvals,
               and controlled resource access.
             </p>
@@ -160,7 +160,7 @@ export default function Login() {
               (feature) => (
                 <span
                   key={feature}
-                  className="flex items-center gap-1.5 rounded-full border border-white/70 bg-white/45 px-2.5 py-1.5 text-[10px] font-medium text-[#475569] backdrop-blur-lg"
+                  className="flex items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-2.5 py-1.5 text-[10px] font-medium text-slate-300 backdrop-blur-lg"
                 >
                   <CheckCircle2 size={12} />
                   {feature}
