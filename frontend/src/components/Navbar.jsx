@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import GooeyNav from "./GooeyNav";
 import { Link } from "react-router-dom";
+import BrandMark from "@/components/BrandMark";
 
 function Navbar() {
   const [dark, setDark] = useState(() =>
@@ -77,28 +78,7 @@ function Navbar() {
             className="flex items-center gap-2.5 pl-1.5"
           >
             {/* Logo */}
-            <div
-              className="
-                flex
-                h-9
-                w-9
-                items-center
-                justify-center
-                rounded-xl
-                text-sm
-                font-semibold
-              "
-              style={{
-                backgroundColor: dark ? "#f8fafc" : "#111827",
-                color: dark ? "#111827" : "#ffffff",
-
-                boxShadow: dark
-                  ? "0 0 24px rgba(91, 140, 255, 0.16)"
-                  : "0 5px 18px rgba(15, 23, 42, 0.14)",
-              }}
-            >
-              A
-            </div>
+            <BrandMark size={36} />
 
             <span
               className="

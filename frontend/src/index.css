@@ -206,6 +206,8 @@ a {
 
 body { background: var(--bg); color: var(--text); }
 
+.accessflow-brand-mark { display: block; flex: 0 0 auto; border-radius: .72rem; object-fit: contain; }
+
 [data-slot="sidebar-inner"] { border-right: 1px solid var(--sidebar-border); }
 [data-slot="sidebar-header"] { padding: 1.2rem 1rem 1rem; }
 [data-slot="sidebar-header"] h2 { min-height: 2.5rem; color: #151b2d; }

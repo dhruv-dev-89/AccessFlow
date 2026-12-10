@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { apiRequest } from "@/lib/api";
 import { ROLE_HOME, useAuth } from "@/lib/AuthContext";
+import BrandMark from "@/components/BrandMark";
 import {
   ShieldCheck,
   UserRound,
@@ -127,9 +128,7 @@ export default function Register() {
 
           {/* Branding */}
           <div className="relative z-10 flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-blue-100 bg-white/80 text-[#3867e8] shadow-sm backdrop-blur-xl">
-              <ShieldCheck size={22} />
-            </div>
+            <BrandMark size={40} />
 
             <div>
               <p className="text-base font-bold tracking-tight">
@@ -218,9 +217,7 @@ export default function Register() {
           <div className="w-full max-w-[370px]">
             {/* Mobile branding */}
             <div className="mb-5 flex items-center gap-3 lg:hidden">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#2f56c4] text-white shadow-lg">
-                <ShieldCheck size={22} />
-              </div>
+              <BrandMark size={40} />
 
               <div>
                 <p className="text-base font-bold text-[#151b2d]">
