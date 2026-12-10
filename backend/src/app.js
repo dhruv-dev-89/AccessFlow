@@ -33,6 +33,7 @@ app.use(express.json({ verify: (req, res, buffer) => {
     if (req.originalUrl === "/api/integrations/github/webhook") req.rawBody = Buffer.from(buffer);
 } }));
 
+app.get("/health", (_req, res) => res.status(200).json({ status: "ok", service: "AccessFlow API" }));
 app.get("/api/health", (_req, res) => res.status(200).json({ status: "ok" }));
 
 
