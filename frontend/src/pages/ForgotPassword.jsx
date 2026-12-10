@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { ArrowLeft, ArrowRight, CheckCircle2, KeyRound, Mail, ShieldCheck } from "lucide-react";
+import { ArrowLeft, ArrowRight, CheckCircle2, KeyRound, Mail } from "lucide-react";
 import { apiRequest } from "@/lib/api";
+import BrandMark from "@/components/BrandMark";
 
 const fieldClass = "mt-2 h-12 w-full rounded-xl border border-blue-100 bg-white px-4 text-sm text-[#151b2d] outline-none transition placeholder:text-slate-400 focus:border-[#3867e8] focus:ring-4 focus:ring-blue-100/70";
-const buttonClass = "flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#3867E8] hover:bg-[#2F56C4] text-sm font-semibold text-white shadow-[0_8px_20px_rgba(37,99,235,0.18)] transition hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-60";
+const buttonClass = "flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#151923] text-sm font-semibold text-white shadow-sm transition hover:-translate-y-0.5 hover:bg-[#2A3040] disabled:cursor-not-allowed disabled:opacity-60";
 
 export default function ForgotPassword() {
   const navigate = useNavigate();
@@ -70,7 +71,7 @@ export default function ForgotPassword() {
   return <main className="auth-shell relative flex min-h-screen items-center justify-center overflow-hidden bg-[#f8fafc] p-4">
     <div className="pointer-events-none fixed inset-0 overflow-hidden"><div className="absolute -left-32 -top-40 h-[400px] w-[400px] rounded-full bg-blue-400/40 blur-[110px]"/><div className="absolute -right-20 top-0 h-[400px] w-[400px] rounded-full bg-blue-300/40 blur-[110px]"/><div className="absolute -bottom-40 left-1/3 h-[400px] w-[400px] rounded-full bg-blue-200/35 blur-[110px]"/></div>
     <section className="relative w-full max-w-md rounded-[26px] border border-white/90 bg-white/80 p-6 shadow-[0_25px_75px_-35px_rgba(44,39,94,0.35)] backdrop-blur-2xl sm:p-9">
-      <div className="mb-8 flex items-center gap-3"><span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#2f56c4] text-white shadow-lg"><ShieldCheck size={22}/></span><div><p className="font-bold text-[#151b2d]">AccessFlow</p><p className="text-[9px] tracking-[0.2em] text-slate-500">ACCESS MANAGEMENT</p></div></div>
+      <div className="mb-8 flex items-center gap-3"><BrandMark size={40}/><div><p className="font-bold text-[#151b2d]">AccessFlow</p><p className="text-[9px] tracking-[0.2em] text-slate-500">ACCESS MANAGEMENT</p></div></div>
       <div className="mb-6"><span className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-blue-50 text-[#2f56c4]">{stage === "otp" ? <Mail size={19}/> : stage === "success" ? <CheckCircle2 size={20}/> : <KeyRound size={19}/>}</span><p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#3867e8]">Account recovery</p><h1 className="mt-1.5 text-2xl font-bold tracking-tight text-[#151b2d]">{heading}</h1><p className="mt-2 text-sm leading-6 text-slate-500">{subheading}</p></div>
       {stage === "success" ? <div role="status" className="rounded-xl border border-emerald-100 bg-emerald-50 p-4 text-sm text-emerald-800">Password reset successfully. You can now sign in with your new password.</div> : <form onSubmit={submit} className="space-y-5">
         {stage === "email" && <label className="block text-sm font-medium text-[#334155]">Email address<input autoComplete="email" type="email" required value={email} onChange={(event) => setEmail(event.target.value)} placeholder="you@company.com" className={fieldClass}/></label>}

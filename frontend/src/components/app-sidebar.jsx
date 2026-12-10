@@ -8,9 +8,10 @@ import {
     SidebarHeader,
     SidebarRail,
 } from "@/components/ui/sidebar"
-import { ShieldCheck, LayoutDashboard, Building2Icon, UsersIcon, FrameIcon, ChartNoAxesColumn, ScrollTextIcon, UserIcon, GitBranch, ClipboardCheck, History } from "lucide-react"
+import { LayoutDashboard, Building2Icon, UsersIcon, FrameIcon, ChartNoAxesColumn, ScrollTextIcon, UserIcon, GitBranch, ClipboardCheck, History } from "lucide-react"
 import { NavManage } from "./nav-manage"
 import { useAuth } from "@/lib/AuthContext"
+import BrandMark from "@/components/BrandMark"
 
 export const navByRole = {
     super_admin: [
@@ -129,7 +130,7 @@ export function AppSidebar({ ...props }) {
         <Sidebar collapsible="icon" {...props}>
     <SidebarHeader className="sidebar-brand-wrap">
                 <div className="flex items-center gap-3 px-1 py-1">
-                    <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-blue-600 text-white"><ShieldCheck size={19} /></span>
+                    <BrandMark size={36} />
                     <span className="sidebar-brand-name">AccessFlow<span>ACCESS MANAGEMENT</span></span>
                 </div>
                 <div className="workspace-context mx-1 mt-3 flex items-center gap-2.5 rounded-lg border border-white/10 bg-white/[0.045] px-2.5 py-2">

@@ -16,7 +16,7 @@ export default function Dashboard() {
   const pending = requests.filter((item) => item.status === "PENDING");
   const recentlyDecided = requests.filter((item) => ["APPROVED", "REJECTED"].includes(item.status)).slice(0, 5);
 
-  return <main className="min-h-screen bg-slate-50 p-6 lg:p-8">
+  return <main className="dashboard-page dashboard-page--approver min-h-screen bg-slate-50 p-6 lg:p-8">
     <header className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end"><div><p className="text-sm font-medium text-blue-700">Approver workspace</p><h1 className="mt-1 text-3xl font-bold tracking-tight">Your review queue</h1><p className="mt-2 max-w-2xl text-sm text-slate-500">Review requests from your organization. Access provisioning remains an admin action.</p></div><Link to="/approver/requests" className="inline-flex items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-700">Open approvals <ArrowRight size={16}/></Link></header>
     {error && <p role="alert" className="mb-5 rounded-lg bg-red-50 p-4 text-sm text-red-700">Could not load approvals: {error}</p>}
     <div className="grid gap-5 xl:grid-cols-[minmax(0,1.55fr)_minmax(18rem,.8fr)]">

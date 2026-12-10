@@ -13,7 +13,7 @@ export default function DashBoard() {
       .catch((err) => setError(err.message))
       .finally(() => setLoading(false));
   }, []);
-  return <main className="min-h-screen bg-slate-50 p-6 lg:p-8">
+  return <main className="dashboard-page dashboard-page--super-admin min-h-screen bg-slate-50 p-6 lg:p-8">
     <header><p className="text-sm font-medium text-blue-700">Platform administration</p><h1 className="mt-1 text-3xl font-bold tracking-tight text-slate-900">Platform overview</h1><p className="mt-2 text-sm text-slate-500">Manage organization lifecycle and platform user status.</p></header>
     {error && <p role="alert" className="my-5 rounded-lg bg-red-50 p-4 text-sm text-red-700">Platform data could not be loaded: {error}</p>}
     <section className="mt-6 grid gap-5 xl:grid-cols-2">

@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { apiRequest } from "@/lib/api";
 import { ROLE_HOME, useAuth } from "@/lib/AuthContext";
+import BrandMark from "@/components/BrandMark";
 import {
   ShieldCheck,
   UserRound,
@@ -119,7 +120,7 @@ export default function Register() {
       {/* Main glass container */}
       <div className="relative grid w-full max-w-[1000px] gap-1.5 rounded-[26px] border border-white/90 bg-white/60 p-1.5 shadow-[0_25px_75px_-35px_rgba(44,39,94,0.35)] backdrop-blur-2xl lg:grid-cols-[1fr_1fr]">
         {/* Left visual panel */}
-        <section className="relative hidden overflow-hidden rounded-[21px] bg-gradient-to-br from-[#eaf0ff] via-white to-[#f5f8ff] p-7 text-[#172554] lg:flex lg:flex-col lg:justify-between xl:p-8">
+        <section className="relative hidden overflow-hidden rounded-[21px] bg-[#151923] p-7 text-white lg:flex lg:flex-col lg:justify-between xl:p-8">
           {/* Decorative glow */}
           <div className="absolute -left-20 top-10 h-60 w-60 rounded-full bg-[#3867e8]/25 blur-[70px]" />
           <div className="absolute right-0 top-5 h-64 w-64 rounded-full bg-[#eaf0ff]/10 blur-[75px]" />
@@ -127,9 +128,7 @@ export default function Register() {
 
           {/* Branding */}
           <div className="relative z-10 flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-blue-100 bg-white/80 text-[#3867e8] shadow-sm backdrop-blur-xl">
-              <ShieldCheck size={22} />
-            </div>
+            <BrandMark size={40} />
 
             <div>
               <p className="text-base font-bold tracking-tight">
@@ -146,8 +145,8 @@ export default function Register() {
             <div className="relative flex h-[220px] items-center justify-center">
               <div className="absolute bottom-7 h-8 w-44 rounded-full bg-blue-900/50 blur-2xl" />
 
-              <div className="absolute h-52 w-52 rounded-full border border-blue-200/70" />
-              <div className="absolute h-40 w-40 rounded-full border border-blue-200/70" />
+              <div className="absolute h-52 w-52 rounded-full border border-white/25" />
+              <div className="absolute h-40 w-40 rounded-full border border-white/35" />
 
               <div className="relative flex h-32 w-32 items-center justify-center rounded-full border border-white/80 bg-gradient-to-br from-white via-[#eaf0ff] to-[#3867e8] shadow-[inset_-12px_-15px_30px_rgba(37,99,235,0.22),inset_8px_8px_24px_rgba(255,255,255,0.9),0_20px_55px_rgba(37,99,235,0.22)]">
                 <div className="absolute left-5 top-4 h-6 w-16 rotate-[-35deg] rounded-full bg-white/80 blur-md" />
@@ -168,14 +167,14 @@ export default function Register() {
               </div>
 
               {/* Floating labels */}
-              <div className="absolute left-0 top-8 rounded-xl border border-blue-100 bg-white/85 px-3 py-2 shadow-lg backdrop-blur-xl">
+              <div className="absolute left-0 top-8 rounded-xl border border-white/40 bg-white/85 px-3 py-2 shadow-lg backdrop-blur-xl">
                 <p className="text-[9px] text-slate-600">Access status</p>
                 <p className="mt-0.5 text-xs font-bold text-[#151b2d]">
                   Protected
                 </p>
               </div>
 
-              <div className="absolute bottom-5 right-0 rounded-xl border border-blue-100 bg-white/85 px-3 py-2 shadow-lg backdrop-blur-xl">
+              <div className="absolute bottom-5 right-0 rounded-xl border border-white/40 bg-white/85 px-3 py-2 shadow-lg backdrop-blur-xl">
                 <p className="text-[9px] text-slate-600">Permissions</p>
                 <p className="mt-0.5 text-xs font-bold text-[#151b2d]">
                   Time-bound access
@@ -186,12 +185,12 @@ export default function Register() {
             <h1 className="mt-2 text-3xl font-bold leading-tight tracking-[-0.04em] xl:text-[38px]">
               SMART ACCESS.
               <br />
-              <span className="text-[#3867e8]">
+              <span className="text-[#8fb0ff]">
                 ZERO COMPLEXITY.
               </span>
             </h1>
 
-            <p className="mt-3 max-w-sm text-xs leading-6 text-slate-600 xl:text-sm">
+            <p className="mt-3 max-w-sm text-xs leading-6 text-slate-300 xl:text-sm">
               Simplify permissions, streamline approvals, and keep your
               organization's resources protected with AccessFlow.
             </p>
@@ -203,7 +202,7 @@ export default function Register() {
               (feature) => (
                 <span
                   key={feature}
-                  className="flex items-center gap-1.5 rounded-full border border-blue-100 bg-white/80 px-2.5 py-1.5 text-[10px] font-medium text-slate-600 backdrop-blur-lg"
+                  className="flex items-center gap-1.5 rounded-full border border-white/20 bg-white/5 px-2.5 py-1.5 text-[10px] font-medium text-slate-300 backdrop-blur-lg"
                 >
                   <CheckCircle2 size={12} />
                   {feature}
@@ -218,9 +217,7 @@ export default function Register() {
           <div className="w-full max-w-[370px]">
             {/* Mobile branding */}
             <div className="mb-5 flex items-center gap-3 lg:hidden">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#2f56c4] text-white shadow-lg">
-                <ShieldCheck size={22} />
-              </div>
+              <BrandMark size={40} />
 
               <div>
                 <p className="text-base font-bold text-[#151b2d]">
@@ -420,7 +417,7 @@ export default function Register() {
               <button
                 type="submit"
                 disabled={submitting}
-                className="group flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#3867E8] hover:bg-[#2F56C4] text-sm font-semibold text-white shadow-[0_8px_20px_rgba(37,99,235,0.18)] transition duration-200 hover:-translate-y-0.5 hover:shadow-lg active:translate-y-0"
+                className="group flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#151923] text-sm font-semibold text-white shadow-sm transition duration-200 hover:-translate-y-0.5 hover:bg-[#2A3040] hover:shadow-lg active:translate-y-0"
               >
                 {submitting ? "Creating account…" : "Create account"}
                 <ArrowRight
@@ -433,7 +430,7 @@ export default function Register() {
               <label htmlFor="signup-otp" className="block text-xs font-medium text-[#334155]">6-digit verification code</label>
               <input id="signup-otp" name="otp" type="text" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} value={otp} onChange={(event) => { setOtp(event.target.value.replace(/\D/g, "").slice(0, 6)); setError(""); }} placeholder="000000" required className="h-12 w-full rounded-xl border border-blue-100 bg-white px-4 text-center text-xl font-semibold tracking-[0.45em] text-[#151b2d] outline-none focus:border-[#3867e8] focus:ring-4 focus:ring-blue-100/70" />
               {error && <p role="alert" className="rounded-lg border border-rose-100 bg-rose-50 px-3 py-2 text-xs text-rose-600">{error}</p>}
-              <button type="submit" disabled={submitting} className="group flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#3867E8] hover:bg-[#2F56C4] text-sm font-semibold text-white shadow-[0_8px_20px_rgba(37,99,235,0.18)] disabled:opacity-60">{submitting ? "Verifying…" : "Verify email"}<ArrowRight size={16}/></button>
+              <button type="submit" disabled={submitting} className="group flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#151923] text-sm font-semibold text-white shadow-sm hover:bg-[#2A3040] disabled:opacity-60">{submitting ? "Verifying…" : "Verify email"}<ArrowRight size={16}/></button>
               <div className="flex items-center justify-between text-xs"><button type="button" disabled={resendAfter > 0 || submitting} onClick={resendOtp} className="font-semibold text-[#3867e8] disabled:text-slate-400">Resend code</button><span className="text-slate-500">{resendAfter > 0 ? `Available in ${resendAfter}s` : "You can request a new code"}</span></div>
               <button type="button" onClick={() => { setStep("details"); setError(""); setNotice(""); setOtp(""); }} className="w-full text-xs text-slate-500 hover:text-slate-700">Back to signup details</button>
             </form>}

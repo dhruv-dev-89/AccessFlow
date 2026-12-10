@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { apiRequest } from "@/lib/api";
 import { ROLE_HOME, useAuth } from "@/lib/AuthContext";
+import BrandMark from "@/components/BrandMark";
 import {
   ShieldCheck,
   Mail,
@@ -76,7 +77,7 @@ export default function Login() {
       {/* Main glass container */}
       <div className="relative grid w-full max-w-[1000px] gap-1.5 rounded-[26px] border border-white/90 bg-white/60 p-1.5 shadow-[0_25px_75px_-35px_rgba(44,39,94,0.35)] backdrop-blur-2xl lg:grid-cols-[1fr_1fr]">
         {/* Left visual panel */}
-        <section className="relative hidden overflow-hidden rounded-[21px] bg-gradient-to-br from-[#eaf0ff] via-white to-[#f5f8ff] p-7 text-[#172554] lg:flex lg:flex-col lg:justify-between xl:p-8">
+        <section className="relative hidden overflow-hidden rounded-[21px] bg-[#151923] p-7 text-white lg:flex lg:flex-col lg:justify-between xl:p-8">
           {/* Decorative glow */}
           <div className="absolute -left-20 top-10 h-60 w-60 rounded-full bg-[#3867e8]/25 blur-[70px]" />
           <div className="absolute right-0 top-5 h-64 w-64 rounded-full bg-[#eaf0ff]/10 blur-[75px]" />
@@ -84,9 +85,7 @@ export default function Login() {
 
           {/* Branding */}
           <div className="relative z-10 flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-blue-100 bg-white/80 text-[#3867e8] shadow-sm backdrop-blur-xl">
-              <ShieldCheck size={22} />
-            </div>
+            <BrandMark size={40} />
 
             <div>
               <p className="text-base font-bold tracking-tight">
@@ -103,8 +102,8 @@ export default function Login() {
             <div className="relative flex h-[220px] items-center justify-center">
               <div className="absolute bottom-7 h-8 w-44 rounded-full bg-blue-900/20 blur-2xl" />
 
-              <div className="absolute h-52 w-52 rounded-full border border-blue-200/70" />
-              <div className="absolute h-40 w-40 rounded-full border border-blue-200/70" />
+              <div className="absolute h-52 w-52 rounded-full border border-white/25" />
+              <div className="absolute h-40 w-40 rounded-full border border-white/35" />
 
               <div className="relative flex h-32 w-32 items-center justify-center rounded-full border border-white/80 bg-gradient-to-br from-white via-[#eaf0ff] to-[#3867e8] shadow-[inset_-12px_-15px_30px_rgba(37,99,235,0.22),inset_8px_8px_24px_rgba(255,255,255,0.9),0_20px_55px_rgba(37,99,235,0.22)]">
                 <div className="absolute left-5 top-4 h-6 w-16 rotate-[-35deg] rounded-full bg-white/80 blur-md" />
@@ -125,14 +124,14 @@ export default function Login() {
               </div>
 
               {/* Floating labels */}
-              <div className="absolute left-0 top-8 rounded-xl border border-blue-100 bg-white/85 px-3 py-2 shadow-lg backdrop-blur-xl">
+              <div className="absolute left-0 top-8 rounded-xl border border-white/40 bg-white/85 px-3 py-2 shadow-lg backdrop-blur-xl">
                 <p className="text-[9px] text-slate-600">Account status</p>
                 <p className="mt-0.5 text-xs font-bold text-[#151b2d]">
                   Protected
                 </p>
               </div>
 
-              <div className="absolute bottom-5 right-0 rounded-xl border border-blue-100 bg-white/85 px-3 py-2 shadow-lg backdrop-blur-xl">
+              <div className="absolute bottom-5 right-0 rounded-xl border border-white/40 bg-white/85 px-3 py-2 shadow-lg backdrop-blur-xl">
                 <p className="text-[9px] text-slate-600">Your workspace</p>
                 <p className="mt-0.5 text-xs font-bold text-[#151b2d]">
                   Secure access
@@ -143,12 +142,12 @@ export default function Login() {
             <h1 className="mt-2 text-3xl font-bold leading-tight tracking-[-0.04em] xl:text-[38px]">
               WELCOME BACK.
               <br />
-                <span className="text-[#3867e8]">
+                <span className="text-[#8fb0ff]">
                 ACCESS WITH CONFIDENCE.
               </span>
             </h1>
 
-            <p className="mt-3 max-w-sm text-xs leading-6 text-slate-600 xl:text-sm">
+            <p className="mt-3 max-w-sm text-xs leading-6 text-slate-300 xl:text-sm">
               Your workspace for secure permissions, transparent approvals,
               and controlled resource access.
             </p>
@@ -160,7 +159,7 @@ export default function Login() {
               (feature) => (
                 <span
                   key={feature}
-                  className="flex items-center gap-1.5 rounded-full border border-blue-100 bg-white/80 px-2.5 py-1.5 text-[10px] font-medium text-slate-600 backdrop-blur-lg"
+                  className="flex items-center gap-1.5 rounded-full border border-white/20 bg-white/5 px-2.5 py-1.5 text-[10px] font-medium text-slate-300 backdrop-blur-lg"
                 >
                   <CheckCircle2 size={12} />
                   {feature}
@@ -175,9 +174,7 @@ export default function Login() {
           <div className="w-full max-w-[370px]">
             {/* Mobile branding */}
             <div className="mb-5 flex items-center gap-3 lg:hidden">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#2f56c4] text-white shadow-lg">
-                <ShieldCheck size={22} />
-              </div>
+              <BrandMark size={40} />
 
               <div>
                 <p className="text-base font-bold text-[#151b2d]">
@@ -310,7 +307,7 @@ export default function Login() {
               <button
                 type="submit"
                 disabled={submitting}
-                className="group flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#3867E8] hover:bg-[#2F56C4] text-sm font-semibold text-white shadow-[0_8px_20px_rgba(37,99,235,0.18)] transition duration-200 hover:-translate-y-0.5 hover:shadow-lg active:translate-y-0"
+                className="group flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#151923] text-sm font-semibold text-white shadow-sm transition duration-200 hover:-translate-y-0.5 hover:bg-[#2A3040] hover:shadow-lg active:translate-y-0"
               >
                 {submitting ? "Signing in…" : "Sign in"}
                 <ArrowRight
