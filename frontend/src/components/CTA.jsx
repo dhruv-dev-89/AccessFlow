@@ -9,7 +9,7 @@ const CTA = () => {
       {/* Decorative Background */}
       <div className="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full bg-blue-300/30 blur-3xl"></div>
 
-      <div className="pointer-events-none absolute -bottom-24 -left-16 h-56 w-56 rounded-full bg-indigo-300/20 blur-3xl"></div>
+      <div className="pointer-events-none absolute -bottom-24 -left-16 h-56 w-56 rounded-full bg-blue-300/20 blur-3xl"></div>
 
       <div className="relative z-10 mx-auto max-w-2xl">
 

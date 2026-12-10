@@ -243,7 +243,7 @@ export default function Approvers() {
     blue: "bg-blue-50 text-blue-600",
     green: "bg-emerald-50 text-emerald-600",
     orange: "bg-orange-50 text-orange-600",
-    purple: "bg-purple-50 text-purple-600",
+    purple: "bg-blue-50 text-blue-600",
   };
 
   return (

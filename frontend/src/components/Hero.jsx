@@ -37,7 +37,7 @@ function Hero() {
       Access when you need it.
       <br />
 
-      <span className="bg-gradient-to-r from-blue-600 via-indigo-500 to-blue-600 bg-clip-text text-transparent">
+      <span className="bg-gradient-to-r from-blue-600 via-blue-500 to-blue-600 bg-clip-text text-transparent">
         Gone when you don't.
       </span>
     </h1>

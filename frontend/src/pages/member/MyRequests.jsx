@@ -159,7 +159,7 @@ export default function MyRequests() {
         </div>
 
         {/* Banner */}
-        <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#2539c9] to-[#5141d8] p-6 text-white sm:p-7">
+        <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#2563eb] to-[#1d4ed8] p-6 text-white sm:p-7">
           <div className="relative z-10 max-w-2xl">
             <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-xs font-medium">
               <FileText size={14} />
@@ -319,7 +319,7 @@ export default function MyRequests() {
 
                     <td className="px-6 py-4">
                       <div className="flex items-center gap-2">
-                        <div className="flex h-8 w-8 items-center justify-center rounded-full bg-indigo-50 text-xs font-bold text-indigo-600">
+                        <div className="flex h-8 w-8 items-center justify-center rounded-full bg-blue-50 text-xs font-bold text-blue-600">
                           {request.approver
                             .split(" ")
                             .map((word) => word[0])

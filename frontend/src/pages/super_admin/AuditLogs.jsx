@@ -164,7 +164,7 @@ const AuditLogs = () => {
           title="User Activities"
           value={logs.filter((log) => log.category === "User").length}
           icon={Users}
-          iconStyle="bg-purple-50 text-purple-600"
+          iconStyle="bg-blue-50 text-blue-600"
         />
         <StatCard
           title="Organization Activities"

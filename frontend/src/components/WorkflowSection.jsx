@@ -25,7 +25,7 @@ const WorkflowSection = () => {
     description: "Get access once your request is approved.",
     bgColor: "rgba(237, 233, 254, 0.60)",
     textColor: "#312E81",
-    accentColor: "#6D28D9",
+    accentColor: "#2563eb",
   },
   {
     id: "04",
@@ -40,7 +40,7 @@ const WorkflowSection = () => {
     <div className="relative mx-auto flex w-full flex-col items-center gap-4 px-4 py-8 sm:px-6">
       <h2 className="text-center text-3xl font-semibold tracking-tight text-slate-900 sm:text-4xl lg:text-6xl">
         How AccessFlow Works
-        <span className="mt-2 block bg-gradient-to-r from-blue-600 via-indigo-500 to-blue-600 bg-clip-text text-transparent">
+        <span className="mt-2 block bg-gradient-to-r from-blue-600 via-blue-500 to-blue-600 bg-clip-text text-transparent">
           Step by step.
         </span>
       </h2>

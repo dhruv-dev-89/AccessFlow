@@ -121,9 +121,9 @@ function LandingPage() {
 
                 {/* WITH ACCESSFLOW */}
                 <div className="group relative">
-                  <div className="absolute -inset-px rounded-[26px] bg-gradient-to-br from-blue-300/70 via-indigo-200/40 to-emerald-200/50 opacity-90 blur-[1px]" />
+                  <div className="absolute -inset-px rounded-[26px] bg-gradient-to-br from-blue-300/70 via-blue-200/40 to-blue-200/50 opacity-90 blur-[1px]" />
 
-                  <div className="relative h-full overflow-hidden rounded-[25px] border border-blue-200/80 bg-gradient-to-br from-white/95 via-blue-50/85 to-indigo-50/75 p-7 shadow-[0_22px_70px_rgba(37,99,235,0.09)] backdrop-blur-xl transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_28px_80px_rgba(37,99,235,0.14)] sm:p-9">
+                  <div className="relative h-full overflow-hidden rounded-[25px] border border-blue-200/80 bg-gradient-to-br from-white/95 via-blue-50/85 to-blue-50/75 p-7 shadow-[0_22px_70px_rgba(37,99,235,0.09)] backdrop-blur-xl transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_28px_80px_rgba(37,99,235,0.14)] sm:p-9">
 
                     {/* Ambient glow */}
                     <div
@@ -132,7 +132,7 @@ function LandingPage() {
                     />
 
                     {/* Decorative accent */}
-                    <div className="absolute left-0 top-0 h-1 w-full bg-gradient-to-r from-blue-600 via-indigo-500 to-emerald-400" />
+                    <div className="absolute left-0 top-0 h-1 w-full bg-gradient-to-r from-blue-600 via-blue-500 to-emerald-400" />
 
                     <div className="relative flex items-center justify-between gap-4">
                       <div>
