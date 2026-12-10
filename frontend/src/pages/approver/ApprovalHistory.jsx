@@ -60,7 +60,7 @@ export default function ApprovalHistory() {
   }, [history, search, statusFilter]);
 
   return (
-    <div className="min-h-screen bg-[#f8fafc] p-4 sm:p-6 lg:p-8">
+    <div className="approver-history-page min-h-screen bg-[#f8fafc] p-4 sm:p-6 lg:p-8">
       {apiError && <p role="alert" className="mb-4 rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">{apiError}</p>}
       <div className="mx-auto max-w-[1500px] space-y-6">
 

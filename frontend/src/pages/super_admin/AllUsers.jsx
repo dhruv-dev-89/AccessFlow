@@ -15,7 +15,7 @@ export default function AllUsers() {
     catch (e) { setError(e.message); }
   };
   const shown = users.filter((user) => `${user.name} ${user.email} ${labels[user.role]}`.toLowerCase().includes(search.toLowerCase()));
-  return <main className="space-y-6 p-4 sm:p-6 lg:p-8">
+  return <main className="superadmin-list-page space-y-6 p-4 sm:p-6 lg:p-8">
     <header><h1 className="text-2xl font-bold text-slate-900">Platform users</h1><p className="mt-1 text-sm text-slate-500">Manage account status. Organization memberships and activity are not available here.</p></header>
     {error && <p role="alert" className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p>}
     <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">

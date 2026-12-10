@@ -247,7 +247,7 @@ export default function Approvers() {
   };
 
   return (
-    <div className="min-h-screen bg-[#f8fafc] px-4 py-6 sm:px-6 lg:px-8">
+    <div className="admin-approvers-page min-h-screen bg-[#f8fafc] px-4 py-6 sm:px-6 lg:px-8">
       {apiError && <p role="alert" className="mb-4 rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">{apiError}</p>}
 
       {/* Header */}

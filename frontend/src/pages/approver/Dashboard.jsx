@@ -15,10 +15,38 @@ export default function Dashboard() {
   }, []);
   const pending = requests.filter((item) => item.status === "PENDING");
   const recentlyDecided = requests.filter((item) => ["APPROVED", "REJECTED"].includes(item.status)).slice(0, 5);
+  const reviewed = requests.filter((item) => ["APPROVED", "REJECTED"].includes(item.status));
+  const decisionStatus = [
+    { label: "Pending", count: pending.length, tone: "pending" },
+    { label: "Approved", count: requests.filter((item) => item.status === "APPROVED").length, tone: "approved" },
+    { label: "Rejected", count: requests.filter((item) => item.status === "REJECTED").length, tone: "declined" },
+  ];
+  const requestTotal = Math.max(requests.length, 1);
+  const today = new Date();
+  const decisionVolume = Array.from({ length: 7 }, (_, index) => {
+    const date = new Date(today);
+    date.setHours(0, 0, 0, 0);
+    date.setDate(today.getDate() - (6 - index));
+    const nextDay = new Date(date);
+    nextDay.setDate(date.getDate() + 1);
+    const count = reviewed.filter((item) => {
+      const reviewedAt = new Date(item.approval?.approvalTime);
+      return !Number.isNaN(reviewedAt.getTime()) && reviewedAt >= date && reviewedAt < nextDay;
+    }).length;
+    return { date, label: date.toLocaleDateString(undefined, { weekday: "short" }), count };
+  });
+  const maxDecisionVolume = Math.max(...decisionVolume.map((item) => item.count), 1);
 
   return <main className="approver-dashboard min-h-screen bg-slate-50 p-6 lg:p-8">
     <header className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end"><div><p className="text-sm font-medium text-blue-700">Approver workspace</p><h1 className="mt-1 text-3xl font-bold tracking-tight">Your review queue</h1><p className="mt-2 max-w-2xl text-sm text-slate-500">Review requests from your organization. Access provisioning remains an admin action.</p></div><Link to="/approver/requests" className="inline-flex items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-700">Open approvals <ArrowRight size={16}/></Link></header>
     {error && <p role="alert" className="mb-5 rounded-lg bg-red-50 p-4 text-sm text-red-700">Could not load approvals: {error}</p>}
+    <section className="approver-metric-strip" aria-label="Approval overview">{[
+      ["Awaiting your decision", pending.length, "pending", "/approver/requests"],
+      ["Reviewed", reviewed.length, "all decisions", "/approver/history"],
+      ["Approved", decisionStatus[1].count, "requests", "/approver/history"],
+      ["Rejected", decisionStatus[2].count, "requests", "/approver/history"],
+    ].map(([label, value, hint, to]) => <Link key={label} to={to} className="approver-metric-item"><span>{label}</span><strong>{loading ? "—" : value}</strong><small>{hint}</small></Link>)}</section>
+    <section className="approver-insights-panel"><header><div><p className="workspace-eyebrow">Recent decision activity</p><h2>Reviews over the last 7 days</h2></div><span>{loading ? "—" : `${reviewed.length} reviewed`}</span></header><div className="approver-chart" role="img" aria-label={`Approvals recorded over the last seven days: ${decisionVolume.map((item) => `${item.label} ${item.count}`).join(", ")}`}>{decisionVolume.map((item) => <div className="approver-chart-day" key={item.date.toISOString()} title={`${item.date.toLocaleDateString()}: ${item.count} decisions`}><span>{loading ? "" : item.count || ""}</span><i style={{ height: `${loading ? 0 : Math.max(item.count ? 8 : 2, (item.count / maxDecisionVolume) * 100)}%` }}/><small>{item.label}</small></div>)}</div></section>
     <div className="approver-queue-layout grid gap-5 xl:grid-cols-[minmax(0,1.7fr)_minmax(18rem,.7fr)]">
       <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
         <header className="flex items-center justify-between border-b border-slate-100 px-5 py-4"><div><h2 className="font-semibold text-slate-900">Needs your decision</h2><p className="mt-1 text-sm text-slate-500">Requests currently waiting for an eligible approver.</p></div><span className="rounded-md bg-amber-50 px-2 py-1 text-xs font-semibold text-amber-800">{pending.length} pending</span></header>
