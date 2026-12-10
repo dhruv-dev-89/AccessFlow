@@ -79,7 +79,11 @@ const accessRequest = async (req, res) => {
                 reason: reason.trim(), requestedById: Number(userId), resourceId: parsedResourceId, approverId: assignedApprover?.id ?? null,
             } });
             const reviewers = await tx.user.findMany({
-                where: { organizationId: req.user.organizationId, isActive: true, role: { in: ["ADMIN", "APPROVER"] } }, select: { id: true },
+                where: {
+                    organizationId: req.user.organizationId,
+                    isActive: true,
+                    role: req.user.role === "APPROVER" ? "ADMIN" : { in: ["ADMIN", "APPROVER"] },
+                }, select: { id: true },
             });
             if (reviewers.length) await tx.notification.createMany({
                 data: reviewers.map(({ id }) => ({ userId: id, accessRequestId: created.id, title: "New access request", message: `${req.user.name} requested access to ${resource.name}.` })),
@@ -107,9 +111,13 @@ const getAllAccessRequests=async (req,res)=>{
     try {
         const accessRequests=await prisma.accessRequest.findMany({
             where:{
-                resource: { organizationId: req.user.organizationId }
+                resource: { organizationId: req.user.organizationId },
+                ...(req.user.role === "APPROVER" ? {
+                    approverId: req.user.id,
+                    requestedBy: { role: "MEMBER" },
+                } : {}),
             },
-            include: { requestedBy: { select: { id: true, name: true, email: true, githubLogin: true } }, approver: { select: { id: true, name: true } }, resource: { select: { id: true, name: true, provider: true, resourceType: true, externalUrl: true, metadata: true, integration: { select: { accountType: true } } } }, approval: true, accessGrant: true }
+            include: { requestedBy: { select: { id: true, name: true, email: true, githubLogin: true, role: true } }, approver: { select: { id: true, name: true } }, resource: { select: { id: true, name: true, provider: true, resourceType: true, externalUrl: true, metadata: true, integration: { select: { accountType: true } } } }, approval: true, accessGrant: true }
         });
 
         res.status(200).json({accessRequests});

@@ -1,9 +1,5 @@
 "use client"
 
-import * as React from "react"
-
-import { NavMain } from "@/components/nav-main"
-import { NavProjects } from "@/components/nav-projects"
 import { NavUser } from "@/components/nav-user"
 import {
     Sidebar,
@@ -12,92 +8,16 @@ import {
     SidebarHeader,
     SidebarRail,
 } from "@/components/ui/sidebar"
-import { GalleryVerticalEndIcon, AudioLinesIcon, TerminalIcon, TerminalSquareIcon, BotIcon, BookOpenIcon, Settings2Icon, FrameIcon, PieChartIcon, MapIcon, Building2Icon, UsersIcon, Divide, ScrollTextIcon, UserIcon } from "lucide-react"
+import { ShieldCheck, LayoutDashboard, Building2Icon, UsersIcon, FrameIcon, ChartNoAxesColumn, ScrollTextIcon, UserIcon, GitBranch, ClipboardCheck, History } from "lucide-react"
 import { NavManage } from "./nav-manage"
 import { useAuth } from "@/lib/AuthContext"
 
-const data = {
-    user: {
-        name: "shadcn",
-        email: "m@example.com",
-        avatar: "/avatars/shadcn.jpg",
-    },
-    teams: [
-        {
-            name: "Access Flow",
-            logo: (
-                <GalleryVerticalEndIcon
-                />
-            ),
-            plan: "Enterprise",
-        }
-    ],
-    main: [
-        {
-            name: "Users",
-        },
-        {
-            name: "Organizations",
-        }
-    ],
-    navMain: [
-        {
-            title: "GitHub",
-            url: "#",
-            icon: (
-                <img className="h-5 w-5" src="/images/github.png" alt="" srcset="" />
-            ),
-            isActive: true,
-            items: [
-                {
-                    title: "History",
-                    url: "#",
-                },
-                {
-                    title: "Starred",
-                    url: "#",
-                },
-                {
-                    title: "Settings",
-                    url: "#",
-                },
-            ],
-        }
-    ],
-    Requests: [
-        {
-            name: "Access Requests",
-            url: "#",
-            icon: (
-                <FrameIcon
-                />
-            ),
-        },
-        {
-            name: "Access Grants",
-            url: "#",
-            icon: (
-                <PieChartIcon
-                />
-            ),
-        },
-        {
-            name: "Approved",
-            url: "#",
-            icon: (
-                <MapIcon
-                />
-            ),
-        },
-    ],
-}
-
-const navByRole = {
+export const navByRole = {
     super_admin: [
         {
             title: "Overview",
             items: [
-                { name: "Dashboard", url: "/dashboard", icon: <PieChartIcon /> },
+                { name: "Overview", url: "/dashboard", icon: <LayoutDashboard /> },
             ],
         },
         {
@@ -107,20 +27,21 @@ const navByRole = {
                 { name: "All Users", url: "/all-users", icon: <UsersIcon /> },
             ],
         },
+        { title: "Account", items: [{ name: "Profile", url: "/profile", icon: <UserIcon /> }] },
     ],
 
     org_admin: [
         {
             title: "Overview",
             items: [
-                { name: "Dashboard", url: "/org-admin/dashboard", icon: <PieChartIcon /> },
+                { name: "Dashboard", url: "/org-admin/dashboard", icon: <LayoutDashboard /> },
             ],
         },
         {
             title: "Management",
             items: [
                 { name: "Members", url: "/org/members", icon: <UsersIcon /> },
-                { name: "Resources", url: "/org/resources", icon: <Building2Icon /> },
+                { name: "Resources", url: "/org/resources", icon: <GitBranch /> },
                 { name: "Approvers", url: "/org/approvers", icon: <UsersIcon /> },
                 { name: "Join Requests", url: "/org/join-requests", icon: <UserIcon /> },
             ],
@@ -129,7 +50,7 @@ const navByRole = {
             title: "Access Management",
             items: [
                 { name: "Access Requests", url: "/access-requests", icon: <FrameIcon /> },
-                { name: "Access Grants", url: "/access-grants", icon: <PieChartIcon /> },
+                { name: "Access Grants", url: "/access-grants", icon: <ChartNoAxesColumn /> },
             ],
         },
         {
@@ -138,21 +59,36 @@ const navByRole = {
             { name: "Audit Logs", url: "/org/audit-logs", icon: <ScrollTextIcon /> },
             ],
         },
+        { title: "Account", items: [{ name: "Profile", url: "/profile", icon: <UserIcon /> }] },
     ],
 
     approver: [
         {
             title: "Overview",
             items: [
-                { name: "Dashboard", url: "/approver/dashboard", icon: <PieChartIcon /> },
+                { name: "Dashboard", url: "/approver/dashboard", icon: <LayoutDashboard /> },
+            ],
+        },
+        {
+            title: "My Access",
+            items: [
+                { name: "Available Resources", url: "/member/resources", icon: <GitBranch /> },
+                { name: "My Access Requests", url: "/member/requests", icon: <FrameIcon /> },
+                { name: "My Grants", url: "/member/grants", icon: <ChartNoAxesColumn /> },
+                { name: "My Logs", url: "/member/logs", icon: <ScrollTextIcon /> },
             ],
         },
         {
             title: "Approvals",
             items: [
-                { name: "Pending Requests", url: "/approver/requests", icon: <FrameIcon /> },
-                { name: "Approval History", url: "/approver/history", icon: <PieChartIcon /> },
-                { name: "Resources", url: "/approver/resources", icon: <Building2Icon /> },
+                { name: "Pending Approvals", url: "/approver/requests", icon: <ClipboardCheck /> },
+                { name: "Approval History", url: "/approver/history", icon: <History /> },
+            ],
+        },
+        {
+            title: "Account",
+            items: [
+                { name: "Profile", url: "/profile", icon: <UserIcon /> },
             ],
         }
     ],
@@ -161,18 +97,19 @@ const navByRole = {
         {
             title: "Overview",
             items: [
-                { name: "Dashboard", url: "/member/dashboard", icon: <PieChartIcon /> },
+                { name: "Dashboard", url: "/member/dashboard", icon: <LayoutDashboard /> },
             ],
         },
         {
             title: "My Access",
             items: [
-                { name: "Available Resources", url: "/member/resources", icon: <Building2Icon /> },
+                { name: "Available Resources", url: "/member/resources", icon: <GitBranch /> },
                 { name: "My Requests", url: "/member/requests", icon: <FrameIcon /> },
-                { name: "My Grants", url: "/member/grants", icon: <PieChartIcon /> },
+                { name: "My Grants", url: "/member/grants", icon: <ChartNoAxesColumn /> },
                 { name: "My Logs", url: "/member/logs", icon: <ScrollTextIcon /> },
             ],
         },
+        { title: "Account", items: [{ name: "Profile", url: "/profile", icon: <UserIcon /> }] },
     ],
 };
 
@@ -190,20 +127,15 @@ export function AppSidebar({ ...props }) {
     })
     return (
         <Sidebar collapsible="icon" {...props}>
-            <SidebarHeader>
-                <h2 className="flex items-center gap-2">
-                <div
-                    className="flex h-9 w-9 items-center justify-center rounded-xl text-sm font-semibold"
-                    style={{
-                    backgroundColor: "#111827",
-                    color: "#ffffff",
-                    boxShadow: "0 5px 18px rgba(15, 23, 42, 0.14)",
-                    }}
-                >
-                    A
+    <SidebarHeader className="sidebar-brand-wrap">
+                <div className="flex items-center gap-3 px-1 py-1">
+                    <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#d7ef9b] text-[#17202b]"><ShieldCheck size={19} /></span>
+                    <span className="sidebar-brand-name">AccessFlow<span>ACCESS MANAGEMENT</span></span>
                 </div>
-                Access Flow
-                </h2>            
+                <div className="workspace-context mx-1 mt-3 flex items-center gap-2.5 rounded-lg border border-white/10 bg-white/[0.045] px-2.5 py-2">
+                    <span className="workspace-context-mark">{user?.organization?.name?.slice(0, 1)?.toUpperCase() || "A"}</span>
+                    <span className="min-w-0 flex-1"><strong className="block truncate">{user?.organization?.name || (user?.organizationId ? "Organization workspace" : "Personal workspace")}</strong><small>{user?.role?.replaceAll("_", " ") || "Workspace"}</small></span>
+                </div>
             </SidebarHeader>
             <SidebarContent>
                 {visibleGroups.map((group) => (

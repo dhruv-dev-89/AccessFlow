@@ -37,6 +37,11 @@ const authMiddleware=async (req,res,next)=>{
             });
         }
 
+        if (user.organizationId) {
+            const organization = await prisma.organization.findUnique({ where: { id: user.organizationId }, select: { isActive: true } });
+            if (!organization?.isActive) return res.status(403).json({ message: "Organization is inactive" });
+        }
+
         req.user = user;
 
         next();

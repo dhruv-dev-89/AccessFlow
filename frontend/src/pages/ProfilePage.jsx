@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { apiRequest } from "@/lib/api";
 import { useAuth } from "@/lib/AuthContext";
+import { CircleUserRound, Mail, Shield, Save, Building2 } from "lucide-react";
 
 export default function ProfilePage() {
   const { user, refreshUser } = useAuth();
@@ -15,5 +16,18 @@ export default function ProfilePage() {
     catch (requestError) { setError(requestError.message); }
     finally { setBusy(false); }
   };
-  return <div className="min-h-screen bg-[#f8fafc] p-6"><form onSubmit={save} className="mx-auto max-w-2xl space-y-5 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm"><div><p className="text-sm text-blue-700">Account</p><h1 className="mt-1 text-2xl font-bold text-slate-900">Profile</h1><p className="mt-2 text-sm text-slate-500">Your role is managed by your organization and cannot be changed here.</p></div><div className="grid gap-4 sm:grid-cols-2"><label className="text-sm font-medium text-slate-700">Full name<input required minLength={2} value={form.name} onChange={e => setForm({ ...form, name: e.target.value })} className="mt-2 w-full rounded-xl border border-slate-200 px-4 py-3"/></label><label className="text-sm font-medium text-slate-700">Email<input required type="email" value={form.email} onChange={e => setForm({ ...form, email: e.target.value })} className="mt-2 w-full rounded-xl border border-slate-200 px-4 py-3"/></label></div><p className="text-sm text-slate-500">Role: <strong>{user?.role}</strong></p>{error && <p role="alert" className="text-sm text-red-600">{error}</p>}{message && <p role="status" className="text-sm text-emerald-700">{message}</p>}<button disabled={busy} className="rounded-xl bg-blue-600 px-5 py-3 font-semibold text-white disabled:opacity-50">{busy ? "Saving…" : "Save profile"}</button></form></div>;
+  const initials = (user?.name || "U").trim().split(/\s+/).map((part) => part[0]).join("").slice(0, 2).toUpperCase();
+  return <div className="workspace-page profile-workspace">
+    <header className="workspace-page-header"><div><span className="workspace-eyebrow">ACCOUNT</span><h1>Profile & preferences</h1><p>Manage the personal details used across your AccessFlow workspace.</p></div></header>
+    <div className="profile-layout">
+      <aside className="profile-summary"><span className="profile-avatar">{initials}</span><h2>{user?.name || "Your profile"}</h2><p>{user?.email}</p><div><Shield size={15}/><span>{user?.role?.replaceAll("_", " ") || "Member"}</span></div>{user?.organization?.name && <div><Building2 size={15}/><span>{user.organization.name}</span></div>}<small>Role and organization membership are managed by your organization.</small></aside>
+      <form onSubmit={save} className="profile-form">
+        <header><CircleUserRound size={18}/><div><h2>Personal information</h2><p>These details identify your account in requests and audit activity.</p></div></header>
+        <label>Full name<span><CircleUserRound size={16}/><input required minLength={2} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })}/></span></label>
+        <label>Email address<span><Mail size={16}/><input required type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })}/></span></label>
+        {error && <p role="alert" className="workspace-alert">{error}</p>}{message && <p role="status" className="profile-success">{message}</p>}
+        <footer><button disabled={busy}><Save size={15}/>{busy ? "Saving…" : "Save changes"}</button></footer>
+      </form>
+    </div>
+  </div>;
 }

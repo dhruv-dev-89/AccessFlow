@@ -36,8 +36,8 @@ try {
     const password = await bcrypt.hash(process.env[`${account.prefix}_PASSWORD`], 12);
     await prisma.user.upsert({
       where: { email },
-      create: { name: process.env[`${account.prefix}_NAME`].trim(), email, password, role: account.role, organizationId: account.organizationId, isActive: true },
-      update: { name: process.env[`${account.prefix}_NAME`].trim(), password, role: account.role, organizationId: account.organizationId, isActive: true },
+      create: { name: process.env[`${account.prefix}_NAME`].trim(), email, password, role: account.role, organizationId: account.organizationId, isActive: true, emailVerifiedAt: new Date() },
+      update: { name: process.env[`${account.prefix}_NAME`].trim(), password, role: account.role, organizationId: account.organizationId, isActive: true, emailVerifiedAt: new Date() },
     });
   }
   console.log("Local test organization and four role accounts are ready. Credentials were not printed.");

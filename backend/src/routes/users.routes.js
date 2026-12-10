@@ -1,9 +1,7 @@
 import express from "express";
-import {addExistingOrganizationMember, assignOrganizationApprover, createUser, deleteUser, getAvailableOrganizationMembers, getEligibleApprovers, getMe, getOrganizationDirectory, getUserById, getUsers, removeOrganizationApprover, setOrganizationUserStatus, updateOrganizationUser, updateUserDetails} from "../controllers/users.controller.js"
+import {addExistingOrganizationMember, assignOrganizationApprover, deleteUser, getAvailableOrganizationMembers, getEligibleApprovers, getMe, getOrganizationDirectory, getUserById, getUsers, removeOrganizationApprover, setOrganizationUserStatus, updateOrganizationUser, updateUserDetails} from "../controllers/users.controller.js"
 import { authMiddleware, authorize } from "../middlewares/authMiddleware.js";
 const router=express.Router();
-
-router.post("/createuser",createUser);
 
 router.post("/users",authMiddleware,authorize("ADMIN"),getUsers);
 router.get("/organization/users",authMiddleware,authorize("ADMIN"),getUsers);

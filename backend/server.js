@@ -1,5 +1,6 @@
 import app from "./src/app.js"
 import "./src/jobs/accessExpiry.job.js";
+import "./src/jobs/emailOtpCleanup.job.js";
 
 import dotenv from "dotenv"
 dotenv.config();

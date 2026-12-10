@@ -1,6 +1,7 @@
 import "dotenv/config";
 import express from "express";
 const app=express();
+app.set("trust proxy", 1);
 import prisma from "./lib/prisma.js";
 
 import userRoutes from "./routes/users.routes.js"
@@ -13,6 +14,7 @@ import auditLogsRoutes from "./routes/auditlogs.routes.js"
 import authRoutes from "./routes/auth.routes.js";
 import joinRequestRoutes from "./routes/joinRequest.routes.js"
 import integrationRoutes from "./routes/integrations.routes.js";
+import notificationRoutes from "./routes/notifications.routes.js";
 
 const allowedOrigins = new Set((process.env.FRONTEND_URL || "http://localhost:5173").split(",").map((origin) => origin.trim()));
 app.use((req, res, next) => {
@@ -53,5 +55,7 @@ app.use("/api",auditLogsRoutes);
 app.use("/api",joinRequestRoutes);
 
 app.use("/api", integrationRoutes);
+
+app.use("/api", notificationRoutes);
 
 export default app

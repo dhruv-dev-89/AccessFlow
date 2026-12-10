@@ -7,7 +7,9 @@ dotenv.config();
 
 const login=async (req,res)=>{
     try {
-        const {email,password}=req.body;
+        const email = typeof req.body.email === "string" ? req.body.email.trim().toLowerCase() : "";
+        const { password } = req.body;
+        if (!email || typeof password !== "string" || !password) return res.status(400).json({ message: "Email and password are required" });
 
         const user=await prisma.user.findUnique({
             where:{
@@ -21,6 +23,10 @@ const login=async (req,res)=>{
             })
         };
 
+        if (!user.emailVerifiedAt) {
+            return res.status(403).json({ message: "Please verify your email address before signing in" });
+        }
+
         const comparePassword=await bcrypt.compare(password,user.password);
         
         if(!comparePassword){
@@ -33,6 +39,11 @@ const login=async (req,res)=>{
             return res.status(403).json({
                 message: "User account is inactive"
             });
+        }
+
+        if (user.organizationId) {
+            const organization = await prisma.organization.findUnique({ where: { id: user.organizationId }, select: { isActive: true } });
+            if (!organization?.isActive) return res.status(403).json({ message: "Organization is inactive" });
         }
         
         const token=jwt.sign({

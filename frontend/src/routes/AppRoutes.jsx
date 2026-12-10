@@ -6,6 +6,7 @@ import Dashboard from "@/pages/approver/Dashboard";
 import PendingRequests from "@/pages/approver/PendingRequests";
 import ApproverResources from "@/pages/approver/Resources";
 import DashBoard from "@/pages/DashBoard";
+import ForgotPassword from "@/pages/ForgotPassword";
 import LandingPage from "@/pages/LandingPage";
 import Login from "@/pages/Login";
 import AvailableResources from "@/pages/member/AvailableResources";
@@ -42,12 +43,14 @@ const superAdmin = ["SUPER_ADMIN"];
 const admin = ["ADMIN"];
 const approver = ["APPROVER"];
 const member = ["MEMBER"];
+const memberAndApprover = ["MEMBER", "APPROVER"];
 
 export default function AppRoutes() {
   return <Routes>
     <Route path="/" element={<LandingPage />} />
     <Route path="/register" element={<Register />} />
     <Route path="/login" element={<Login />} />
+    <Route path="/forgot-password" element={<ForgotPassword />} />
     <Route path="/onboarding" element={<RequireAuth roles={member}><OrganizationOnboarding /></RequireAuth>} />
     <Route element={<RequireAuth><DashboardLayout /></RequireAuth>}>
       <Route path="/profile" element={<ProfilePage />} />
@@ -67,10 +70,10 @@ export default function AppRoutes() {
       <Route path="/approver/history" element={<RolePage roles={approver}><ApprovalHistory /></RolePage>} />
       <Route path="/approver/resources" element={<RolePage roles={approver}><ApproverResources /></RolePage>} />
       <Route path="/member/dashboard" element={<RolePage roles={member}><MemberDashboard /></RolePage>} />
-      <Route path="/member/resources" element={<RolePage roles={member}><AvailableResources /></RolePage>} />
-      <Route path="/member/requests" element={<RolePage roles={member}><MyRequests /></RolePage>} />
-      <Route path="/member/grants" element={<RolePage roles={member}><MyGrants /></RolePage>} />
-      <Route path="/member/logs" element={<RolePage roles={member}><MyLogs /></RolePage>} />
+      <Route path="/member/resources" element={<RolePage roles={memberAndApprover}><AvailableResources /></RolePage>} />
+      <Route path="/member/requests" element={<RolePage roles={memberAndApprover}><MyRequests /></RolePage>} />
+      <Route path="/member/grants" element={<RolePage roles={memberAndApprover}><MyGrants /></RolePage>} />
+      <Route path="/member/logs" element={<RolePage roles={memberAndApprover}><MyLogs /></RolePage>} />
     </Route>
     <Route path="*" element={<HomeRedirect />} />
   </Routes>;

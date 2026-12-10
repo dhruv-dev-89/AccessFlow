@@ -2,7 +2,12 @@ import prisma from "../lib/prisma.js";
 
 async function notifyOrganizationReviewers(tx, request, actorId, title, message) {
     const reviewers = await tx.user.findMany({
-        where: { organizationId: request.resource.organizationId, isActive: true, role: { in: ["ADMIN", "APPROVER"] }, id: { not: actorId } },
+        where: {
+            organizationId: request.resource.organizationId,
+            isActive: true,
+            role: request.requestedBy.role === "APPROVER" ? "ADMIN" : { in: ["ADMIN", "APPROVER"] },
+            id: { not: actorId },
+        },
         select: { id: true },
     });
     if (reviewers.length) await tx.notification.createMany({
@@ -18,9 +23,13 @@ const approveRequest = async (req, res) => {
         const result = await prisma.$transaction(async (tx) => {
             const request = await tx.accessRequest.findFirst({
                 where: { id: accessRequestId, status: "PENDING", resource: { organizationId: req.user.organizationId } },
-                include: { resource: { select: { organizationId: true, name: true } }, requestedBy: { select: { id: true, name: true } } },
+                include: { resource: { select: { organizationId: true, name: true } }, requestedBy: { select: { id: true, name: true, role: true } } },
             });
             if (!request) throw Object.assign(new Error("Pending request not found or already handled"), { statusCode: 409 });
+            if (request.requestedById === actorId) throw Object.assign(new Error("You cannot approve your own request"), { statusCode: 403 });
+            if (req.user.role === "APPROVER" && (request.requestedBy.role !== "MEMBER" || request.approverId !== actorId)) {
+                throw Object.assign(new Error("This request can only be reviewed by its assigned approver or an administrator"), { statusCode: 403 });
+            }
             const claimed = await tx.accessRequest.updateMany({ where: { id: accessRequestId, status: "PENDING" }, data: { status: "APPROVED" } });
             if (!claimed.count) throw Object.assign(new Error("This request has already been handled"), { statusCode: 409 });
             const approval = await tx.approval.create({ data: {
@@ -55,9 +64,13 @@ const rejectRequest = async (req, res) => {
         const rejection = await prisma.$transaction(async (tx) => {
             const request = await tx.accessRequest.findFirst({
                 where: { id: accessRequestId, status: "PENDING", resource: { organizationId: req.user.organizationId } },
-                include: { resource: { select: { organizationId: true, name: true } }, requestedBy: { select: { id: true } } },
+                include: { resource: { select: { organizationId: true, name: true } }, requestedBy: { select: { id: true, role: true } } },
             });
             if (!request) throw Object.assign(new Error("Pending request not found or already handled"), { statusCode: 409 });
+            if (request.requestedById === rejectorId) throw Object.assign(new Error("You cannot reject your own request"), { statusCode: 403 });
+            if (req.user.role === "APPROVER" && (request.requestedBy.role !== "MEMBER" || request.approverId !== rejectorId)) {
+                throw Object.assign(new Error("This request can only be reviewed by its assigned approver or an administrator"), { statusCode: 403 });
+            }
             const claimed = await tx.accessRequest.updateMany({ where: { id: accessRequestId, status: "PENDING" }, data: { status: "REJECTED" } });
             if (!claimed.count) throw Object.assign(new Error("This request has already been handled"), { statusCode: 409 });
             const approval = await tx.approval.create({ data: {

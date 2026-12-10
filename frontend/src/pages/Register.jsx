@@ -1,7 +1,7 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { apiRequest } from "@/lib/api";
-import { useAuth } from "@/lib/AuthContext";
+import { ROLE_HOME, useAuth } from "@/lib/AuthContext";
 import {
   ShieldCheck,
   UserRound,
@@ -27,6 +27,10 @@ export default function Register() {
   });
 
   const [error, setError] = useState("");
+  const [step, setStep] = useState("details");
+  const [otp, setOtp] = useState("");
+  const [resendAfter, setResendAfter] = useState(0);
+  const [notice, setNotice] = useState("");
 
   const updateField = (e) => {
     setForm((prev) => ({
@@ -37,9 +41,30 @@ export default function Register() {
   };
 
   const [submitting, setSubmitting] = useState(false);
+  useEffect(() => {
+    if (resendAfter <= 0) return undefined;
+    const timer = window.setInterval(() => setResendAfter((seconds) => Math.max(0, seconds - 1)), 1000);
+    return () => window.clearInterval(timer);
+  }, [resendAfter > 0]);
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError("");
+
+    if (step === "verify") {
+      if (!/^\d{6}$/.test(otp)) { setError("Enter the 6-digit code from your email."); return; }
+      setSubmitting(true);
+      try {
+        await apiRequest("/signup/verify-otp", { method: "POST", body: JSON.stringify({ email: form.email.trim().toLowerCase(), code: otp }) });
+        const { token } = await apiRequest("/login", { method: "POST", body: JSON.stringify({ email: form.email.trim().toLowerCase(), password: form.password }) });
+        localStorage.setItem("accessflowToken", token);
+        const user = await refreshUser();
+        navigate(user?.role === "ADMIN" && !user.organizationId ? "/onboarding" : ROLE_HOME[user?.role] || "/member/dashboard", { replace: true });
+      } catch (requestError) {
+        setError(requestError.message || "Unable to verify your email.");
+      } finally { setSubmitting(false); }
+      return;
+    }
 
     if (form.name.trim().length < 2) {
       setError("Please enter your full name.");
@@ -63,18 +88,27 @@ export default function Register() {
 
     setSubmitting(true);
     try {
-      await apiRequest("/createuser", { method: "POST", body: JSON.stringify({ name: form.name.trim(), email: form.email.trim(), password: form.password }) });
-      const { token } = await apiRequest("/login", { method: "POST", body: JSON.stringify({ email: form.email.trim(), password: form.password }) });
-      localStorage.setItem("accessflowToken", token);
-      await refreshUser();
-      navigate("/member/dashboard", { replace: true });
+      const result = await apiRequest("/signup/request-otp", { method: "POST", body: JSON.stringify({ name: form.name.trim(), email: form.email.trim().toLowerCase(), password: form.password }) });
+      setStep("verify");
+      setOtp("");
+      setResendAfter(result.resendAfterSeconds || 60);
+      setNotice(`Enter the 6-digit verification code sent to ${form.email.trim()}.`);
     } catch (requestError) {
       setError(requestError.message || "Unable to create your account");
     } finally { setSubmitting(false); }
   };
 
+  const resendOtp = async () => {
+    setError("");
+    try {
+      const result = await apiRequest("/signup/resend-otp", { method: "POST", body: JSON.stringify({ email: form.email.trim().toLowerCase() }) });
+      setResendAfter(result.resendAfterSeconds || 60);
+      setNotice("A new verification code has been sent to your email.");
+    } catch (requestError) { setError(requestError.message || "Unable to resend the code."); }
+  };
+
   return (
-    <main className="relative flex min-h-screen items-center justify-center overflow-x-hidden bg-[#E8E9F6] p-3 sm:p-5 lg:h-screen lg:overflow-y-auto lg:p-5">
+    <main className="auth-shell relative flex min-h-screen items-center justify-center overflow-x-hidden bg-[#E8E9F6] p-3 sm:p-5 lg:h-screen lg:overflow-y-auto lg:p-5">
       {/* Background glow */}
       <div className="pointer-events-none fixed inset-0 overflow-hidden">
         <div className="absolute -left-32 -top-40 h-[400px] w-[400px] rounded-full bg-purple-400/40 blur-[110px]" />
@@ -205,19 +239,19 @@ export default function Register() {
               </div>
 
               <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#7770C8]">
-                Create your account
+                {step === "details" ? "Create your account" : "Verify your email"}
               </p>
 
               <h2 className="mt-1.5 text-2xl font-bold tracking-tight text-[#202344] sm:text-[30px]">
-                Join AccessFlow
+                {step === "details" ? "Join AccessFlow" : "Check your inbox"}
               </h2>
 
               <p className="mt-1.5 text-xs leading-5 text-slate-500 sm:text-sm">
-                Create your account to get started.
+                {step === "details" ? "Create your account to get started." : "Your account is created after email verification."}
               </p>
             </div>
 
-            <form onSubmit={handleSubmit} className="space-y-3">
+            {step === "details" ? <form onSubmit={handleSubmit} className="space-y-3">
               {/* Full name */}
               <div>
                 <label
@@ -394,7 +428,15 @@ export default function Register() {
                   className="transition-transform group-hover:translate-x-1"
                 />
               </button>
-            </form>
+            </form> : <form onSubmit={handleSubmit} className="space-y-4">
+              <p className="text-sm leading-6 text-slate-600">{notice}</p>
+              <label htmlFor="signup-otp" className="block text-xs font-medium text-[#383956]">6-digit verification code</label>
+              <input id="signup-otp" name="otp" type="text" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} value={otp} onChange={(event) => { setOtp(event.target.value.replace(/\D/g, "").slice(0, 6)); setError(""); }} placeholder="000000" required className="h-12 w-full rounded-xl border border-indigo-100 bg-white px-4 text-center text-xl font-semibold tracking-[0.45em] text-[#242647] outline-none focus:border-[#7770C8] focus:ring-4 focus:ring-indigo-100/70" />
+              {error && <p role="alert" className="rounded-lg border border-rose-100 bg-rose-50 px-3 py-2 text-xs text-rose-600">{error}</p>}
+              <button type="submit" disabled={submitting} className="group flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#7164D8] to-[#5143B8] text-sm font-semibold text-white shadow-[0_8px_20px_rgba(91,76,190,0.22)] disabled:opacity-60">{submitting ? "Verifying…" : "Verify email"}<ArrowRight size={16}/></button>
+              <div className="flex items-center justify-between text-xs"><button type="button" disabled={resendAfter > 0 || submitting} onClick={resendOtp} className="font-semibold text-[#6255C4] disabled:text-slate-400">Resend code</button><span className="text-slate-500">{resendAfter > 0 ? `Available in ${resendAfter}s` : "You can request a new code"}</span></div>
+              <button type="button" onClick={() => { setStep("details"); setError(""); setNotice(""); setOtp(""); }} className="w-full text-xs text-slate-500 hover:text-slate-700">Back to signup details</button>
+            </form>}
 
             {/* Sign in */}
             <div className="mt-4 border-t border-indigo-100/70 pt-4 text-center">

@@ -48,6 +48,21 @@ export default function Members() {
   const [availableMembersLoading, setAvailableMembersLoading] = useState(false);
   const [busyMemberId, setBusyMemberId] = useState(null);
   const [availableSearch, setAvailableSearch] = useState("");
+  const [availablePage, setAvailablePage] = useState(1);
+  const [availablePagination, setAvailablePagination] = useState({ page: 1, pageSize: 10, total: 0, totalPages: 0 });
+
+  useEffect(() => {
+    if (!showModal || editingMember) return;
+    let cancelled = false;
+    setAvailableMembersLoading(true);
+    const query = new URLSearchParams({ page: String(availablePage), limit: "10", ...(availableSearch.trim() ? { search: availableSearch.trim() } : {}) });
+    apiRequest(`/organization/available-members?${query.toString()}`).then(({ users, pagination }) => {
+      if (cancelled) return;
+      setAvailableMembers(users || []); setAvailablePagination(pagination);
+    }).catch((error) => { if (!cancelled) setApiError(error.message); })
+      .finally(() => { if (!cancelled) setAvailableMembersLoading(false); });
+    return () => { cancelled = true; };
+  }, [showModal, editingMember, availableSearch, availablePage]);
 
   const activeCount = members.filter(
     (member) => member.status === "Active"
@@ -80,17 +95,12 @@ export default function Members() {
     });
   }, [members, search, statusFilter, departmentFilter]);
 
-  const openAddModal = async () => {
+  const openAddModal = () => {
     setEditingMember(null);
     setApiError("");
     setAvailableSearch("");
-    setAvailableMembersLoading(true);
+    setAvailablePage(1);
     setShowModal(true);
-    try {
-      const { users } = await apiRequest("/organization/available-members");
-      setAvailableMembers(users);
-    } catch (error) { setApiError(error.message); }
-    finally { setAvailableMembersLoading(false); }
   };
 
   const addExistingMember = async (user) => {
@@ -99,6 +109,7 @@ export default function Members() {
     try {
       await apiRequest(`/organization/users/${user.id}/assign`, { method: "POST" });
       setAvailableMembers((current) => current.filter((candidate) => candidate.id !== user.id));
+      setAvailablePagination((current) => ({ ...current, total: Math.max(0, current.total - 1), totalPages: Math.ceil(Math.max(0, current.total - 1) / current.pageSize) }));
       await loadMembers();
     } catch (error) { setApiError(error.message); }
     finally { setBusyMemberId(null); }
@@ -235,7 +246,7 @@ export default function Members() {
       </div>
 
       {/* Statistics */}
-      <div className="mb-7 grid grid-cols-1 gap-4 sm:grid-cols-3">
+      <div className="stats-summary mb-4">
         {statCards.map((card) => {
           const Icon = card.icon;
 
@@ -586,16 +597,17 @@ export default function Members() {
               {apiError && <p role="alert" className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">{apiError}</p>}
               <div className="relative">
                 <Search size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
-                <input value={availableSearch} onChange={(event) => setAvailableSearch(event.target.value)} placeholder="Search existing users..." className={`${inputClass} pl-10`} />
+                <input value={availableSearch} onChange={(event) => { setAvailableSearch(event.target.value); setAvailablePage(1); }} placeholder="Search existing users..." className={`${inputClass} pl-10`} />
               </div>
               <div className="max-h-80 divide-y divide-slate-100 overflow-y-auto rounded-xl border border-slate-200">
                 {availableMembersLoading ? <p className="p-6 text-center text-sm text-slate-500">Loading existing accounts…</p>
-                  : availableMembers.filter((user) => `${user.name} ${user.email}`.toLowerCase().includes(availableSearch.toLowerCase())).map((user) => <div key={user.id} className="flex items-center justify-between gap-3 p-4">
+                  : availableMembers.map((user) => <div key={user.id} className="flex items-center justify-between gap-3 p-4">
                     <div className="min-w-0"><p className="truncate font-semibold text-slate-800">{user.name}</p><p className="truncate text-sm text-slate-500">{user.email}</p></div>
                     <button type="button" disabled={busyMemberId === user.id} onClick={() => addExistingMember(user)} className="shrink-0 rounded-lg bg-blue-600 px-3 py-2 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-50">{busyMemberId === user.id ? "Adding…" : "Add to organization"}</button>
                   </div>)}
-                {!availableMembersLoading && availableMembers.filter((user) => `${user.name} ${user.email}`.toLowerCase().includes(availableSearch.toLowerCase())).length === 0 && <p className="p-6 text-center text-sm text-slate-500">{availableMembers.length ? "No accounts match your search." : "No unassigned member accounts are available yet."}</p>}
+                {!availableMembersLoading && availableMembers.length === 0 && <p className="p-6 text-center text-sm text-slate-500">{availableSearch ? "No accounts match your search." : "No unassigned member accounts are available yet."}</p>}
               </div>
+              {availablePagination.totalPages > 1 && <div className="flex items-center justify-between"><button disabled={availablePage <= 1 || availableMembersLoading} onClick={() => setAvailablePage((page) => page - 1)} className="rounded-lg border px-3 py-2 text-sm disabled:opacity-40">Previous</button><span className="text-xs text-slate-500">Page {availablePagination.page} of {availablePagination.totalPages} · {availablePagination.total} eligible accounts</span><button disabled={availablePage >= availablePagination.totalPages || availableMembersLoading} onClick={() => setAvailablePage((page) => page + 1)} className="rounded-lg border px-3 py-2 text-sm disabled:opacity-40">Next</button></div>}
               <div className="flex justify-end border-t border-slate-100 pt-4"><button type="button" onClick={() => setShowModal(false)} className="rounded-xl border border-slate-200 px-5 py-2.5 text-sm font-semibold text-slate-600 hover:bg-slate-50">Done</button></div>
             </div>}
           </div>

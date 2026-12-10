@@ -43,6 +43,7 @@ const statusConfig = {
     icon: Clock,
     style: "bg-amber-50 text-amber-700",
   },
+  Granted: { icon: ShieldCheck, style: "bg-emerald-50 text-emerald-700" },
 };
 
 export default function MyRequests() {
@@ -54,8 +55,8 @@ export default function MyRequests() {
       const live = requestsMadeByUser.map((item) => ({
         id: `API-${item.id}`, apiRequestId: item.id, resource: item.resource.name,
         category: item.resource.provider === "GITHUB" ? "GitHub repository" : "Resource", access: item.resource.provider === "GITHUB" ? "Read (pull)" : "Requested",
-        date: new Date(item.requestedAt).toLocaleDateString(), status: item.status.charAt(0) + item.status.slice(1).toLowerCase(),
-        duration: "Set at grant", approver: item.approval?.approvedBy?.name || "Pending review", reason: item.reason,
+        date: new Date(item.requestedAt).toLocaleDateString(), status: item.accessGrant ? (item.accessGrant.revokedAt ? "Revoked" : new Date(item.accessGrant.expiresAt) <= new Date() ? "Expired" : "Granted") : item.status.charAt(0) + item.status.slice(1).toLowerCase(),
+        duration: item.accessGrant ? `Until ${new Date(item.accessGrant.expiresAt).toLocaleString()}` : "Set at grant", approver: item.approval?.approvedBy?.name || "Pending review", reason: item.reason,
         comments: item.approval?.comment || (item.status === "PENDING" ? "Awaiting review." : ""),
       }));
       setRequests(live);
@@ -84,7 +85,7 @@ export default function MyRequests() {
     },
     {
       title: "Approved",
-      value: requests.filter((r) => r.status === "Approved").length,
+      value: requests.filter((r) => ["Approved", "Granted"].includes(r.status)).length,
       icon: CheckCircle2,
       color: "text-emerald-600",
       bg: "bg-emerald-50",
@@ -180,7 +181,7 @@ export default function MyRequests() {
         </div>
 
         {/* Statistics */}
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <div className="stats-summary mb-4">
           {stats.map((stat) => {
             const Icon = stat.icon;
 

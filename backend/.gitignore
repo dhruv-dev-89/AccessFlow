@@ -8,4 +8,5 @@ prisma/*
 prisma/migrations/*
 !prisma/migrations/**/
 !prisma/migrations/**/*.sql
+!prisma/provision-super-admin.js
 

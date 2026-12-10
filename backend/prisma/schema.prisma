@@ -60,6 +60,11 @@ enum JoinRequestStatus {
     REJECTED
 }
 
+enum OtpPurpose {
+    SIGNUP
+    PASSWORD_RESET
+}
+
 model User {
     id Int @id @default(autoincrement())
     name String
@@ -73,6 +78,7 @@ model User {
     organization Organization? @relation(fields:[organizationId],references:[id])
 
     isActive Boolean @default(true)
+    emailVerifiedAt DateTime?
 
     accessRequests AccessRequest[]
     accessGrants AccessGrant[]
@@ -97,6 +103,25 @@ model  Organization{
     resources Resource[]
     integrations Integration[]
     auditLogs AuditLog[]
+}
+
+model EmailOtp {
+    id Int @id @default(autoincrement())
+    email String
+    purpose OtpPurpose
+    codeHash String
+    name String?
+    passwordHash String?
+    attempts Int @default(0)
+    verifiedAt DateTime?
+    challengeHash String?
+    challengeExpiresAt DateTime?
+    consumedAt DateTime?
+    expiresAt DateTime
+    createdAt DateTime @default(now())
+
+    @@index([email, purpose, createdAt])
+    @@index([expiresAt])
 }
 
 model JoinRequest{
