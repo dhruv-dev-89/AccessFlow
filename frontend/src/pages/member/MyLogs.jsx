@@ -24,7 +24,7 @@ export default function MyLogs() {
     return () => { cancelled = true; };
   }, [page, search]);
 
-  return <main className="min-h-screen bg-slate-50 p-6 lg:p-8">
+  return <main className="my-logs-page min-h-screen bg-slate-50 p-6 lg:p-8">
     <header className="timeline-page-heading"><div><p className="workspace-eyebrow">Your workspace / Activity</p><h1>My activity</h1><p>Actions recorded for your account, including request and access changes.</p></div><span className="timeline-page-meta"><ScrollText size={15}/>{pagination.total} events</span></header>
     {error && <p role="alert" className="workflow-error">{error}</p>}
     <section className="timeline-shell"><header className="timeline-toolbar"><label className="resource-search"><Search size={16}/><input value={search} onChange={(event) => { setSearch(event.target.value); setPage(1); }} placeholder="Find an action, resource, or request…"/></label><span className="timeline-scope">Personal activity</span></header>

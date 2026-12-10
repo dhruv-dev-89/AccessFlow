@@ -31,7 +31,7 @@ export default function AuditLogs() {
     const link = document.createElement("a"); link.href = url; link.download = `accessflow-audit-page-${page}.csv`; link.click(); URL.revokeObjectURL(url);
   };
 
-  return <main className="min-h-screen bg-slate-50 p-6 lg:p-8">
+  return <main className="audit-log-page min-h-screen bg-slate-50 p-6 lg:p-8">
     <header className="timeline-page-heading"><div><p className="workspace-eyebrow">Governance / Activity</p><h1>Audit trail</h1><p>Organization actions with actor, target, resource and timestamp context.</p></div><button onClick={exportPage} disabled={!logs.length} className="timeline-export"><Download size={15}/>Export page</button></header>
     {error && <p role="alert" className="workflow-error">{error}</p>}
     <section className="timeline-shell"><header className="timeline-toolbar"><label className="resource-search"><Search size={16}/><input value={search} onChange={(event) => { setSearch(event.target.value); setPage(1); }} placeholder="Search activity, people, resources…"/></label><label className="timeline-filter"><span>Event</span><select value={action} onChange={(event) => { setAction(event.target.value); setPage(1); }}><option value="">All activity</option>{actionOptions.map((item) => <option value={item} key={item}>{pretty(item)}</option>)}</select></label></header>
