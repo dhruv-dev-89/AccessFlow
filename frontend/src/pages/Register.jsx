@@ -119,7 +119,7 @@ export default function Register() {
       {/* Main glass container */}
       <div className="relative grid w-full max-w-[1000px] gap-1.5 rounded-[26px] border border-white/90 bg-white/60 p-1.5 shadow-[0_25px_75px_-35px_rgba(44,39,94,0.35)] backdrop-blur-2xl lg:grid-cols-[1fr_1fr]">
         {/* Left visual panel */}
-        <section className="relative hidden overflow-hidden rounded-[21px] bg-[#151b2d] p-7 text-white lg:flex lg:flex-col lg:justify-between xl:p-8">
+        <section className="relative hidden overflow-hidden rounded-[21px] bg-gradient-to-br from-[#eaf0ff] via-white to-[#f5f8ff] p-7 text-[#172554] lg:flex lg:flex-col lg:justify-between xl:p-8">
           {/* Decorative glow */}
           <div className="absolute -left-20 top-10 h-60 w-60 rounded-full bg-[#3867e8]/25 blur-[70px]" />
           <div className="absolute right-0 top-5 h-64 w-64 rounded-full bg-[#eaf0ff]/10 blur-[75px]" />
@@ -127,7 +127,7 @@ export default function Register() {
 
           {/* Branding */}
           <div className="relative z-10 flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/15 bg-white/10 shadow-sm backdrop-blur-xl">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-blue-100 bg-white/80 text-[#3867e8] shadow-sm backdrop-blur-xl">
               <ShieldCheck size={22} />
             </div>
 
@@ -146,8 +146,8 @@ export default function Register() {
             <div className="relative flex h-[220px] items-center justify-center">
               <div className="absolute bottom-7 h-8 w-44 rounded-full bg-blue-900/50 blur-2xl" />
 
-              <div className="absolute h-52 w-52 rounded-full border border-white/50" />
-              <div className="absolute h-40 w-40 rounded-full border border-white/60" />
+              <div className="absolute h-52 w-52 rounded-full border border-blue-200/70" />
+              <div className="absolute h-40 w-40 rounded-full border border-blue-200/70" />
 
               <div className="relative flex h-32 w-32 items-center justify-center rounded-full border border-white/80 bg-gradient-to-br from-white via-[#eaf0ff] to-[#3867e8] shadow-[inset_-12px_-15px_30px_rgba(37,99,235,0.22),inset_8px_8px_24px_rgba(255,255,255,0.9),0_20px_55px_rgba(37,99,235,0.22)]">
                 <div className="absolute left-5 top-4 h-6 w-16 rotate-[-35deg] rounded-full bg-white/80 blur-md" />
@@ -168,14 +168,14 @@ export default function Register() {
               </div>
 
               {/* Floating labels */}
-              <div className="absolute left-0 top-8 rounded-xl border border-white/70 bg-white/50 px-3 py-2 shadow-lg backdrop-blur-xl">
+              <div className="absolute left-0 top-8 rounded-xl border border-blue-100 bg-white/85 px-3 py-2 shadow-lg backdrop-blur-xl">
                 <p className="text-[9px] text-slate-600">Access status</p>
                 <p className="mt-0.5 text-xs font-bold text-[#151b2d]">
                   Protected
                 </p>
               </div>
 
-              <div className="absolute bottom-5 right-0 rounded-xl border border-white/70 bg-white/55 px-3 py-2 shadow-lg backdrop-blur-xl">
+              <div className="absolute bottom-5 right-0 rounded-xl border border-blue-100 bg-white/85 px-3 py-2 shadow-lg backdrop-blur-xl">
                 <p className="text-[9px] text-slate-600">Permissions</p>
                 <p className="mt-0.5 text-xs font-bold text-[#151b2d]">
                   Time-bound access
@@ -186,12 +186,12 @@ export default function Register() {
             <h1 className="mt-2 text-3xl font-bold leading-tight tracking-[-0.04em] xl:text-[38px]">
               SMART ACCESS.
               <br />
-              <span className="text-[#dbe6ff] drop-shadow-sm">
+              <span className="text-[#3867e8]">
                 ZERO COMPLEXITY.
               </span>
             </h1>
 
-            <p className="mt-3 max-w-sm text-xs leading-6 text-slate-300 xl:text-sm">
+            <p className="mt-3 max-w-sm text-xs leading-6 text-slate-600 xl:text-sm">
               Simplify permissions, streamline approvals, and keep your
               organization's resources protected with AccessFlow.
             </p>
@@ -203,7 +203,7 @@ export default function Register() {
               (feature) => (
                 <span
                   key={feature}
-                  className="flex items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-2.5 py-1.5 text-[10px] font-medium text-slate-300 backdrop-blur-lg"
+                  className="flex items-center gap-1.5 rounded-full border border-blue-100 bg-white/80 px-2.5 py-1.5 text-[10px] font-medium text-slate-600 backdrop-blur-lg"
                 >
                   <CheckCircle2 size={12} />
                   {feature}
