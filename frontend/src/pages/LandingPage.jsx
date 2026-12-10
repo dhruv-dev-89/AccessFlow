@@ -12,7 +12,7 @@ function LandingPage() {
     <>
       <Background />
 
-      <div className="relative z-10">
+      <div className="relative z-10 landing-page">
         <Navbar />
         <main>
 
@@ -65,12 +65,12 @@ function LandingPage() {
 
                 {/* WITHOUT ACCESSFLOW */}
                 <div className="group relative">
-                  <div className="absolute -inset-px rounded-[26px] bg-gradient-to-br from-rose-200/70 via-white/20 to-slate-200/50 opacity-80" />
+                  <div className="absolute -inset-px rounded-[26px] bg-gradient-to-br from-blue-200/70 via-white/20 to-slate-200/50 opacity-80" />
 
                   <div className="relative h-full overflow-hidden rounded-[25px] border border-rose-200/70 bg-white/85 p-7 shadow-[0_18px_60px_rgba(15,23,42,0.05)] backdrop-blur-xl transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_24px_70px_rgba(15,23,42,0.09)] sm:p-9">
 
                     {/* Decorative accent */}
-                    <div className="absolute left-0 top-0 h-1 w-full bg-gradient-to-r from-rose-400/80 via-rose-200/50 to-transparent" />
+                    <div className="absolute left-0 top-0 h-1 w-full bg-gradient-to-r from-[#3867E8]/80 via-[#EAF0FF]/70 to-transparent" />
 
                     <div className="flex items-center justify-between gap-4">
                       <div>

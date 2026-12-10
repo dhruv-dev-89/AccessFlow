@@ -4,7 +4,7 @@ const Background = () => {
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none fixed inset-0 z-0 overflow-hidden bg-[#F7F9FC]"
+      className="pointer-events-none fixed inset-0 z-0 overflow-hidden bg-[#F8FAFC]"
     >
       {/* AccessFlow Network Illustration */}
       <div

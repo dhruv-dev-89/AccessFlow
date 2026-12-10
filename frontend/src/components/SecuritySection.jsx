@@ -38,13 +38,13 @@ function SecuritySection() {
               Security by design
             </div>
 
-            <h2 className="mt-7 max-w-xl text-4xl font-semibold leading-[1.08] tracking-[-0.045em] text-[#172554] sm:text-5xl lg:text-6xl">
+            <h2 className="mt-7 max-w-xl text-4xl font-semibold leading-[1.08] tracking-[-0.045em] text-[#151B2D] sm:text-5xl lg:text-6xl">
               Access that's
               <br />
               controlled.
               <br />
 
-              <span className="text-[#315FEA]">
+              <span className="text-[#3867E8]">
                 Security that's visible.
               </span>
             </h2>
@@ -65,7 +65,7 @@ function SecuritySection() {
                   </span>
 
                   <div>
-                    <h3 className="text-sm font-semibold text-[#172554] sm:text-base">
+                    <h3 className="text-sm font-semibold text-[#151B2D] sm:text-base">
                       {feature.title}
                     </h3>
 
@@ -80,7 +80,7 @@ function SecuritySection() {
 
             <a
               href="#how-it-works"
-              className="group mt-9 inline-flex items-center gap-2 text-sm font-semibold text-[#315FEA] transition-colors hover:text-blue-800"
+              className="group mt-9 inline-flex items-center gap-2 text-sm font-semibold text-[#3867E8] transition-colors hover:text-blue-800"
             >
               Explore the workflow
 
@@ -106,12 +106,12 @@ function SecuritySection() {
                     ACCESSFLOW / SECURITY
                   </p>
 
-                  <h3 className="mt-2 text-lg font-semibold tracking-tight text-[#172554]">
+                  <h3 className="mt-2 text-lg font-semibold tracking-tight text-[#151B2D]">
                     Access control
                   </h3>
                 </div>
 
-                <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-blue-50 text-[#315FEA]">
+                <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-blue-50 text-[#3867E8]">
                   <svg
                     viewBox="0 0 24 24"
                     fill="none"
@@ -142,7 +142,7 @@ function SecuritySection() {
                       Protected resource
                     </p>
 
-                    <p className="mt-1.5 font-semibold text-[#172554]">
+                    <p className="mt-1.5 font-semibold text-[#151B2D]">
                       Production Database
                     </p>
                   </div>
@@ -181,7 +181,7 @@ function SecuritySection() {
               <div className="mt-7">
 
                 <div className="flex items-center justify-between">
-                  <h4 className="text-sm font-semibold text-[#172554]">
+                  <h4 className="text-sm font-semibold text-[#151B2D]">
                     Access lifecycle
                   </h4>
 

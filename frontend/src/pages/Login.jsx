@@ -76,9 +76,9 @@ export default function Login() {
       {/* Main glass container */}
       <div className="relative grid w-full max-w-[1000px] gap-1.5 rounded-[26px] border border-white/90 bg-white/60 p-1.5 shadow-[0_25px_75px_-35px_rgba(44,39,94,0.35)] backdrop-blur-2xl lg:grid-cols-[1fr_1fr]">
         {/* Left visual panel */}
-        <section className="relative hidden overflow-hidden rounded-[21px] bg-gradient-to-br from-[#bfdbfe] via-[#93c5fd] to-[#eff6ff] p-7 text-[#1C2148] lg:flex lg:flex-col lg:justify-between xl:p-8">
+        <section className="relative hidden overflow-hidden rounded-[21px] bg-gradient-to-br from-[#c8d7ff] via-[#93c5fd] to-[#eaf0ff] p-7 text-[#151B2D] lg:flex lg:flex-col lg:justify-between xl:p-8">
           {/* Decorative glow */}
-          <div className="absolute -left-20 top-10 h-60 w-60 rounded-full bg-pink-300/70 blur-[70px]" />
+          <div className="absolute -left-20 top-10 h-60 w-60 rounded-full bg-blue-300/30 blur-[70px]" />
           <div className="absolute right-0 top-5 h-64 w-64 rounded-full bg-white/70 blur-[75px]" />
           <div className="absolute bottom-0 right-0 h-64 w-64 rounded-full bg-blue-300/60 blur-[75px]" />
 
@@ -106,13 +106,13 @@ export default function Login() {
               <div className="absolute h-52 w-52 rounded-full border border-white/50" />
               <div className="absolute h-40 w-40 rounded-full border border-white/60" />
 
-              <div className="relative flex h-32 w-32 items-center justify-center rounded-full border border-white/80 bg-gradient-to-br from-white via-[#dbeafe] to-[#60a5fa] shadow-[inset_-12px_-15px_30px_rgba(37,99,235,0.22),inset_8px_8px_24px_rgba(255,255,255,0.9),0_20px_55px_rgba(37,99,235,0.22)]">
+              <div className="relative flex h-32 w-32 items-center justify-center rounded-full border border-white/80 bg-gradient-to-br from-white via-[#eaf0ff] to-[#3867e8] shadow-[inset_-12px_-15px_30px_rgba(37,99,235,0.22),inset_8px_8px_24px_rgba(255,255,255,0.9),0_20px_55px_rgba(37,99,235,0.22)]">
                 <div className="absolute left-5 top-4 h-6 w-16 rotate-[-35deg] rounded-full bg-white/80 blur-md" />
 
                 <ShieldCheck
                   size={48}
                   strokeWidth={1.3}
-                  className="relative text-[#1e40af]"
+                  className="relative text-[#2f56c4]"
                 />
 
                 <div className="absolute -right-2 top-5 flex h-8 w-8 items-center justify-center rounded-lg border border-white/80 bg-white/75 text-blue-700 shadow-lg">
@@ -127,14 +127,14 @@ export default function Login() {
               {/* Floating labels */}
               <div className="absolute left-0 top-8 rounded-xl border border-white/70 bg-white/50 px-3 py-2 shadow-lg backdrop-blur-xl">
                 <p className="text-[9px] text-slate-600">Account status</p>
-                <p className="mt-0.5 text-xs font-bold text-[#0f172a]">
+                <p className="mt-0.5 text-xs font-bold text-[#151b2d]">
                   Protected
                 </p>
               </div>
 
               <div className="absolute bottom-5 right-0 rounded-xl border border-white/70 bg-white/55 px-3 py-2 shadow-lg backdrop-blur-xl">
                 <p className="text-[9px] text-slate-600">Your workspace</p>
-                <p className="mt-0.5 text-xs font-bold text-[#0f172a]">
+                <p className="mt-0.5 text-xs font-bold text-[#151b2d]">
                   Secure access
                 </p>
               </div>
@@ -175,12 +175,12 @@ export default function Login() {
           <div className="w-full max-w-[370px]">
             {/* Mobile branding */}
             <div className="mb-5 flex items-center gap-3 lg:hidden">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#1e40af] text-white shadow-lg">
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#2f56c4] text-white shadow-lg">
                 <ShieldCheck size={22} />
               </div>
 
               <div>
-                <p className="text-base font-bold text-[#0f172a]">
+                <p className="text-base font-bold text-[#151b2d]">
                   AccessFlow
                 </p>
                 <p className="text-[8px] tracking-[0.2em] text-slate-500">
@@ -191,15 +191,15 @@ export default function Login() {
 
             {/* Heading */}
             <div className="mb-6">
-              <div className="mb-3 flex h-9 w-9 items-center justify-center rounded-xl border border-white bg-white/90 text-[#1e40af] shadow-md">
+              <div className="mb-3 flex h-9 w-9 items-center justify-center rounded-xl border border-white bg-white/90 text-[#2f56c4] shadow-md">
                 <LockKeyhole size={18} />
               </div>
 
-              <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#2563eb]">
+              <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#3867e8]">
                 Secure sign in
               </p>
 
-              <h2 className="mt-1.5 text-2xl font-bold tracking-tight text-[#0f172a] sm:text-[30px]">
+              <h2 className="mt-1.5 text-2xl font-bold tracking-tight text-[#151b2d] sm:text-[30px]">
                 Welcome back
               </h2>
 
@@ -233,7 +233,7 @@ export default function Login() {
                     value={form.email}
                     onChange={updateField}
                     required
-                    className="h-10 w-full rounded-xl border border-white bg-white/75 pl-10 pr-3 text-xs text-[#0f172a] shadow-sm outline-none transition placeholder:text-slate-400 hover:border-blue-200 focus:border-[#2563eb] focus:bg-white focus:ring-4 focus:ring-blue-100/70 sm:text-sm"
+                    className="h-10 w-full rounded-xl border border-white bg-white/75 pl-10 pr-3 text-xs text-[#151b2d] shadow-sm outline-none transition placeholder:text-slate-400 hover:border-blue-200 focus:border-[#3867e8] focus:bg-white focus:ring-4 focus:ring-blue-100/70 sm:text-sm"
                   />
                 </div>
               </div>
@@ -262,7 +262,7 @@ export default function Login() {
                     value={form.password}
                     onChange={updateField}
                     required
-                    className="h-10 w-full rounded-xl border border-white bg-white/75 pl-10 pr-10 text-xs text-[#0f172a] shadow-sm outline-none transition placeholder:text-slate-400 hover:border-blue-200 focus:border-[#2563eb] focus:bg-white focus:ring-4 focus:ring-blue-100/70 sm:text-sm"
+                    className="h-10 w-full rounded-xl border border-white bg-white/75 pl-10 pr-10 text-xs text-[#151b2d] shadow-sm outline-none transition placeholder:text-slate-400 hover:border-blue-200 focus:border-[#3867e8] focus:bg-white focus:ring-4 focus:ring-blue-100/70 sm:text-sm"
                   />
 
                   <button
@@ -283,14 +283,14 @@ export default function Login() {
                     type="checkbox"
                     checked={rememberMe}
                     onChange={(e) => setRememberMe(e.target.checked)}
-                    className="h-3.5 w-3.5 rounded border-slate-300 accent-[#2563eb]"
+                    className="h-3.5 w-3.5 rounded border-slate-300 accent-[#3867e8]"
                   />
                   Remember me
                 </label>
 
                 <Link
                   to="/forgot-password"
-                  className="text-xs font-medium text-[#2563eb] transition hover:text-[#1e40af]"
+                  className="text-xs font-medium text-[#3867e8] transition hover:text-[#2f56c4]"
                 >
                   Forgot password?
                 </Link>
@@ -310,7 +310,7 @@ export default function Login() {
               <button
                 type="submit"
                 disabled={submitting}
-                className="group flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#2563eb] to-[#1d4ed8] text-sm font-semibold text-white shadow-[0_8px_20px_rgba(37,99,235,0.18)] transition duration-200 hover:-translate-y-0.5 hover:shadow-lg active:translate-y-0"
+                className="group flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#3867E8] hover:bg-[#2F56C4] text-sm font-semibold text-white shadow-[0_8px_20px_rgba(37,99,235,0.18)] transition duration-200 hover:-translate-y-0.5 hover:shadow-lg active:translate-y-0"
               >
                 {submitting ? "Signing in…" : "Sign in"}
                 <ArrowRight
@@ -335,7 +335,7 @@ export default function Login() {
                 Don't have an account?{" "}
                 <Link
                   to="/register"
-                  className="font-semibold text-[#2563eb] transition hover:text-[#1e40af]"
+                  className="font-semibold text-[#3867e8] transition hover:text-[#2f56c4]"
                 >
                   Sign up
                 </Link>

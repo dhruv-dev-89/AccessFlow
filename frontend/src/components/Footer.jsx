@@ -23,7 +23,7 @@ return ( <footer className="relative mt-16 px-6 pb-6 sm:px-8 lg:px-12">
       {/* Brand Panel */}
       <div>
         <a href="#product" className="inline-flex items-center gap-3">
-          <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#172554] text-base font-bold text-white shadow-lg shadow-blue-950/15">
+          <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#151B2D] text-base font-bold text-white shadow-lg shadow-blue-950/15">
             A
           </span>
 

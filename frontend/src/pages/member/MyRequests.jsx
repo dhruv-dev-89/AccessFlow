@@ -159,7 +159,7 @@ export default function MyRequests() {
         </div>
 
         {/* Banner */}
-        <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#2563eb] to-[#1d4ed8] p-6 text-white sm:p-7">
+        <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#3867e8] to-[#2f56c4] p-6 text-white sm:p-7">
           <div className="relative z-10 max-w-2xl">
             <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-xs font-medium">
               <FileText size={14} />

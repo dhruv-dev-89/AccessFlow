@@ -61,7 +61,7 @@ function Hero() {
         to={"/register"}
         className="group inline-flex items-center justify-center gap-2 rounded-xl px-7 py-3.5 text-sm font-semibold shadow-lg transition-all duration-300 hover:-translate-y-1 hover:shadow-xl focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-500/25"
         style={{
-          backgroundColor: "#315FEA",
+          backgroundColor: "#3867E8",
           color: "#FFFFFF",
           boxShadow: "0 10px 30px rgba(49, 95, 234, 0.30)",
         }}

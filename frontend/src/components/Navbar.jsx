@@ -203,7 +203,7 @@ function Navbar() {
           <Link  to={"/register"}
             className="rounded-xl px-4 py-2.5 text-[13px] font-semibold transition-all duration-200"
             style={{
-              backgroundColor: dark ? "#f5f7fb" : "#2563eb",
+              backgroundColor: dark ? "#f5f7fb" : "#3867e8",
               color: dark ? "#0a0d14" : "#ffffff",
               boxShadow: dark
                 ? "0 4px 18px rgba(255, 255, 255, 0.08)"
@@ -346,7 +346,7 @@ function MobileMenu({ dark, navItems, activeSection }) {
                     color: active
                       ? dark
                         ? "#ffffff"
-                        : "#1d4ed8"
+                        : "#2f56c4"
                       : dark
                         ? "#d7deed"
                         : "#475569",
@@ -383,7 +383,7 @@ function MobileMenu({ dark, navItems, activeSection }) {
             onClick={() => setOpen(false)}
             className="mt-1 block rounded-xl px-3.5 py-3 text-center text-sm font-semibold"
             style={{
-              backgroundColor: dark ? "#f5f7fb" : "#2563eb",
+              backgroundColor: dark ? "#f5f7fb" : "#3867e8",
               color: dark ? "#0a0d14" : "#ffffff",
             }}
           >

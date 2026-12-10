@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom'
 
 const CTA = () => {
   return (
-    <div className="relative mt-0 overflow-hidden rounded-3xl border border-blue-200/60 bg-gradient-to-br from-white via-[#F5F7FF] to-[#EAF1FF] px-6 py-8 text-center shadow-[0_16px_50px_rgba(30,64,175,0.07)] md:px-12 md:py-10">
+    <div className="relative mt-0 overflow-hidden rounded-3xl border border-blue-200/60 bg-gradient-to-br from-white via-[#F8FAFC] to-[#EAF0FF] px-6 py-8 text-center shadow-[0_16px_50px_rgba(30,64,175,0.07)] md:px-12 md:py-10">
 
       {/* Decorative Background */}
       <div className="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full bg-blue-300/30 blur-3xl"></div>
@@ -20,7 +20,7 @@ const CTA = () => {
         </span>
 
         {/* Heading */}
-        <h2 className="text-3xl font-semibold leading-tight tracking-[-0.04em] text-[#172554] md:text-4xl lg:text-[44px]">
+        <h2 className="text-3xl font-semibold leading-tight tracking-[-0.04em] text-[#151B2D] md:text-4xl lg:text-[44px]">
           Ready to Take Control of Access?
         </h2>
 
@@ -33,7 +33,7 @@ const CTA = () => {
         {/* Buttons */}
         <div className="mt-6 flex flex-col items-center justify-center gap-3 sm:flex-row">
 
-          <Link to={"/register"} className="group inline-flex items-center justify-center gap-2 rounded-xl bg-[#315FEA] px-7 py-3.5 text-sm font-semibold text-white shadow-md shadow-blue-600/20 transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#254ED1] hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2">
+          <Link to={"/register"} className="group inline-flex items-center justify-center gap-2 rounded-xl bg-[#3867E8] px-7 py-3.5 text-sm font-semibold text-white shadow-md shadow-blue-600/20 transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#2F56C4] hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2">
             Get Started
 
             <span className="transition-transform duration-300 group-hover:translate-x-1">
